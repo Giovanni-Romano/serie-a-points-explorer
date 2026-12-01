@@ -6,17 +6,35 @@ The generated HTML files remain standalone and require no runtime dependencies.
 """
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = {"index.html": ["overview.js"], "analysis.html": ["schedule.js", "analysis.js"]}
+PAGES = {"index.html": ["overview.js"], "analysis.html": ["prior-calibration.js", "schedule.js", "analysis.js"]}
 SCRIPT = re.compile(r"  <script>\n[\s\S]*?  </script>")
+
+
+def validate_calibration(common):
+    calibration = (ROOT / "src/prior-calibration.js").read_text(encoding="utf-8")
+    cache = json.loads(re.search(r"const PRIOR_CALIBRATION = (\{.*\});", calibration, re.S)[1])
+    model = (ROOT / "src/schedule.js").read_text(encoding="utf-8")
+    canonical = common[common.index("const CANON"):common.index("function pointsForScore")]
+    html = (ROOT / "analysis.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(r'<script id="embedded-data" type="application/json">(.*?)</script>', html, re.S)[1])
+    last_year = max(season["y"] for season in data["seasons"])
+    historical = json.dumps([season for season in data["seasons"] if season["y"] < last_year],
+                            ensure_ascii=False, separators=(",", ":"))
+    expected = {"modelSha256": model, "canonicalSha256": canonical, "dataSha256": historical}
+    if any(cache[key] != hashlib.sha256(value.encode("utf-8")).hexdigest() for key, value in expected.items()):
+        raise SystemExit("Prior calibration is stale. Run node scripts/calibrate-priors.cjs, then rebuild the pages.")
 
 
 def build(check=False):
     stale = []
     common = (ROOT / "src/common.js").read_text(encoding="utf-8")
+    validate_calibration(common)
     for filename, sources in PAGES.items():
         path = ROOT / filename
         original = path.read_text(encoding="utf-8")

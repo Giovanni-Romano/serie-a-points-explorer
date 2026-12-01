@@ -1,9 +1,27 @@
 // Regularized Bradley–Terry–Davidson outcomes model. See docs/schedule-adjustment.md.
-// A unit quadratic penalty is a N(0, 1) prior on each log-strength,
-// the home effect and the log draw parameter. It is fixed, not cohort-fitted.
-const SCHEDULE_MODEL = "Davidson MAP";
+// Priors use earlier completed seasons only; without usable history they are N(0, 1).
+// See seasonPrior for the empirical-Bayes construction and uncertainty inflation.
+const SCHEDULE_MODEL = "Davidson MAP with rolling historical priors v3";
 const SCHEDULE_PENALTY = 1;
 const scheduleCache = new WeakMap();
+const historicalFitCache = new WeakMap();
+const seasonPriorCache = new WeakMap();
+const priorFingerprintCache = new WeakMap();
+const DEFAULT_PRIOR_CONFIG = Object.freeze({
+  carryover: 0.75,
+  innovationVariance: 0.5,
+});
+const PRIOR_WINDOW_SEASONS = 10;
+const MIN_CALIBRATION_SEASONS = 3;
+// Default comes first so numerical ties use the conservative fallback settings.
+const PRIOR_CANDIDATES = Object.freeze([
+  DEFAULT_PRIOR_CONFIG,
+  { carryover: 0.5, innovationVariance: 0.5 },
+  { carryover: 1, innovationVariance: 0.5 },
+  { carryover: 0.5, innovationVariance: 1 },
+  { carryover: 0.75, innovationVariance: 1 },
+  { carryover: 1, innovationVariance: 1 },
+]);
 
 function davidsonProbabilities(difference, logDraw) {
   const logits = [difference / 2, logDraw, -difference / 2];
@@ -19,22 +37,30 @@ function davidsonObjective(
   matches,
   penalty = SCHEDULE_PENALTY,
   derivatives = true,
+  prior = null,
 ) {
   const size = clubCount + 2,
     homeIndex = clubCount,
     drawIndex = clubCount + 1;
   let loss = 0;
+  const precisions = parameters.map(
+    (_, index) => penalty * (prior?.precisions[index] ?? 1),
+  );
+  const residuals = parameters.map(
+    (value, index) => value - (prior?.means[index] ?? 0),
+  );
   const gradient = derivatives
-    ? parameters.map((value) => penalty * value)
+    ? residuals.map((value, index) => precisions[index] * value)
     : null;
   const hessian = derivatives
     ? Array.from({ length: size }, (_, row) =>
         Array.from({ length: size }, (_, column) =>
-          row === column ? penalty : 0,
+          row === column ? precisions[row] : 0,
         ),
       )
     : null;
-  for (const value of parameters) loss += (penalty * value * value) / 2;
+  for (let index = 0; index < size; index++)
+    loss += (precisions[index] * residuals[index] ** 2) / 2;
   for (const [, home, away, homeGoals, awayGoals] of matches) {
     const difference =
       parameters[home] - parameters[away] + parameters[homeIndex];
@@ -113,8 +139,19 @@ function fitDavidson(clubCount, matches, options = {}) {
   const penalty = options.penalty ?? SCHEDULE_PENALTY;
   if (!(penalty > 0) || !Number.isFinite(penalty))
     throw Error("Expected positive finite model penalty");
+  const prior = options.prior || null;
+  if (
+    prior &&
+    (prior.means.length !== clubCount + 2 ||
+      prior.precisions.length !== clubCount + 2 ||
+      !prior.means.every(Number.isFinite) ||
+      !prior.precisions.every((value) => Number.isFinite(value) && value > 0))
+  )
+    throw Error("Invalid schedule prior");
   let parameters =
-    options.initialParameters?.slice() || Array(clubCount + 2).fill(0);
+    options.initialParameters?.slice() ||
+    prior?.means.slice() ||
+    Array(clubCount + 2).fill(0);
   let converged = false,
     iterations = 0,
     gradientNorm = Infinity;
@@ -124,6 +161,8 @@ function fitDavidson(clubCount, matches, options = {}) {
       clubCount,
       matches,
       penalty,
+      true,
+      prior,
     );
     gradientNorm = Math.max(...gradient.map(Math.abs));
     if (gradientNorm < 1e-7) {
@@ -147,6 +186,7 @@ function fitDavidson(clubCount, matches, options = {}) {
         matches,
         penalty,
         false,
+        prior,
       ).loss;
       if (nextLoss <= loss - 1e-4 * step * descent + 1e-12) {
         parameters = candidate;
@@ -163,6 +203,8 @@ function fitDavidson(clubCount, matches, options = {}) {
         clubCount,
         matches,
         penalty,
+        true,
+        prior,
       ).gradient.map(Math.abs),
     );
     converged = gradientNorm < 1e-6;
@@ -176,6 +218,252 @@ function fitDavidson(clubCount, matches, options = {}) {
     iterations,
     gradientNorm,
   };
+}
+
+function neutralSeasonPrior(clubCount) {
+  return {
+    means: Array(clubCount + 2).fill(0),
+    precisions: Array(clubCount + 2).fill(1),
+    sourceYear: null,
+    returningClubs: 0,
+    newcomerSamples: 0,
+  };
+}
+
+function canonicalClubName(name) {
+  return typeof canon === "function" ? canon(name) : name;
+}
+
+function completeSeasonBefore(candidate, season, lookback = 5) {
+  if (
+    !Number.isInteger(candidate.y) ||
+    candidate.y >= season.y ||
+    candidate.y < season.y - lookback
+  )
+    return false;
+  const count = candidate.teams.length;
+  if (count < 2 || candidate.matches.length !== count * (count - 1))
+    return false;
+  const fixtures = new Set();
+  for (const [date, home, away] of candidate.matches) {
+    if (
+      date >= season.matches[0]?.[0] ||
+      home === away ||
+      home < 0 ||
+      home >= count ||
+      away < 0 ||
+      away >= count
+    )
+      return false;
+    fixtures.add(home + "|" + away);
+  }
+  return fixtures.size === count * (count - 1);
+}
+
+// Fit earlier seasons independently, so the same old matches are not repeatedly
+// counted through a chain of posterior-as-prior updates.
+function historicalSeasonFit(season) {
+  let cached = historicalFitCache.get(season);
+  if (!cached) {
+    const model = checkedDavidsonFit(season.teams.length, season.matches);
+    const hessian = davidsonObjective(
+      model.parameters,
+      season.teams.length,
+      season.matches,
+    ).hessian;
+    const variances = model.parameters.map((_, index) => {
+      const basis = Array(model.parameters.length).fill(0);
+      basis[index] = 1;
+      return solvePositiveDefinite(hessian, basis)[index];
+    });
+    cached = { model, variances };
+    historicalFitCache.set(season, cached);
+  }
+  return cached;
+}
+
+function priorInputFingerprint(season, history) {
+  // Embedded historical seasons are immutable; live refresh replaces only the current season.
+  const cacheable = typeof DATA !== "undefined" && history === DATA.seasons;
+  if (cacheable && priorFingerprintCache.has(season))
+    return priorFingerprintCache.get(season);
+  const values = (item) => [item.y, item.teams, item.matches];
+  const past = history
+    .filter((candidate) => completeSeasonBefore(candidate, season))
+    .sort((a, b) => a.y - b.y);
+  const text = JSON.stringify([
+    values(season),
+    past.map(values),
+    season.teams.map(canonicalClubName),
+    past.map((item) => item.teams.map(canonicalClubName)),
+  ]);
+  // Accidental stale-cache detection, not a security checksum. The build also verifies SHA-256.
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index++)
+    hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+  const fingerprint = (hash >>> 0).toString(16).padStart(8, "0");
+  if (cacheable) priorFingerprintCache.set(season, fingerprint);
+  return fingerprint;
+}
+
+function rollingPriorSettings(
+  season,
+  history = typeof DATA === "undefined" ? [] : DATA.seasons,
+) {
+  const fallback = {
+    config: DEFAULT_PRIOR_CONFIG,
+    calibrationYears: [],
+    fallback: true,
+  };
+  if (
+    !Number.isInteger(season.y) ||
+    !season.matches.length ||
+    typeof PRIOR_CALIBRATION === "undefined"
+  )
+    return fallback;
+  const window = history
+    .filter((candidate) => completeSeasonBefore(candidate, season, Infinity))
+    .sort((a, b) => a.y - b.y)
+    .slice(-PRIOR_WINDOW_SEASONS);
+  const rows = window
+    .map((candidate) => ({
+      candidate,
+      row: PRIOR_CALIBRATION.seasons[String(candidate.y)],
+    }))
+    .filter(
+      ({ candidate, row }) =>
+        row &&
+        row.priorSourceYear !== null &&
+        row.inputFingerprint === priorInputFingerprint(candidate, history),
+    );
+  if (rows.length < MIN_CALIBRATION_SEASONS) return fallback;
+  const baseline = rows.reduce((sum, { row }) => sum + row.neutral.allLoss, 0);
+  let selected = null;
+  for (let index = 0; index < PRIOR_CANDIDATES.length; index++) {
+    const allLoss = rows.reduce(
+      (sum, { row }) => sum + row.candidates[index].allLoss,
+      0,
+    );
+    if (allLoss > baseline + 1e-9) continue;
+    const earlyLoss = rows.reduce(
+      (sum, { row }) => sum + row.candidates[index].earlyLoss,
+      0,
+    );
+    if (!selected || earlyLoss < selected.earlyLoss - 1e-9)
+      selected = { index, earlyLoss };
+  }
+  if (!selected)
+    return {
+      ...fallback,
+      calibrationYears: rows.map(({ candidate }) => candidate.y),
+    };
+  return {
+    config: PRIOR_CANDIDATES[selected.index],
+    calibrationYears: rows.map(({ candidate }) => candidate.y),
+    fallback: false,
+  };
+}
+
+// Empirical-Bayes, diagonal Laplace approximation; not a full dynamic posterior.
+// Settings are selected from completed earlier seasons, never from cohort filters.
+function seasonPrior(
+  season,
+  history = typeof DATA === "undefined" ? [] : DATA.seasons,
+  config = null,
+) {
+  const prior = neutralSeasonPrior(season.teams.length);
+  if (!Number.isInteger(season.y) || !season.matches.length) return prior;
+  const defaultConfig = config === null;
+  const useCache =
+    typeof DATA !== "undefined" && history === DATA.seasons && defaultConfig;
+  if (useCache && seasonPriorCache.has(season))
+    return seasonPriorCache.get(season);
+  const eligible = history
+    .filter((candidate) => completeSeasonBefore(candidate, season))
+    .sort((a, b) => a.y - b.y);
+  const previous = eligible.at(-1);
+  // Old information beyond three seasons is not treated as a current team rating.
+  if (!previous || season.y - previous.y > 3) return prior;
+  const calibration = defaultConfig
+    ? rollingPriorSettings(season, history)
+    : null;
+  if (defaultConfig) config = calibration.config;
+  const gap = season.y - previous.y;
+  const { model, variances } = historicalSeasonFit(previous);
+  const previousIndices = new Map(
+    previous.teams.map((name, index) => [canonicalClubName(name), index]),
+  );
+  const newcomerStrengths = [],
+    newcomerVariances = [];
+  for (const pastSeason of eligible) {
+    const predecessor = eligible.find(
+      (candidate) => candidate.y === pastSeason.y - 1,
+    );
+    if (!predecessor) continue; // Do not infer promotion across missing seasons.
+    const oldNames = new Set(predecessor.teams.map(canonicalClubName));
+    const pastFit = historicalSeasonFit(pastSeason);
+    pastSeason.teams.forEach((name, index) => {
+      if (!oldNames.has(canonicalClubName(name))) {
+        newcomerStrengths.push(pastFit.model.strengths[index]);
+        newcomerVariances.push(pastFit.variances[index]);
+      }
+    });
+  }
+  const newcomersCount = newcomerStrengths.length;
+  const newcomerMean = newcomersCount
+    ? newcomerStrengths.reduce((sum, value) => sum + value, 0) /
+      (newcomersCount + 5)
+    : 0;
+  const newcomerVariance =
+    newcomersCount > 1
+      ? Math.max(
+          1,
+          newcomerStrengths.reduce(
+            (sum, value) => sum + (value - newcomerMean) ** 2,
+            0,
+          ) /
+            (newcomersCount - 1) +
+            newcomerVariances.reduce((sum, value) => sum + value, 0) /
+              newcomersCount,
+        )
+      : 1;
+  const decay = config.carryover ** gap;
+  let innovation = 0;
+  for (let year = 0; year < gap; year++)
+    innovation += config.innovationVariance * config.carryover ** (2 * year);
+  season.teams.forEach((name, index) => {
+    const previousIndex = previousIndices.get(canonicalClubName(name));
+    if (previousIndex === undefined) {
+      prior.means[index] = newcomerMean;
+      prior.precisions[index] = 1 / newcomerVariance;
+    } else {
+      prior.means[index] = decay * model.strengths[previousIndex];
+      prior.precisions[index] =
+        1 / (innovation + decay ** 2 * variances[previousIndex]);
+      prior.returningClubs++;
+    }
+  });
+  // Ratings are relative to the current roster, which changes with promotion/relegation.
+  const center =
+    prior.means
+      .slice(0, season.teams.length)
+      .reduce((sum, value) => sum + value, 0) / season.teams.length;
+  for (let index = 0; index < season.teams.length; index++)
+    prior.means[index] -= center;
+  for (let offset = 0; offset < 2; offset++) {
+    const currentIndex = season.teams.length + offset,
+      previousIndex = previous.teams.length + offset;
+    prior.means[currentIndex] = model.parameters[previousIndex];
+    prior.precisions[currentIndex] =
+      1 / (variances[previousIndex] + 0.25 * gap);
+  }
+  prior.sourceYear = previous.y;
+  prior.newcomerSamples = newcomersCount;
+  prior.calibrationYears = calibration?.calibrationYears || [];
+  prior.config = { ...config };
+  prior.calibrationFallback = calibration?.fallback ?? false;
+  if (useCache) seasonPriorCache.set(season, prior);
+  return prior;
 }
 
 function checkedDavidsonFit(clubCount, matches, options) {
@@ -232,7 +520,9 @@ function scheduleCorrections(season, matchesPerClub, mode) {
   let corrections;
   if (mode === 1) {
     if (!cache.retrospective) {
-      const model = checkedDavidsonFit(clubCount, season.matches);
+      const model = checkedDavidsonFit(clubCount, season.matches, {
+        prior: seasonPrior(season),
+      });
       const reference = balancedExpectedPoints(model);
       cache.retrospective = { home: [], away: [] };
       for (const [, home, away] of season.matches) {
@@ -271,7 +561,7 @@ function scheduleCorrections(season, matchesPerClub, mode) {
       const model = checkedDavidsonFit(
         clubCount,
         season.matches.slice(0, start),
-        { initialParameters: state.parameters },
+        { initialParameters: state.parameters, prior: seasonPrior(season) },
       );
       const reference = balancedExpectedPoints(model);
       for (let index = start; index < end; index++) {

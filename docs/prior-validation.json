@@ -1,0 +1,1768 @@
+{
+  "description": "Walk-forward historical-prior evaluation. Each target season selects settings using only up to ten earlier completed seasons; no fixed 2015 cutoff. These historical benchmarks were examined during earlier model work and are not pristine untouched test sets.",
+  "selectionRule": "Minimize pooled early-match log loss in the latest ten completed prior seasons; require pooled full-season loss no worse than neutral priors. At least three prior-bearing seasons with valid cached scores are required. Otherwise use carryover 0.75 and innovation variance 0.5.",
+  "priorInformation": "Preseason settings and strength priors are fixed before the target season starts. Candidate forecasts used for calibration exclude same-date/later results and use only earlier-season priors. Historical score inputs are fingerprinted.",
+  "dataSha256": "38ad36b5f9f89b2b39dbada75474968644822ec0008596dd846a8c77e88dfc03",
+  "modelSha256": "e8edd9b5a326f004af65315e14138b980844e47664b6038b1e238f35294d3630",
+  "currentSeason": 2026,
+  "currentSettings": {
+    "config": {
+      "carryover": 1,
+      "innovationVariance": 0.5
+    },
+    "calibrationYears": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "fallback": false
+  },
+  "settingsBySeason": {
+    "1929": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [],
+      "fallback": true
+    },
+    "1930": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [],
+      "fallback": true
+    },
+    "1931": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [],
+      "fallback": true
+    },
+    "1932": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [],
+      "fallback": true
+    },
+    "1933": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932
+      ],
+      "fallback": false
+    },
+    "1935": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932,
+        1933
+      ],
+      "fallback": false
+    },
+    "1936": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932,
+        1933,
+        1935
+      ],
+      "fallback": false
+    },
+    "1937": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932,
+        1933,
+        1935,
+        1936
+      ],
+      "fallback": false
+    },
+    "1938": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932,
+        1933,
+        1935,
+        1936,
+        1937
+      ],
+      "fallback": false
+    },
+    "1939": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932,
+        1933,
+        1935,
+        1936,
+        1937,
+        1938
+      ],
+      "fallback": false
+    },
+    "1940": {
+      "config": {
+        "carryover": 0.5,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932,
+        1933,
+        1935,
+        1936,
+        1937,
+        1938,
+        1939
+      ],
+      "fallback": false
+    },
+    "1941": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1930,
+        1931,
+        1932,
+        1933,
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1940
+      ],
+      "fallback": false
+    },
+    "1942": {
+      "config": {
+        "carryover": 0.5,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1931,
+        1932,
+        1933,
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1940,
+        1941
+      ],
+      "fallback": false
+    },
+    "1948": {
+      "config": {
+        "carryover": 0.5,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1932,
+        1933,
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1940,
+        1941,
+        1942
+      ],
+      "fallback": false
+    },
+    "1949": {
+      "config": {
+        "carryover": 0.5,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1933,
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1940,
+        1941,
+        1942
+      ],
+      "fallback": false
+    },
+    "1950": {
+      "config": {
+        "carryover": 0.5,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1940,
+        1941,
+        1942,
+        1949
+      ],
+      "fallback": false
+    },
+    "1951": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 1
+      },
+      "calibrationYears": [
+        1936,
+        1937,
+        1938,
+        1939,
+        1940,
+        1941,
+        1942,
+        1949,
+        1950
+      ],
+      "fallback": false
+    },
+    "1953": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 1
+      },
+      "calibrationYears": [
+        1937,
+        1938,
+        1939,
+        1940,
+        1941,
+        1942,
+        1949,
+        1950,
+        1951
+      ],
+      "fallback": false
+    },
+    "1954": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 1
+      },
+      "calibrationYears": [
+        1938,
+        1939,
+        1940,
+        1941,
+        1942,
+        1949,
+        1950,
+        1951,
+        1953
+      ],
+      "fallback": false
+    },
+    "1955": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1939,
+        1940,
+        1941,
+        1942,
+        1949,
+        1950,
+        1951,
+        1953,
+        1954
+      ],
+      "fallback": false
+    },
+    "1956": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1940,
+        1941,
+        1942,
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955
+      ],
+      "fallback": false
+    },
+    "1957": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1941,
+        1942,
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956
+      ],
+      "fallback": false
+    },
+    "1958": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1942,
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957
+      ],
+      "fallback": false
+    },
+    "1959": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1958
+      ],
+      "fallback": false
+    },
+    "1960": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1958,
+        1959
+      ],
+      "fallback": false
+    },
+    "1961": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1958,
+        1959,
+        1960
+      ],
+      "fallback": false
+    },
+    "1962": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1958,
+        1959,
+        1960,
+        1961
+      ],
+      "fallback": false
+    },
+    "1963": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1958,
+        1959,
+        1960,
+        1961,
+        1962
+      ],
+      "fallback": false
+    },
+    "1964": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1954,
+        1955,
+        1956,
+        1957,
+        1958,
+        1959,
+        1960,
+        1961,
+        1962,
+        1963
+      ],
+      "fallback": false
+    },
+    "1966": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1955,
+        1956,
+        1957,
+        1958,
+        1959,
+        1960,
+        1961,
+        1962,
+        1963,
+        1964
+      ],
+      "fallback": false
+    },
+    "1967": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1956,
+        1957,
+        1958,
+        1959,
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1966
+      ],
+      "fallback": false
+    },
+    "1968": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1957,
+        1958,
+        1959,
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1966,
+        1967
+      ],
+      "fallback": false
+    },
+    "1969": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1958,
+        1959,
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1966,
+        1967,
+        1968
+      ],
+      "fallback": false
+    },
+    "1970": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1959,
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1966,
+        1967,
+        1968,
+        1969
+      ],
+      "fallback": false
+    },
+    "1971": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970
+      ],
+      "fallback": false
+    },
+    "1972": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1961,
+        1962,
+        1963,
+        1964,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971
+      ],
+      "fallback": false
+    },
+    "1973": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1962,
+        1963,
+        1964,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972
+      ],
+      "fallback": false
+    },
+    "1974": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1963,
+        1964,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973
+      ],
+      "fallback": false
+    },
+    "1975": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1964,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974
+      ],
+      "fallback": false
+    },
+    "1976": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975
+      ],
+      "fallback": false
+    },
+    "1977": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976
+      ],
+      "fallback": false
+    },
+    "1978": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977
+      ],
+      "fallback": false
+    },
+    "1979": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978
+      ],
+      "fallback": false
+    },
+    "1980": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979
+      ],
+      "fallback": false
+    },
+    "1981": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980
+      ],
+      "fallback": false
+    },
+    "1983": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981
+      ],
+      "fallback": false
+    },
+    "1984": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1983
+      ],
+      "fallback": false
+    },
+    "1985": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1983,
+        1984
+      ],
+      "fallback": false
+    },
+    "1986": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1975,
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1983,
+        1984,
+        1985
+      ],
+      "fallback": false
+    },
+    "1987": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1976,
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1983,
+        1984,
+        1985,
+        1986
+      ],
+      "fallback": false
+    },
+    "1988": {
+      "config": {
+        "carryover": 0.75,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1977,
+        1978,
+        1979,
+        1980,
+        1981,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987
+      ],
+      "fallback": false
+    },
+    "1989": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1978,
+        1979,
+        1980,
+        1981,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988
+      ],
+      "fallback": false
+    },
+    "1990": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1979,
+        1980,
+        1981,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989
+      ],
+      "fallback": false
+    },
+    "1992": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1980,
+        1981,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990
+      ],
+      "fallback": false
+    },
+    "1993": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1981,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1992
+      ],
+      "fallback": false
+    },
+    "1994": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1992,
+        1993
+      ],
+      "fallback": false
+    },
+    "1995": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1992,
+        1993,
+        1994
+      ],
+      "fallback": false
+    },
+    "1996": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1992,
+        1993,
+        1994,
+        1995
+      ],
+      "fallback": false
+    },
+    "1997": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996
+      ],
+      "fallback": false
+    },
+    "1998": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1987,
+        1988,
+        1989,
+        1990,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997
+      ],
+      "fallback": false
+    },
+    "1999": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1988,
+        1989,
+        1990,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998
+      ],
+      "fallback": false
+    },
+    "2000": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1989,
+        1990,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999
+      ],
+      "fallback": false
+    },
+    "2002": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1990,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000
+      ],
+      "fallback": false
+    },
+    "2003": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2002
+      ],
+      "fallback": false
+    },
+    "2004": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2002,
+        2003
+      ],
+      "fallback": false
+    },
+    "2005": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2002,
+        2003,
+        2004
+      ],
+      "fallback": false
+    },
+    "2006": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2002,
+        2003,
+        2004,
+        2005
+      ],
+      "fallback": false
+    },
+    "2007": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006
+      ],
+      "fallback": false
+    },
+    "2008": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1997,
+        1998,
+        1999,
+        2000,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007
+      ],
+      "fallback": false
+    },
+    "2009": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1998,
+        1999,
+        2000,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008
+      ],
+      "fallback": false
+    },
+    "2010": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        1999,
+        2000,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009
+      ],
+      "fallback": false
+    },
+    "2011": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2000,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "fallback": false
+    },
+    "2012": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011
+      ],
+      "fallback": false
+    },
+    "2013": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012
+      ],
+      "fallback": false
+    },
+    "2014": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013
+      ],
+      "fallback": false
+    },
+    "2015": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014
+      ],
+      "fallback": false
+    },
+    "2016": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015
+      ],
+      "fallback": false
+    },
+    "2017": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016
+      ],
+      "fallback": false
+    },
+    "2018": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017
+      ],
+      "fallback": false
+    },
+    "2019": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018
+      ],
+      "fallback": false
+    },
+    "2020": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "fallback": false
+    },
+    "2021": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020
+      ],
+      "fallback": false
+    },
+    "2022": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "fallback": false
+    },
+    "2023": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ],
+      "fallback": false
+    },
+    "2024": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "fallback": false
+    },
+    "2025": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "fallback": false
+    },
+    "2026": {
+      "config": {
+        "carryover": 1,
+        "innovationVariance": 0.5
+      },
+      "calibrationYears": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "fallback": false
+    }
+  },
+  "periods": {
+    "2004–2015": {
+      "neutral": {
+        "all": {
+          "matches": 4560,
+          "logLoss": 1.0219950636296589,
+          "brier": 0.6137723145683636
+        },
+        "early": {
+          "matches": 600,
+          "logLoss": 1.081020685086309,
+          "brier": 0.6530160093681991
+        },
+        "later": {
+          "matches": 3960,
+          "logLoss": 1.0130517876513805,
+          "brier": 0.6078263002047507
+        },
+        "opening": {
+          "matches": 120,
+          "logLoss": 1.1171087568109281,
+          "brier": 0.6785536566211462
+        },
+        "entrantEarly": {
+          "matches": 181,
+          "logLoss": 1.0743444344008781,
+          "brier": 0.6478525021579112
+        }
+      },
+      "fixed": {
+        "all": {
+          "matches": 4560,
+          "logLoss": 1.0045833293217616,
+          "brier": 0.6023650901151217
+        },
+        "early": {
+          "matches": 600,
+          "logLoss": 1.0211732376730736,
+          "brier": 0.6149749634083296
+        },
+        "later": {
+          "matches": 3960,
+          "logLoss": 1.0020697068442879,
+          "brier": 0.6004545032525144
+        },
+        "opening": {
+          "matches": 120,
+          "logLoss": 1.0268122204801569,
+          "brier": 0.6181884431957054
+        },
+        "entrantEarly": {
+          "matches": 181,
+          "logLoss": 1.028086631018138,
+          "brier": 0.622580582259851
+        }
+      },
+      "rolling": {
+        "all": {
+          "matches": 4560,
+          "logLoss": 1.00538582829085,
+          "brier": 0.6026247068902966
+        },
+        "early": {
+          "matches": 600,
+          "logLoss": 1.0204349459634803,
+          "brier": 0.6143210602795345
+        },
+        "later": {
+          "matches": 3960,
+          "logLoss": 1.0031056589465117,
+          "brier": 0.6008525321343514
+        },
+        "opening": {
+          "matches": 120,
+          "logLoss": 1.0266079703060074,
+          "brier": 0.6174324227260625
+        },
+        "entrantEarly": {
+          "matches": 181,
+          "logLoss": 1.0302649221440408,
+          "brier": 0.6240912433264253
+        }
+      }
+    },
+    "2016–2025": {
+      "neutral": {
+        "all": {
+          "matches": 3800,
+          "logLoss": 1.006616855035598,
+          "brier": 0.601987342453638
+        },
+        "early": {
+          "matches": 495,
+          "logLoss": 1.083718008988317,
+          "brier": 0.6561269263951359
+        },
+        "later": {
+          "matches": 3305,
+          "logLoss": 0.9950691784224074,
+          "brier": 0.5938786906984074
+        },
+        "opening": {
+          "matches": 95,
+          "logLoss": 1.1131324787118229,
+          "brier": 0.6795205112358145
+        },
+        "entrantEarly": {
+          "matches": 147,
+          "logLoss": 1.0390053664608405,
+          "brier": 0.6269797978582865
+        }
+      },
+      "fixed": {
+        "all": {
+          "matches": 3800,
+          "logLoss": 0.9823845942657339,
+          "brier": 0.5846776489546451
+        },
+        "early": {
+          "matches": 495,
+          "logLoss": 0.9826221670168287,
+          "brier": 0.5833284985496805
+        },
+        "later": {
+          "matches": 3305,
+          "logLoss": 0.982349012265193,
+          "brier": 0.5848797153541784
+        },
+        "opening": {
+          "matches": 95,
+          "logLoss": 0.8981155701457031,
+          "brier": 0.5309540954167646
+        },
+        "entrantEarly": {
+          "matches": 147,
+          "logLoss": 0.938704140359337,
+          "brier": 0.5494432606523048
+        }
+      },
+      "rolling": {
+        "all": {
+          "matches": 3800,
+          "logLoss": 0.9823845942657339,
+          "brier": 0.5846776489546451
+        },
+        "early": {
+          "matches": 495,
+          "logLoss": 0.9826221670168287,
+          "brier": 0.5833284985496805
+        },
+        "later": {
+          "matches": 3305,
+          "logLoss": 0.982349012265193,
+          "brier": 0.5848797153541784
+        },
+        "opening": {
+          "matches": 95,
+          "logLoss": 0.8981155701457031,
+          "brier": 0.5309540954167646
+        },
+        "entrantEarly": {
+          "matches": 147,
+          "logLoss": 0.938704140359337,
+          "brier": 0.5494432606523048
+        }
+      }
+    }
+  }
+}

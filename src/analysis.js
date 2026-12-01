@@ -88,6 +88,7 @@ function calculateComparison(
     benchmark,
     observedPoints,
     targetCorrection,
+    priorSourceYear: scheduleMode ? seasonPrior(season).sourceYear : null,
     seasons,
     scheduleName: [
       "",
@@ -313,6 +314,11 @@ function draw() {
         ? "Using latest results reassesses earlier matches with all results available in that season. Live-season values can change as new results arrive."
         : "Using results before each match assesses opponents using earlier dates only. Later results do not change that assessment.")
     : "";
+  if (scheduleMode)
+    $("schedule-note").textContent +=
+      result.priorSourceYear !== null
+        ? ` Starting ratings use ${label(result.priorSourceYear)} results, allowing team strength to change. Clubs without recent top-flight results have less certain starting ratings.`
+        : " No usable earlier-season results are available; starting team ratings are equal.";
   renderMetrics(result, year, scheduleMode);
   renderTrend(result, year, scheduleMode);
   renderEvidence(comparison, scheduleMode, position, matches);

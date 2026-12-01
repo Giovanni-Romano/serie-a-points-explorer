@@ -222,3 +222,191 @@ test("both methods produce finite corrections across every embedded season", () 
     if (season.balanced) close(season.maxCorrection, 0);
   }
 });
+
+test("nonzero heterogeneous priors have correct derivatives and are recovered with no matches", () => {
+  const context = vm.createContext({});
+  const functions = vm.runInContext(
+    fs.readFileSync(path.resolve(__dirname, "../src/schedule.js"), "utf8") +
+      "\n({davidsonObjective,fitDavidson});",
+    context,
+  );
+  const prior = {
+    means: [0.5, -0.5, 0.2, -0.2, 0.4, -0.3],
+    precisions: [2, 0.6, 1, 1.4, 3, 2],
+  };
+  const parameters = [0.6, -0.4, 0.2, -0.1, 0.3, -0.5],
+    epsilon = 1e-5;
+  const objective = functions.davidsonObjective(
+    parameters,
+    4,
+    season().matches,
+    1,
+    true,
+    prior,
+  );
+  for (let column = 0; column < parameters.length; column++) {
+    const upper = parameters.slice(),
+      lower = parameters.slice();
+    upper[column] += epsilon;
+    lower[column] -= epsilon;
+    const high = functions.davidsonObjective(
+      upper,
+      4,
+      season().matches,
+      1,
+      true,
+      prior,
+    );
+    const low = functions.davidsonObjective(
+      lower,
+      4,
+      season().matches,
+      1,
+      true,
+      prior,
+    );
+    close(
+      objective.gradient[column],
+      (high.loss - low.loss) / (2 * epsilon),
+      1e-7,
+    );
+    for (let row = 0; row < parameters.length; row++)
+      close(
+        objective.hessian[row][column],
+        (high.gradient[row] - low.gradient[row]) / (2 * epsilon),
+        1e-7,
+      );
+  }
+  const model = functions.fitDavidson(4, [], {
+    prior,
+    initialParameters: Array(6).fill(0),
+  });
+  assert.equal(model.converged, true);
+  model.parameters.forEach((value, index) => close(value, prior.means[index]));
+  assert.throws(() =>
+    functions.fitDavidson(4, [], { prior: { means: [0], precisions: [-1] } }),
+  );
+});
+
+test("historical priors use only completed earlier seasons and tolerate missing history", () => {
+  const page = loadPage("analysis.html");
+  const baseline = page.run("seasonPrior(DATA.seasons.at(-1))");
+  assert.equal(baseline.sourceYear, 2025);
+  assert.equal(baseline.returningClubs, 17);
+  assert.ok(baseline.means.some((value) => Math.abs(value) > 0.1));
+  assert.ok(
+    baseline.precisions.every((value) => Number.isFinite(value) && value > 0),
+  );
+  const previous = page.data.seasons.find((item) => item.y === 2025);
+  page.current.teams.forEach((name, index) => {
+    if (!previous.teams.includes(name))
+      assert.ok(baseline.precisions[index] <= 1);
+  });
+  close(
+    baseline.means.slice(0, 20).reduce((sum, value) => sum + value, 0),
+    0,
+  );
+  page.context.original = page.current;
+  const before = page.run("seasonPrior(original,DATA.seasons)");
+  // Neither changed current-season scores nor completely unrelated future seasons may affect its prior.
+  page.context.changed = structuredClone(page.current);
+  page.context.changed.matches[0][3] = 50;
+  const after = page.run(
+    "seasonPrior(changed,[...DATA.seasons,{...changed,y:2030}])",
+  );
+  before.means.forEach((value, index) => close(value, after.means[index]));
+  before.precisions.forEach((value, index) =>
+    close(value, after.precisions[index]),
+  );
+  const noHistory = page.run("seasonPrior(original,[])");
+  assert.equal(noHistory.sourceYear, null);
+  assert.ok(noHistory.means.every((value) => value === 0));
+  assert.ok(noHistory.precisions.every((value) => value === 1));
+  page.context.overlapping = structuredClone(previous);
+  page.context.overlapping.matches[0][0] = page.current.matches[0][0];
+  const overlapPrior = page.run(
+    "seasonPrior(original,DATA.seasons.map(item=>item.y===2025?overlapping:item))",
+  );
+  assert.equal(overlapPrior.sourceYear, 2024);
+  const earliest = page.run("seasonPrior(DATA.seasons[0],DATA.seasons)");
+  assert.equal(earliest.sourceYear, null);
+  // The incomplete live season may not serve as a completed prior source for next year.
+  const next = page.run(
+    "seasonPrior({...original,y:2027,matches:original.matches.map(match=>['2027-08-01',...match.slice(1)])},DATA.seasons)",
+  );
+  assert.equal(next.sourceYear, 2025);
+  assert.ok(next.precisions[0] < before.precisions[0]);
+});
+
+test("prior-season carryover matches club aliases and is independent of historical cohort filters", () => {
+  const page = loadPage("analysis.html");
+  const prior = page.run("seasonPrior(DATA.seasons.at(-1))");
+  page.context.aliased = structuredClone(page.current);
+  page.context.aliased.teams = page.context.aliased.teams.map((name) =>
+    name === "Inter" ? "Internazionale" : name,
+  );
+  const aliasPrior = page.run("seasonPrior(aliased,DATA.seasons)");
+  prior.means.forEach((value, index) => close(value, aliasPrior.means[index]));
+  page.element("era").value = "1929";
+  page.element("size").value = "16";
+  const filtered = page.run("seasonPrior(DATA.seasons.at(-1))");
+  prior.means.forEach((value, index) => close(value, filtered.means[index]));
+});
+
+test("historical priors allow nonzero first-date corrections without same-date results", () => {
+  const page = loadPage("analysis.html");
+  const current = page.current;
+  const firstDate = current.matches[0][0];
+  const opening = {
+    ...current,
+    matches: current.matches.filter((match) => match[0] === firstDate),
+  };
+  page.context.opening = opening;
+  const before = page.run("scheduleCorrections(opening,1,2)");
+  assert.ok(before.some((value) => Math.abs(value) > 0.01));
+  const changed = structuredClone(opening);
+  changed.matches.forEach((match) => {
+    match[3] = 30;
+    match[4] = 0;
+  });
+  page.context.changed = changed;
+  const after = page.run("scheduleCorrections(changed,1,2)");
+  before.forEach((value, index) => close(value, after[index]));
+});
+
+test("rolling calibration uses the latest ten earlier completed seasons", () => {
+  const page = loadPage("analysis.html");
+  for (const year of [2010, 2026]) {
+    page.context.year = year;
+    const settings = page.run(
+      "rollingPriorSettings(DATA.seasons.find(season => season.y === year))",
+    );
+    assert.equal(settings.fallback, false);
+    assert.equal(settings.calibrationYears.length, 10);
+    assert.ok(settings.calibrationYears.every((previous) => previous < year));
+    assert.equal(settings.calibrationYears.at(-1), year - 1);
+  }
+  const before = page.run("rollingPriorSettings(DATA.seasons.at(-1))");
+  page.context.changed = structuredClone(page.current);
+  page.context.changed.matches[0][3] = 50;
+  const after = page.run(
+    "rollingPriorSettings(changed,[...DATA.seasons,{...changed,y:2030}])",
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(after)),
+    JSON.parse(JSON.stringify(before)),
+  );
+});
+
+test("rolling calibration falls back with insufficient history or stale score inputs", () => {
+  const page = loadPage("analysis.html");
+  const short = page.run(
+    "rollingPriorSettings(DATA.seasons.find(season=>season.y===1931))",
+  );
+  assert.equal(short.fallback, true);
+  const stale =
+    page.run(`rollingPriorSettings(DATA.seasons.at(-1), DATA.seasons.map(season => ({
+    ...season, matches: season.matches.map((match,index) => index ? match : [...match.slice(0,3),match[3]+1,match[4]])
+  })))`);
+  assert.equal(stale.fallback, true);
+});

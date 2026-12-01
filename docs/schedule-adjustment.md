@@ -34,9 +34,40 @@ E(points for home) = 3 P(home win) + P(draw)
 E(points for away) = 3 P(away win) + P(draw)
 ```
 
-All parameters are fitted jointly by minimizing negative log likelihood plus `0.5 × sum(parameter²)`. This is a MAP estimate under independent `N(0,1)` priors on log strengths, home effect and log draw parameter. The fixed penalty is **1**; it is not fitted to the selected cohort or changed by filters. It was chosen as an explicit shrinkage default before the predictive diagnostic below, not optimized on its evaluation period. Penalties 0.5 and 2 are checked for sensitivity.
+All parameters are fitted jointly by minimizing negative log likelihood plus `0.5 × sum(precision[k] × (parameter[k] − priorMean[k])²)`. This is a MAP estimate under Gaussian priors. Without usable historical data it reduces to independent `N(0,1)` priors. The prior information is independent of historical cohort filters.
 
-The quadratic penalty makes the objective strictly convex, fixes the common strength offset, and keeps estimates finite with separated or disconnected early fixtures. Newton steps use the analytic gradient and Hessian, a Cholesky solve, and backtracking. Fits must converge; a failure displays an unavailable-adjustment message instead of silently assigning a correction. With no matches the prior gives equal strengths, no home effect, and equal outcome probabilities. Parameters are re-estimated from the season itself, with no preseason team ratings or hyperparameters trained on future seasons.
+The quadratic penalty makes the objective strictly convex, fixes the common strength offset, and keeps estimates finite with separated or disconnected early fixtures. Newton steps use the analytic gradient and Hessian, a Cholesky solve, and backtracking. Fits must converge; a failure displays an unavailable-adjustment message instead of silently assigning a correction. With no matches the fit recovers the prior means exactly.
+
+### Informative preseason priors
+
+Earlier results can inform starting strength rather than forcing every club to start equal. Dynamic strength models motivate borrowing information through time ([Cattelan, Varin & Firth, 2013](https://doi.org/10.1111/j.1467-9876.2012.01046.x)); a football case study explicitly uses previous-season posteriors to construct next-season priors ([Ribeiro et al., 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11949986/)). The following is this application's empirical-Bayes approximation, not an implementation of either paper's full model.
+
+- Only completed earlier seasons whose **every fixture predates the target season's first match** are eligible. A complete season must contain exactly one directed home/away pairing for every pair of clubs. The live season cannot supply a completed prior for the following year.
+- The latest eligible season supplies returning clubs' strength means, home advantage and draw propensity. Club identities use the shared canonical-name map. Information older than three seasons is discarded; missing history falls back to `N(0,1)`.
+- Each source season is fitted independently with the original neutral priors. Its inverse penalized Hessian provides approximate marginal parameter variances. We do not recursively count the same older results through a chain of posterior-as-prior fits.
+- For a returning club, with gap `g`, carryover `rho`, previous mean `m` and variance `v`, the new mean before recentering is `rho^g × m`. Its variance is `rho^(2g) × v + q × sum(rho^(2j), j=0,…,g−1)`. The innovation variance `q` allows for squad changes and other season-to-season changes rather than treating last year's estimate as certain.
+- A club absent from the source roster gets a broader prior learned from earlier league entrants. Entrants are identified only where consecutive completed rosters are available within the preceding five-year window; the label does not establish a club's promotion history. The group mean is shrunk towards zero as `sum(strength)/(n+5)`. The variance is at least 1 and otherwise includes both between-entrant variation and average estimation variance. Without such observations the club starts at mean 0, variance 1. No Serie B performance is available or inferred.
+- Strength means are recentered over the **current** roster, since promotions and relegations change league composition. Home advantage and log draw propensity retain the source means, with source variance plus `0.25 × g`. Their uncertainty therefore grows across missing seasons too.
+
+### Rolling selection of prior settings
+
+The carryover fraction and strength innovation variance are now selected **separately before each target season**, replacing the fixed 2004–2015 calibration block. This follows the chronological principle of [rolling-origin cross-validation](https://otexts.com/fpp3/tscv.html): a prediction's validation and training information must precede the event being predicted.
+
+1. Take the latest **ten completed earlier seasons** whose results all predate the target season's first fixture. Use fewer when fewer are available. These are completed-season counts, so the calendar span can exceed ten years when archives have gaps.
+2. Within each calibration season, replay six candidates (`rho ∈ {0.5, 0.75, 1}`, `q ∈ {0.5, 1}`). Their starting priors use only still-earlier completed seasons, and every match prediction uses strictly earlier dates. The target season contributes no outcomes to this comparison.
+3. Pool their log losses on fixtures where both clubs have fewer than five prior appearances. Choose the lowest pooled early-match loss among candidates whose pooled full-season loss is no worse than the neutral-prior baseline on those same seasons. Numerical ties favour `rho=0.75, q=0.5`.
+4. Require at least **three prior-bearing calibration seasons** with valid score inputs. With less history, unavailable/stale scores, or no qualifying candidate, use `rho=0.75, q=0.5`. If there is no usable source season for the strength prior itself, retain the neutral `N(0,1)` fallback.
+5. Freeze the selected settings for the whole target season. They do not change with that season's results or the website's cohort filters. Recalibrate when evaluating the next season.
+
+For **2026–27**, the calibration window is **2016–17 through 2025–26**. It currently selects `rho=1, q=0.5`. Historical analyses use their own earlier windows, never this latest window. There is no longer a permanent 2015 cutoff.
+
+The ten-season window and three-season minimum are explicit design choices, not claimed to be statistically optimal. A rolling window emphasizes recent conditions; an expanding window would instead give all earlier calibration seasons a place in the score. Earlier results can still supply the starting priors needed to replay calibration seasons. Future-season information is excluded under either design.
+
+Candidate losses are precomputed in `src/prior-calibration.js`, keeping the standalone website responsive. Runtime selection checks each row's input fingerprint, which includes both its own outcomes and the older seasons used for its priors. The page builder additionally checks SHA-256 fingerprints of the model, canonical-name map and historical data. Rebuild scores with `node scripts/calibrate-priors.cjs` after changing those inputs, then regenerate the pages. A live snapshot update within the existing season does not alter historical calibration inputs.
+
+Both website methods share the same starting prior and rolling settings; they differ only in which current-season results enter each fit.
+
+This is a diagonal Laplace/empirical-Bayes approximation. It ignores posterior correlations and uncertainty in estimated hyperparameters and group means. Recentring also induces correlations not retained in the diagonal approximation. It is not a full Bayesian dynamic posterior, and it cannot observe transfers, injuries or managerial changes.
 
 ## The points correction
 
@@ -64,7 +95,7 @@ Fit one model using **all available results in that season**, then use it for ev
 
 Before each match date, fit using only results on **strictly earlier dates** in the same season. Freeze this fit for all fixtures on that date, then make that day's results available for the next date. No intraday ordering is invented from date-only data. Both actual and reference expectations for a fixture use that same pre-match fit. This is a sequence of expanding-window static fits, not a fully dynamic latent-strength model or a recent-form estimator. As ratings evolve, a complete season's in-season correction need not be zero.
 
-The first date has no learned strength or venue differences, so its corrections are zero. Early-season estimates remain particularly uncertain even though regularization makes them finite.
+The first date can now have nonzero corrections based on earlier-season ratings and venue effects. Without usable history the first-date corrections remain zero. Early-season estimates remain uncertain even though historical priors and regularization stabilize them.
 
 ### Display and export
 
@@ -79,18 +110,32 @@ python3 scripts/build-pages.py --check
 node --test tests/*.test.cjs
 python3 -m unittest discover -s tests -p 'test_*.py'
 node scripts/validate-schedule.cjs
+node scripts/validate-priors.cjs
 ```
 
-The tests check analytic derivatives against finite differences, stable probabilities, finite fits with empty/separated/disconnected data, opponent and venue correction signs, zero ex-post correction on balanced schedules, team-index invariance, cache consistency, no future/same-date leakage, cohort-independent corrections, raw-method preservation, and page/export behaviour.
+The tests check analytic derivatives against finite differences, stable probabilities, finite fits with empty/separated/disconnected data, opponent and venue correction signs, zero ex-post correction on balanced schedules, team-index invariance, cache consistency, no future/same-date leakage, cohort-independent corrections, historical-prior eligibility and alias matching, neutral fallbacks, nonzero-prior derivatives, rolling-window cutoffs, stale calibration rejection, insufficient-history fallback, raw-method preservation, and page/export behaviour.
 
-The reproducible predictive diagnostic uses all 22 embedded seasons from 2004–05 through 2025–26, with 8,360 matches. Each forecast uses only earlier dates in that season; the baseline is add-one-smoothed earlier-date home-win/draw/away-win frequencies. The fitted model uses the same fixed penalty as the application. No ex-post predictions are presented as forecasts. The complete results, data fingerprint, and model-source fingerprint are in [schedule-validation.json](schedule-validation.json).
+The reproducible predictive diagnostic uses all 22 embedded seasons from 2004–05 through 2025–26, with 8,360 matches. Each forecast uses historical preseason priors and only earlier dates in that season; the baseline is add-one-smoothed earlier-date home-win/draw/away-win frequencies. The fitted model uses the same fixed penalty as the application. No ex-post predictions are presented as forecasts. The complete results, data fingerprint, and model-source fingerprint are in [schedule-validation.json](schedule-validation.json).
 
 | Period | Matches | Davidson log loss | Frequency baseline log loss | Davidson multiclass Brier | Frequency baseline Brier |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 2004–2015 | 4,560 | 1.0220 | 1.0735 | 0.6138 | 0.6484 |
-| 2016–2025 | 3,800 | 1.0066 | 1.0878 | 0.6020 | 0.6591 |
+| 2004–2015 | 4,560 | 1.0054 | 1.0735 | 0.6026 | 0.6484 |
+| 2016–2025 | 3,800 | 0.9824 | 1.0878 | 0.5847 | 0.6591 |
 
-Lower scores are better. For 2016–2025, penalties 0.5 and 2 gave log loss 1.0147 and 1.0076 respectively, versus 1.0066 at the fixed default 1. These are sensitivity results, not a search used to select the best penalty on that period. All recorded fits converged.
+Lower scores are better. For 2016–2025, multiplying current prior precisions by 0.5 and 2 gave log loss 0.9946 and 0.9755 respectively, versus 0.9824 at the fixed default multiplier 1. These are sensitivity results, not a search used to select the best penalty on that period. All recorded fits converged.
+
+### Early-season comparison with equal-strength priors
+
+The walk-forward comparison in [prior-validation.json](prior-validation.json) recalibrates before each evaluated season using only earlier completed seasons. It compares neutral priors, the previous fixed-setting approach, and the new rolling rule. The original neutral-prior diagnostic is retained in [schedule-neutral-prior-validation.json](schedule-neutral-prior-validation.json), corresponding to the model before this update.
+
+| 2016–2025 fixtures | Matches | Neutral priors: log loss | Historical priors: log loss | Neutral priors: Brier | Historical priors: Brier |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Both clubs within their first five appearances | 495 | 1.0837 | 0.9826 | 0.6561 | 0.5833 |
+| Both clubs making their season debut | 95 | 1.1131 | 0.8981 | 0.6795 | 0.5310 |
+| First-five fixtures involving a club absent from the previous roster | 147 | 1.0390 | 0.9387 | 0.6270 | 0.5494 |
+| All fixtures | 3,800 | 1.0066 | 0.9824 | 0.6020 | 0.5847 |
+
+Postponements mean these subsets need not contain exactly 50 or 10 fixtures per season. Entrant subsets are roster-based, not verified promotion categories. These results support the use of historical priors, particularly early in a season. Rolling calibration selected the same settings as the previous fixed-setting model throughout 2016–2025, so their scores are identical there; no additional accuracy gain over that model is claimed. However, the later period was already examined during the earlier model work: it is a useful historical benchmark, **not an untouched test set**. Further tuning must not be justified by repeatedly optimizing this period; prospective validation remains desirable.
 
 This is evidence that the sequential probability model improves on a simple no-team-strength baseline on this dataset. It is **not** a proof of unbiased schedule corrections, causal fairness, calibrated confidence intervals, or superiority to Poisson/Elo/dynamic alternatives. No sampling confidence interval or significance claim is made for the score difference; fixtures and seasons are dependent.
 

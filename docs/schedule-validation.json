@@ -1,24 +1,24 @@
 {
-  "description": "Pre-match predictions using earlier dates only. Lower log loss and multiclass Brier score are better. Baseline: earlier-date season W/D/L frequencies, add-one smoothing. No predictions are scored in sample; ex-post is deliberately not evaluated as a forecast.",
-  "dataSha256": "65f51b61551f6958c485f3599f5a7f23a0687437c6b3944198eb98f8740757fe",
-  "modelSha256": "aa98db00543b7db109ef0abb00027d484c731af7979d2f8fa1a773031ac1dec1",
+  "description": "Pre-match predictions using historical priors from completed earlier seasons and results on earlier dates only. Lower log loss and multiclass Brier score are better. Baseline: earlier-date season W/D/L frequencies, add-one smoothing. No predictions are scored in sample; ex-post is deliberately not evaluated as a forecast.",
+  "dataSha256": "38ad36b5f9f89b2b39dbada75474968644822ec0008596dd846a8c77e88dfc03",
+  "modelSha256": "e8edd9b5a326f004af65315e14138b980844e47664b6038b1e238f35294d3630",
   "seasons": 22,
   "results": [
     {
       "penalty": 0.5,
-      "maxGradient": 9.857195210072334e-8,
+      "maxGradient": 9.756283159134682e-8,
       "periods": {
         "2004–2015": {
           "matches": 4560,
-          "logLoss": 1.0317982528536622,
-          "brier": 0.6187072594397969,
+          "logLoss": 1.016713199943448,
+          "brier": 0.6088293486658902,
           "baselineLogLoss": 1.0734808240345528,
           "baselineBrier": 0.6484363395265555
         },
         "2016–2025": {
           "matches": 3800,
-          "logLoss": 1.0146767805506665,
-          "brier": 0.6059208537845951,
+          "logLoss": 0.9946206703716133,
+          "brier": 0.5914449528233513,
           "baselineLogLoss": 1.0878088786935753,
           "baselineBrier": 0.6590579959128147
         }
@@ -26,19 +26,19 @@
     },
     {
       "penalty": 1,
-      "maxGradient": 9.969044795221649e-8,
+      "maxGradient": 9.927203215021052e-8,
       "periods": {
         "2004–2015": {
           "matches": 4560,
-          "logLoss": 1.0219950636296589,
-          "brier": 0.6137723145683643,
+          "logLoss": 1.00538582829085,
+          "brier": 0.6026247068902968,
           "baselineLogLoss": 1.0734808240345528,
           "baselineBrier": 0.6484363395265555
         },
         "2016–2025": {
           "matches": 3800,
-          "logLoss": 1.006616855035598,
-          "brier": 0.6019873424536427,
+          "logLoss": 0.9823845942657339,
+          "brier": 0.5846776489546425,
           "baselineLogLoss": 1.0878088786935753,
           "baselineBrier": 0.6590579959128147
         }
@@ -46,19 +46,19 @@
     },
     {
       "penalty": 2,
-      "maxGradient": 9.971744219239298e-8,
+      "maxGradient": 9.89972500087255e-8,
       "periods": {
         "2004–2015": {
           "matches": 4560,
-          "logLoss": 1.0199582312266797,
-          "brier": 0.6127087889975473,
+          "logLoss": 0.9995002904267779,
+          "brier": 0.5991553831449213,
           "baselineLogLoss": 1.0734808240345528,
           "baselineBrier": 0.6484363395265555
         },
         "2016–2025": {
           "matches": 3800,
-          "logLoss": 1.0076388605922475,
-          "brier": 0.6028708811098437,
+          "logLoss": 0.9754891695787988,
+          "brier": 0.5805558643205957,
           "baselineLogLoss": 1.0878088786935753,
           "baselineBrier": 0.6590579959128147
         }

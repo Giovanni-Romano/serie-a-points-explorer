@@ -13,6 +13,7 @@ This repository is configured as a GitHub Pages site. Push the default branch to
 - Each published page is a single self-contained HTML file (CSS + embedded dataset + app logic). Host them as-is on static hosting.
 - `src/common.js` — shared raw table reconstruction, CSV validation, tooltips and refresh handling.
 - `src/schedule.js` — regularized Bradley–Terry–Davidson model and balanced-schedule expected-points corrections for the analysis page.
+- `src/prior-calibration.js` — generated historical candidate scores for rolling selection of preseason prior settings.
 - `src/overview.js` and `src/analysis.js` — page-specific calculations and rendering.
 - `scripts/build-pages.py` — embeds these readable sources into the standalone pages after JavaScript edits. It leaves page content and embedded data unchanged.
 - `tests/` — dependency-free Node and Python regression checks.
@@ -55,7 +56,7 @@ See the comments at the top of `index.html`:
 1. Appearance — edit the CSS block.
 2. Visible descriptions and labels — edit the HTML below.
 3. Embedded dataset — leave unchanged when editing descriptions.
-4. App logic — edit `src/common.js`, `src/overview.js`, or `src/analysis.js`, then run `python3 scripts/build-pages.py`. Generated wording lives in the rendering functions. Do not edit the generated inline JavaScript directly.
+4. App logic — edit `src/common.js`, `src/overview.js`, `src/analysis.js`, or `src/schedule.js`, then run `python3 scripts/build-pages.py`. If the schedule model, canonical club-name map or historical results change, first run `node scripts/calibrate-priors.cjs` to refresh cached calibration scores. Generated wording lives in the rendering functions. Do not edit the generated inline JavaScript directly.
 
 Keep element IDs unchanged. The file remains a single standalone HTML page suitable for static hosting.
 
@@ -74,6 +75,6 @@ The JavaScript checks run the actual inline page scripts with a small simulated 
 
 ## Schedule adjustment
 
-Both adjusted modes use a regularized Bradley–Terry–Davidson model with wins, draws and home advantage. Each club’s raw points are corrected by the difference between model-expected points against a balanced opponent/venue mix and its actual first-M fixtures. **Using latest results** fits all available season results and reassesses earlier matches; **Using results before each match** refits before each date using strictly earlier dates. Corrections are measured in points and do not depend on the comparison cohort. These are model-based descriptive estimates, not causal effects or confidence levels.
+Both adjusted modes use a regularized Bradley–Terry–Davidson model with wins, draws and home advantage. Each club’s raw points are corrected by the difference between model-expected points against a balanced opponent/venue mix and its actual first-M fixtures. **Using latest results** fits all available season results and reassesses earlier matches; **Using results before each match** refits before each date using strictly earlier dates. Before each season, prior settings are selected using predictions from the latest ten completed earlier seasons, with a conservative fallback when fewer than three usable seasons are available. The settings stay fixed during that season. Both methods start from earlier completed seasons when available, with extra uncertainty for season-to-season changes and broader starting beliefs for clubs absent from the previous roster. Missing history falls back to equal starting ratings. Corrections are measured in points and do not depend on the comparison cohort. These are model-based descriptive estimates, not causal effects or confidence levels.
 
-See [the statistical review, literature comparison and method specification](docs/schedule-adjustment.md). Run `node scripts/validate-schedule.cjs` for a reproducible pre-match predictive diagnostic and shrinkage sensitivity checks.
+See [the statistical review, literature comparison and method specification](docs/schedule-adjustment.md). Run `node scripts/validate-schedule.cjs` for a reproducible pre-match predictive diagnostic and shrinkage sensitivity checks. Run `node scripts/validate-priors.cjs` to reproduce rolling-prior selection and early-season comparisons with neutral and fixed-setting priors.

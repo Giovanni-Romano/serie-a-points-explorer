@@ -11,9 +11,18 @@ const data = JSON.parse(
     /<script id="embedded-data" type="application\/json">([\s\S]*?)<\/script>/,
   )[1],
 );
+const common = fs.readFileSync(path.join(root, "src/common.js"), "utf8");
+const canonSource = common.slice(
+  common.indexOf("const CANON"),
+  common.indexOf("function pointsForScore"),
+);
 const api = vm.runInNewContext(
-  fs.readFileSync(path.join(root, "src/schedule.js"), "utf8") +
-    "\n({fitDavidson,davidsonProbabilities});",
+  canonSource +
+    "\n" +
+    fs.readFileSync(path.join(root, "src/prior-calibration.js"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(root, "src/schedule.js"), "utf8") +
+    "\n({fitDavidson,davidsonProbabilities,seasonPrior});",
 );
 const seasons = data.seasons.filter(
   (season) => season.y >= 2004 && season.y <= 2025,
@@ -39,6 +48,7 @@ const evaluate = (penalty) => {
   let maxGradient = 0;
   for (const season of seasons) {
     const group = groups[season.y <= 2015 ? "2004–2015" : "2016–2025"];
+    const prior = api.seasonPrior(season, data.seasons);
     let parameters;
     const outcomes = [1, 1, 1]; // Laplace-smoothed home/draw/away frequencies from earlier dates only.
     for (let start = 0; start < season.matches.length;) {
@@ -51,7 +61,7 @@ const evaluate = (penalty) => {
       const model = api.fitDavidson(
         season.teams.length,
         season.matches.slice(0, start),
-        { penalty, initialParameters: parameters },
+        { penalty, initialParameters: parameters, prior },
       );
       if (!model.converged)
         throw Error(`Fit did not converge: ${season.y} ${start}`);
@@ -107,9 +117,9 @@ console.log(
   JSON.stringify(
     {
       description:
-        "Pre-match predictions using earlier dates only. Lower log loss and multiclass Brier score are better. Baseline: earlier-date season W/D/L frequencies, add-one smoothing. No predictions are scored in sample; ex-post is deliberately not evaluated as a forecast.",
+        "Pre-match predictions using historical priors from completed earlier seasons and results on earlier dates only. Lower log loss and multiclass Brier score are better. Baseline: earlier-date season W/D/L frequencies, add-one smoothing. No predictions are scored in sample; ex-post is deliberately not evaluated as a forecast.",
       dataSha256: createHash("sha256")
-        .update(JSON.stringify(seasons))
+        .update(JSON.stringify(data.seasons))
         .digest("hex"),
       modelSha256: createHash("sha256")
         .update(fs.readFileSync(path.join(root, "src/schedule.js")))
