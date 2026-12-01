@@ -202,3 +202,41 @@ test("table reconstruction and schedule adjustment match the original working tr
   );
   assert.equal(hash(tables), baseline.tables);
 });
+
+test("adjusted charts include an in-range raw team points line, independently of test points", () => {
+  const page = loadPage("analysis.html");
+  for (const mode of [1, 2]) {
+    page.element("sch").value = String(mode);
+    page.element("p").value = "0";
+    page.run("draw()");
+    const target = page.run(
+      "calculateComparison(1, 12, 2026, Number($('sch').value), '0').target",
+    );
+    const svg = page.element("chart").innerHTML;
+    assert.match(svg, /id="raw-points-line"/);
+    assert.ok(svg.includes(`${target.name}: ${target.p} raw points`));
+    assert.match(page.element("trend-legend").textContent, /Dashed blue line:/);
+    assert.match(
+      page.element("trend-legend").textContent,
+      /adjusted hypothetical test/,
+    );
+  }
+  page.run(
+    'renderTrend({target:{name:"Club",p:100},benchmark:1,observedPoints:2,seasons:[{name:"Other",p:3,year:2025}]},2026,1)',
+  );
+  const line = page
+    .element("chart")
+    .innerHTML.match(/id="raw-points-line"[^>]+y1="([^"]+)"/);
+  assert.ok(Number(line[1]) >= 40 && Number(line[1]) <= 500);
+  page.element("sch").value = "0";
+  page.run("draw()");
+  assert.doesNotMatch(page.element("chart").innerHTML, /raw-points-line/);
+  assert.doesNotMatch(
+    page.element("trend-legend").textContent,
+    /Dashed blue line/,
+  );
+  page.element("sch").value = "1";
+  page.element("m").value = "19";
+  page.run("draw()");
+  assert.doesNotMatch(page.element("chart").innerHTML, /raw-points-line/);
+});

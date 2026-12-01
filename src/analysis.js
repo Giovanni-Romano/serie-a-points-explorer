@@ -209,8 +209,10 @@ function renderTrend(result, year, scheduleMode) {
     ...trend.map((club) => club.year),
     minYear + 1,
   );
-  const topPoints = Math.max(benchmark, ...trend.map((club) => club.p)) + 3;
-  const bottomPoints = Math.min(benchmark, ...trend.map((club) => club.p)) - 2;
+  const plottedPoints = [benchmark, ...trend.map((club) => club.p)];
+  if (scheduleMode && target) plottedPoints.push(target.p);
+  const topPoints = Math.max(...plottedPoints) + 3;
+  const bottomPoints = Math.min(...plottedPoints) - 2;
   const x = (value) => 60 + ((value - minYear) / (maxYear - minYear)) * 900;
   const y = (value) =>
     500 - ((value - bottomPoints) / (topPoints - bottomPoints)) * 460;
@@ -220,6 +222,10 @@ function renderTrend(result, year, scheduleMode) {
     svg += `<line x1="60" x2="960" y1="${y(value)}" y2="${y(value)}" stroke="#ddd"/><text x="10" y="${y(value) + 5}" font-size="14">${value.toFixed(1)}</text>`;
   }
   svg += `<line x1="60" x2="960" y1="${y(benchmark)}" y2="${y(benchmark)}" stroke="#d36930" stroke-width="2"/>`;
+  if (scheduleMode && target) {
+    const description = `${target.name}: ${target.p} raw points`;
+    svg += `<line id="raw-points-line" x1="60" x2="960" y1="${y(target.p)}" y2="${y(target.p)}" stroke="#2980b9" stroke-width="2" stroke-dasharray="8 5" aria-label="${escapeHTML(description)}"><title>${escapeHTML(description)}</title></line>`;
+  }
   for (const club of seasons) {
     const tip = `${club.name} (${label(club.year)}; ${club.p.toFixed(1)} ${scheduleMode ? "adj." : "points"})`;
     svg += `<circle cx="${x(club.year)}" cy="${y(club.p)}" r="6.5" fill="#237c60" fill-opacity="0.6" data-tip="${escapeHTML(tip)}"></circle>`;
@@ -280,7 +286,10 @@ function draw() {
   if (result.manualPoints)
     $("status").textContent += ` Comparing hypothetical P = ${result.points}.`;
   $("trend-legend").textContent =
-    `Dots: historical seasons; red dot: observed target season; solid horizontal line: ${result.manualPoints ? "hypothetical test" : "target"} points.`;
+    `Dots: historical seasons; red dot: observed target season; solid orange line: ${scheduleMode ? "adjusted " : ""}${result.manualPoints ? "hypothetical test" : "target"} points.`;
+  if (scheduleMode && result.target)
+    $("trend-legend").textContent +=
+      ` Dashed blue line: ${result.target.name}'s raw points (${result.target.p}).`;
   renderMetrics(result, year, scheduleMode);
   renderTrend(result, year, scheduleMode);
   renderEvidence(comparison, scheduleMode, position, matches);
