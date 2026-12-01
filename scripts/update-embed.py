@@ -19,10 +19,15 @@ Sources (mirror the page's urls):
     https://cdn.jsdelivr.net/gh/oladeeayo/open-matchday@master/data/ITA_1_serie-a/results_2627.csv
 """
 
+import csv
 import datetime
+import io
 import json
+import os
+from pathlib import Path
 import re
 import sys
+import tempfile
 import urllib.request
 
 CURRENT_YEAR = 2026  # the in-progress season held by the live Open Matchday feed
@@ -30,7 +35,8 @@ SOURCE_URLS = [
     "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv",
     "https://cdn.jsdelivr.net/gh/oladeeayo/open-matchday@master/data/ITA_1_serie-a/results_2627.csv",
 ]
-TARGET_FILES = ["index.html", "analysis.html"]
+ROOT = Path(__file__).resolve().parents[1]
+TARGET_FILES = [ROOT / "index.html", ROOT / "analysis.html"]
 
 # Canonical club names, so the live feed's spellings (e.g. "Internazionale")
 # match the historical data. Mirrors the CANON map in each page's script.
@@ -79,13 +85,20 @@ def local_csv_text(path):
 
 def parse_rows(text):
     """Return list of row lists from CSV text (handles a leading BOM)."""
-    text = text.lstrip("\ufeff")
-    return [line.split(",") for line in text.splitlines() if line.strip()]
+    try:
+        return [row for row in csv.reader(io.StringIO(text.lstrip("\ufeff")), strict=True)
+                if any(cell.strip() for cell in row)]
+    except csv.Error as exc:
+        raise SystemExit("Invalid CSV: %s" % exc) from exc
 
 
 def build_current_season(rows, today):
     """Turn parsed CSV rows into the {"y", "teams", "matches"} season object."""
+    if not rows:
+        raise SystemExit("CSV is empty. Aborting.")
     header = [c.strip().lower() for c in rows[0]]
+    if len(set(header)) != len(header):
+        raise SystemExit("Duplicate CSV column names. Aborting.")
     idx = {col: i for i, col in enumerate(header)}
     for col in ("date", "home", "away", "ft_home", "ft_away"):
         if col not in idx:
@@ -94,24 +107,35 @@ def build_current_season(rows, today):
                 "Matchday format (date,home,away,ft_home,ft_away)." % (col, header)
             )
 
-    names, matches = set(), []
+    names, matches, seen = set(), [], set()
     for raw in rows[1:]:
-        if len(raw) <= max(idx.values()):
-            continue
+        if len(raw) != len(header):
+            raise SystemExit("Incomplete CSV row. Aborting.")
         date = raw[idx["date"]].strip()
         home = canon(raw[idx["home"]].strip())
         away = canon(raw[idx["away"]].strip())
         hg = raw[idx["ft_home"]].strip()
         ag = raw[idx["ft_away"]].strip()
 
+        try:
+            parsed_date = datetime.date.fromisoformat(date)
+        except ValueError as exc:
+            raise SystemExit("Invalid calendar date %r. Aborting." % date) from exc
+        if parsed_date.isoformat() != date:
+            raise SystemExit("Expected an ISO date, got %r. Aborting." % date)
         if date < "%d-07-01" % CURRENT_YEAR or date > "%d-06-30" % (CURRENT_YEAR + 1):
             raise SystemExit("Out-of-range date %r in the feed. Aborting." % date)
-        if date > today:
-            continue  # scheduled, not yet played
-        if not (hg.isdigit() and ag.isdigit()):
+        if not hg and not ag:
             continue  # not a completed result
+        if not (re.fullmatch(r"[0-9]+", hg) and re.fullmatch(r"[0-9]+", ag)):
+            raise SystemExit("Invalid full-time goals. Aborting.")
+        if date > today:
+            raise SystemExit("Future completed result %r. Aborting." % date)
         if not home or not away or home == away:
             raise SystemExit("Bad teams in a row: %r vs %r" % (home, away))
+        if (home, away) in seen:
+            raise SystemExit("Duplicate fixture: %s vs %s. Aborting." % (home, away))
+        seen.add((home, away))
 
         names.add(home)
         names.add(away)
@@ -133,8 +157,9 @@ def build_current_season(rows, today):
 # --------------------------------------------------------------------------- #
 # Surgical HTML/JSON rewrite
 # --------------------------------------------------------------------------- #
-def update_file(path, current, today):
-    with open(path, "r") as fh:
+def prepare_update(path, current, today):
+    """Validate one page and return its new content without writing anything."""
+    with open(path, "r", encoding="utf-8") as fh:
         h = fh.read()
 
     mm = re.search(r'(<script id="embedded-data" type="application/json">)([\s\S]*?)(</script>)', h)
@@ -147,6 +172,15 @@ def update_file(path, current, today):
     seasons = before["seasons"]
     if not any(s.get("y") == CURRENT_YEAR for s in seasons):
         raise SystemExit("No %d season present in %s. Aborting." % (CURRENT_YEAR, path))
+    previous = next(s for s in seasons if s.get("y") == CURRENT_YEAR)
+    if set(previous["teams"]) != set(current["teams"]):
+        raise SystemExit("Unexpected club roster in %s. Aborting." % path)
+
+    def fixtures(season):
+        return {(season["teams"][m[1]], season["teams"][m[2]]) for m in season["matches"]}
+
+    if len(current["matches"]) < len(previous["matches"]) or not fixtures(previous) <= fixtures(current):
+        raise SystemExit("Older or incomplete snapshot for %s. Aborting." % path)
     for s in seasons:
         if len(set(s["teams"])) != len(s["teams"]):
             raise SystemExit("Duplicate team names in season %d; refusing to touch %s." % (s["y"], path))
@@ -182,9 +216,39 @@ def update_file(path, current, today):
     if len(set(new_cur["teams"])) != len(new_cur["teams"]):
         raise SystemExit("Duplicate team names after rewrite in %s; aborting." % path)
 
-    with open(path, "w") as fh:
-        fh.write(h[:mm.start(2)] + raw_new + h[mm.end(2):])
-    return len(current["matches"]), current["teams"]
+    return h[:mm.start(2)] + raw_new + h[mm.end(2):]
+
+
+def update_files(paths, current, today):
+    """Validate every page, stage all outputs, then replace; roll back on failure.
+
+    Each rename is atomic. Multiple files cannot be atomically renamed together;
+    recoverable write errors restore originals, but a process/power loss between
+    renames may still require rerunning the updater.
+    """
+    paths = [Path(path) for path in paths]
+    originals = {path: path.read_bytes() for path in paths}
+    updates = {path: prepare_update(path, current, today).encode("utf-8") for path in paths}
+    staged, replaced = {}, []
+    try:
+        for path, content in updates.items():
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
+                staged[path] = Path(output.name)
+                output.write(content)
+            os.chmod(staged[path], path.stat().st_mode)
+        for path in paths:
+            # Do not overwrite edits made while preparing the update.
+            if path.read_bytes() != originals[path]:
+                raise RuntimeError("File changed during update: %s" % path)
+            os.replace(staged[path], path)
+            replaced.append(path)
+    except BaseException:
+        for path in reversed(replaced):
+            path.write_bytes(originals[path])
+        raise
+    finally:
+        for temporary in staged.values():
+            temporary.unlink(missing_ok=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -209,9 +273,10 @@ def main(argv):
     print("Built current season: %d teams, %d matches%s."
           % (len(current["teams"]), len(current["matches"]),
              " (through %s)" % current["matches"][-1][0] if current["matches"] else ""))
+    update_files(TARGET_FILES, current, today)
     for path in TARGET_FILES:
-        n, teams = update_file(path, current, today)
-        print("  %-14s -> %d matches, %d teams (retrieved %s)" % (path, n, len(teams), today))
+        print("  %-14s -> %d matches, %d teams (retrieved %s)" %
+              (path.name, len(current["matches"]), len(current["teams"]), today))
     return 0
 
 

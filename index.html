@@ -185,6 +185,12 @@ svg {
     height:auto;
   }
 
+  circle[data-tip]:focus {
+    outline: none;
+    stroke: #183329;
+    stroke-width: 3px;
+  }
+
   .chart-tip {
     position:fixed;
     z-index:9999;
@@ -267,7 +273,8 @@ a {
     EDITING GUIDE
     2. Visible descriptions and labels: edit the HTML below.
     3. Embedded dataset: leave unchanged when editing descriptions.
-    4. App logic: generated result/status wording lives in textContent assignments.
+    4. App logic: edit src/common.js and the page source in src/, then run
+       python3 scripts/build-pages.py to regenerate the inline JavaScript.
     Keep element IDs unchanged: JavaScript uses them to connect the controls.
     This remains one standalone HTML file suitable for static hosting.
   -->
@@ -308,7 +315,7 @@ a {
         <p>Pre-1994 seasons are re-ranked under three-point scoring. This changes some positions compared with their original two-point tables. Multiplying old totals by 1.5 would be incorrect, because points from wins and draws are not simply proportional. Recalculation cannot adjust for changes in incentives or playing style.</p>
         <p>Disciplinary deductions, title awards and official head-to-head tie-breaks are not reconstructed. Results may include awarded scores. Use this tool for on-field points comparisons; it cannot certify claims about sanction-adjusted official tables.</p>
         <p>All seasons within the selected cohort enter the plot, excluding the target season itself so it cannot benchmark against its own result. A season is excluded if it has no club at the selected position, or if not every club played M games. League sizes and season lengths vary; use cohort filters. No imputation is used.</p>
-        <p>Historical seasons (to 2025–26): <a href="https://github.com/jalapic/engsoccerdata">engsoccerdata</a> (James P. Curley; non-commercial), with 2025–26 from <a href="https://github.com/openfootball/italy">Openfootball</a>. Current season (2026–27): <a href="https://github.com/oladeeayo/open-matchday">Open Matchday contributors</a>, fetched on load and hourly (jsDelivr fallback); third-party results, not an official feed. The embedded current-season snapshot covers through 2 November 2026 (ten games per club).</p>
+        <p>Historical seasons (to 2025–26): <a href="https://github.com/jalapic/engsoccerdata">engsoccerdata</a> (James P. Curley; non-commercial), with 2025–26 from <a href="https://github.com/openfootball/italy">Openfootball</a>. Current season (2026–27): <a href="https://github.com/oladeeayo/open-matchday">Open Matchday contributors</a>, fetched on load and hourly (jsDelivr fallback); third-party results, not an official feed. <span id="snapshot-coverage"></span></p>
         <p id="coverage"></p>
         <p id="excluded"></p>
       </details>
@@ -322,23 +329,747 @@ a {
 
   <!-- 4. APP LOGIC: dynamic descriptions use .textContent assignments. -->
   <script>
-const DATA = JSON.parse(document.getElementById("embedded-data").textContent);const CANON={'AC Milan':'Milan','AS Roma':'Roma','Bologna FC':'Bologna','Cagliari Calcio':'Cagliari','Como Calcio':'Como','ACF Fiorentina':'Fiorentina','Frosinone Calcio':'Frosinone','Genoa CFC':'Genoa','Genova 1893 Circolo del Calcio':'Genoa','Juventus FC':'Juventus','Lazio Roma':'Lazio','AS Livorno':'Livorno','US Livorno':'Livorno','A.C.R. Messina':'Messina','FC Messina':'Messina','AC Monza':'Monza','SSC Napoli':'Napoli','Parma AC':'Parma','Parma FC':'Parma','Pisa SC':'Pisa','Sassuolo Calcio':'Sassuolo','Torino FC':'Torino','Udinese Calcio':'Udinese','US Cremonese':'Cremonese','US Lecce':'Lecce','AC Venezia':'Venezia','Lanerossi Vicenza':'Vicenza','Vicenza Calcio':'Vicenza','Salernitana Calcio 1919':'Salernitana','Salernitana Sport':'Salernitana','Internazionale':'Inter','FC Internazionale Milano':'Inter'};const canon=n=>CANON[n]||n;
-const $=id=>document.getElementById(id),label=y=>y+'–'+String(y+1).slice(-2);function wireTips(c){let tp=document.getElementById('chart-tip');if(!tp){tp=document.createElement('div');tp.id='chart-tip';tp.className='chart-tip';document.body.appendChild(tp)}for(let el of c.querySelectorAll('circle')){let s=el.getAttribute('data-tip');if(!s)continue;el.addEventListener('mouseenter',()=>{tp.textContent=s;tp.style.display='block'}),el.addEventListener('mousemove',e=>{tp.style.left=(e.clientX+12)+'px';tp.style.top=(e.clientY+12)+'px'}),el.addEventListener('mouseleave',()=>{tp.style.display='none'})}}function showError(){$('chart-error').textContent='This plot cannot be computed because one or more input values are invalid. Check the Matches (M), Positions, target season, historical cohort and league-size inputs, then try again.';$('chart-error').hidden=false;$('chart').style.display='none';$('results-title').textContent=''}
-function table(s,m){let ts=s.teams.map(name=>({name,w:0,d:0,l:0,gf:0,ga:0,g:0}));for(let [date,h,a,hg,ag]of s.matches){for(let [i,x,y]of [[h,hg,ag],[a,ag,hg]]){let t=ts[i];if(t.g>=m)continue;t.g++;t.gf+=x;t.ga+=y;t.w+=+(x>y);t.d+=+(x===y);t.l+=+(x<y)}}if(ts.some(t=>t.g<m))return null;return ts.map(t=>({...t,p:3*t.w+t.d})).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name))}
-$('season').innerHTML=DATA.seasons.slice().reverse().map(s=>`<option value="${s.y}">${label(s.y)}</option>`).join('');
-$('coverage').textContent=`${DATA.seasons.length} included seasons, ${DATA.seasons.reduce((n,s)=>n+s.matches.length,0).toLocaleString()} match results. Missing wartime seasons 1943–44 and 1944–45 are not filled.`;
-$('excluded').textContent='Excluded seasons: '+DATA.excluded.map(s=>label(s.year)+': '+s.reasons.join('; ')).join(' · ');
-function draw(){let m=+$('m').value,y=+$('season').value;$('chart').innerHTML='';if(!Number.isInteger(m)||m<1||m>42){showError();return}let S=table(DATA.seasons.find(s=>s.y===y),m);if(!S){showError();return}let posTxt=$('pos').value.trim(),posSet=new Set();if(posTxt){let ok=true;for(let part of posTxt.split(',')){part=part.trim();if(!part)continue;let r=part.split('-'),a=+r[0],b=r.length>1?+r[1]:a;if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<1||a>20||b>20||b<a){ok=false;break}for(let p=a;p<=b;p++)posSet.add(p)}if(!ok){showError();return}}let selArr=posSet.size?[...posSet].sort((a,b)=>a-b):Array.from({length:20},(_,i)=>i+1),minPos=selArr[0],maxPos=selArr[selArr.length-1];let keep=d=>!posSet.size||posSet.has(d.pos);let hist=[],target=S.map((t,idx)=>({pos:idx+1,name:t.name,p:t.p,year:y})).filter(keep);for(let s of DATA.seasons){if(s.y===y||s.y<+$('era').value||(+$('size').value&&s.teams.length!==+$('size').value))continue;let T=table(s,m);if(!T)continue;T.forEach((t,idx)=>{let d={pos:idx+1,name:t.name,p:t.p,year:s.y};if(keep(d))hist.push(d)})}if(!hist.length&&!target.length){showError();return}let allP=hist.map(d=>d.p).concat(target.map(d=>d.p)),minP=Math.max(-1,Math.min(...allP)-4),maxP=Math.max(...allP)+1,L=66,R=970,Tp=45,Bp=560,XM=40,round=Math.round,x=v=>minPos===maxPos?round((L+R)/2):round((L+XM)+(v-(minPos-0.35))/((maxPos-minPos)+0.7)*((R-XM)-(L+XM))),yp=v=>round(Bp-(v-minP)/(maxP-minP)*(Bp-Tp)),svq='';let span=maxP-minP,gs=span<=8?1:2,ls=span<=8?1:span<=16?2:4;for(let v=Math.ceil(minP/gs)*gs;v<=maxP;v+=gs){let gy=yp(v);svq+=`<line x1="${L}" x2="${R}" y1="${gy}" y2="${gy}" stroke="#e6e8e6"/>`+(v%ls===0?`<text x="${L-20}" y="${gy+4}" font-size="13" text-anchor="end">${v}</text>`:'')}for(let p of selArr){let gx=x(p);svq+=`<line x1="${gx}" x2="${gx}" y1="${Bp}" y2="${Bp+6}" stroke="#999"/><text x="${gx}" y="${Bp+20}" font-size="11" text-anchor="middle">${p}</text>`}svq+=`<line x1="${L}" x2="${R}" y1="${Bp}" y2="${Bp}" stroke="#183329"/>`;svq+=`<text x="${(L+R)/2}" y="${Bp+42}" font-size="14" text-anchor="middle">League position</text><text x="16" y="${(Tp+Bp)/2}" font-size="14" text-anchor="middle" transform="rotate(-90 16 ${(Tp+Bp)/2})">Points after ${m} matches</text>`;let ms=[minPos-0.5];for(let j=0;j<selArr.length-1;j++)ms.push((selArr[j]+selArr[j+1])/2);ms.push(maxPos+0.5);for(let v of ms){let mx=x(v);svq+=`<line x1="${mx}" x2="${mx}" y1="${Tp}" y2="${Bp}" stroke="#183329" stroke-opacity="0.25" stroke-dasharray="4 5"/>`};let pxU=((R-XM)-(L+XM))/((maxPos-minPos)+0.7),gH=new Map(),pcnt=new Map();for(let d of hist){let k=d.pos+'|'+d.p,q=gH.get(k)||[];q.push(d);gH.set(k,q);pcnt.set(d.pos,(pcnt.get(d.pos)||0)+1)}for(let q of gH.values())q.sort((a,b)=>a.year-b.year);let jx=new Map();for(let q of gH.values()){let pos=+q[0].pos,k=q.length,r=k/(pcnt.get(pos)||1),h=r>0.95?0.45:0.5,w=2*h*r;q.forEach((d,i)=>{let jp=(pos-h*r)+w*(i+1)/(k+1);jx.set(d,x(pos)+(jp-pos)*pxU)})}for(let d of hist)svq+=`<circle cx="${jx.get(d)}" cy="${yp(d.p)}" r="5" fill="#237c60" fill-opacity="0.22" stroke="#237c60" stroke-opacity="0.22" data-tip="${d.name} (${label(d.year)}; ${d.p} points)"></circle>`;for(let d of target)svq+=`<circle cx="${x(d.pos)}" cy="${yp(d.p)}" r="6" fill="#c0392b" stroke="#7f1d1a" stroke-width="1" data-tip="${d.name} (${label(d.year)}; ${d.p} points)"></circle>`;let xs=selArr.map(p=>x(p)),inf=1/0,CW=56,bd=selArr.map((p,j)=>{let lD=j?xs[j]-xs[j-1]:inf,rD=j===selArr.length-1?inf:xs[j+1]-xs[j],half=Math.max(0,Math.min(CW/2,lD/2,rD/2));return[xs[j]-half,xs[j]+half]}),st=selArr.map(p=>{let cur=(target.find(d=>d.pos===p)||{}).p,ph=hist.filter(d=>d.pos===p),n=ph.length,gt=ph.filter(d=>d.p>cur).length,eq=ph.filter(d=>d.p===cur).length,lt=ph.filter(d=>d.p<cur).length;return[n?gt/n:null,n?eq/n:null,n?lt/n:null]}),LL=16,T0=628,rh=25,RR=bd[selArr.length-1][1],mixW=(p,t)=>p>50?'rgb(255,255,255)':'rgb('+[0,1,2].map(k=>Math.round(t[k]+(255-t[k])*p/50)).join(',')+')';for(let r=0;r<3;r++){for(let j=0;j<selArr.length;j++){let v=st[j][r],pc=v===null?-1:Math.round(v*100),bgr=r===1||v===null?'#ffffff':r===0?mixW(pc,[192,57,43]):mixW(pc,[41,128,185]);svq+=`<rect x="${bd[j][0]}" y="${T0+r*rh}" width="${bd[j][1]-bd[j][0]}" height="${rh}" fill="${bgr}"/>`}}svq+=`<rect x="${LL}" y="${T0}" width="${RR-LL}" height="${3*rh}" fill="none" stroke="#999"/>`;svq+=`<line x1="${LL}" x2="${RR}" y1="${T0+rh}" y2="${T0+rh}" stroke="#999"/><line x1="${LL}" x2="${RR}" y1="${T0+2*rh}" y2="${T0+2*rh}" stroke="#999"/>`;for(let j=0;j<selArr.length;j++)svq+=`<line x1="${bd[j][0]}" x2="${bd[j][0]}" y1="${T0}" y2="${T0+3*rh}" stroke="#999"/><line x1="${bd[j][1]}" x2="${bd[j][1]}" y1="${T0}" y2="${T0+3*rh}" stroke="#999"/>`;for(let r=0;r<3;r++){svq+=`<text x="${(LL+bd[0][0])/2}" y="${T0+r*rh+17}" font-size="13" text-anchor="middle" fill="#183329">${['>','=','<'][r]}</text>`;for(let j=0;j<selArr.length;j++){let v=st[j][r],pc=v===null?-1:Math.round(v*100);svq+=`<text x="${xs[j]}" y="${T0+r*rh+17}" font-size="12" text-anchor="middle" fill="#183329">${v===null?'–':pc+'%'}</text>`}}svq+=`<text x="${(L+R)/2}" y="724" font-size="12" text-anchor="middle" fill="#52645b">% of historical seasons at this position with more, equal or fewer points than the current season's team</text>`;$('chart').innerHTML=svq;wireTips($('chart'));$('chart').style.display='';$('chart-error').hidden=true;$('results-title').textContent=`Points by league position after ${m} matches — ${label(y)} in red`;}
-for(let id of ['m','pos','season','era','size'])$(id).addEventListener('input',()=>{draw();try{window.umami&&umami.track('filter',{tool:'overview',m:$('m').value,pos:$('pos').value,season:$('season').value,era:$('era').value,size:$('size').value})}catch(e){}});$('m').addEventListener('input',()=>mManual=true);
-function parseCSV(text){let rows=[],row=[],v='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){v+='"';i++}else quoted=!quoted}else if(c===','&&!quoted){row.push(v);v=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v=''}else v+=c}if(quoted)throw Error('Unclosed CSV quote');row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows}
-function applyCSV(text){text=convertSource(text);let rows=parseCSV(text.replace(/^\uFEFF/,'')),headers=rows.shift().map(x=>x.trim()),required=['Div','Date','HomeTeam','AwayTeam','FTHG','FTAG'];for(let h of required)if(!headers.includes(h))throw Error('Missing column: '+h);let matches=[],names=new Set(),seen=new Set();for(let row of rows){let r=Object.fromEntries(headers.map((h,i)=>[h,(row[i]||'').trim()]));if(r.Div!=='I1')throw Error('Expected Serie A division I1');if(!r.FTHG&&!r.FTAG)continue;if(!/^\d+$/.test(r.FTHG)||!/^\d+$/.test(r.FTAG))throw Error('Invalid full-time goals');let d=r.Date.match(/^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/);if(!d)throw Error('Invalid date');let year=+d[3];if(year<100)year+=2000;let date=year+'-'+d[2]+'-'+d[1];if(date<'2026-07-01'||date>'2027-06-30'||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date)throw Error('Expected valid 2026–27 dates');if(date>new Date().toISOString().slice(0,10))throw Error('Future completed result');if(!r.HomeTeam||!r.AwayTeam||r.HomeTeam===r.AwayTeam)throw Error('Invalid teams');let key=r.HomeTeam+'|'+r.AwayTeam;if(seen.has(key))throw Error('Duplicate fixture');seen.add(key);names.add(canon(r.HomeTeam));names.add(canon(r.AwayTeam));matches.push([date,r.HomeTeam,r.AwayTeam,+r.FTHG,+r.FTAG])}if(names.size!==20||!matches.length)throw Error('Expected results covering all 20 clubs');let teams=[...names].sort();matches.sort((a,b)=>a[0].localeCompare(b[0]));let s={y:2026,teams,matches:matches.map(r=>[r[0],teams.indexOf(canon(r[1])),teams.indexOf(canon(r[2])),r[3],r[4]]),source:'open-matchday'};let counts=teams.map((_,i)=>s.matches.filter(r=>r[1]===i||r[2]===i).length);DATA.seasons[DATA.seasons.findIndex(s=>s.y===2026)]=s;$('season').value='2026';$('m').value=Math.max(1,Math.min(42,Math.floor(matches.length/10)));$('importstatus').textContent=`Loaded ${matches.length} matches through ${matches.at(-1)[0]}. Clubs have ${Math.min(...counts)}–${Math.max(...counts)} games. Source: Open Matchday. Loaded automatically.`;draw()}
-function convertSource(text){const rows=parseCSV(text),h=rows.shift();for(const k of ['date','home','away','ft_home','ft_away'])if(!h.includes(k))throw Error('Unexpected source columns');const quote=v=>'"'+String(v).replaceAll('"','""')+'"';return ['Div,Date,HomeTeam,AwayTeam,FTHG,FTAG',...rows.map(row=>{const r=Object.fromEntries(h.map((k,i)=>[k,row[i]||'']));if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date))throw Error('Invalid source date');return ['I1',r.date.slice(8)+'/'+r.date.slice(5,7)+'/'+r.date.slice(0,4),r.home,r.away,r.ft_home,r.ft_away].map(quote).join(',')})].join('\n')}
-const sourcePath='oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv';
-const urls=['https://raw.githubusercontent.com/'+sourcePath,'https://cdn.jsdelivr.net/gh/oladeeayo/open-matchday@master/data/ITA_1_serie-a/results_2627.csv'];
-function coverage(){const s=DATA.seasons.find(s=>s.y===2026);return s.matches.length+' matches through '+s.matches.at(-1)[0]}
-let updating=false;
-async function refresh(){if(updating)return;updating=true;$('refresh').disabled=true;let success=false;try{for(const url of urls){try{const response=await fetch(url,{signal:AbortSignal.timeout(12000),cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);const text=await response.text();const old=DATA.seasons.find(s=>s.y===2026);const count=parseCSV(text).length-1;if(count<old.matches.length)throw Error('Older or incomplete snapshot');const controls=['season','m'].map(id=>$(id).value);applyCSV(text);$('season').value=controls[0];if(mManual)$('m').value=controls[1];draw();$('importstatus').textContent='Open Matchday: '+coverage()+'. Checked '+new Date().toLocaleString()+'. Updates checked hourly while open.';success=true;break}catch(e){console.warn('Results refresh failed',url,e.message)}}if(!success)$('importstatus').textContent='Update unavailable. Retaining '+coverage()+' from the embedded or last successful snapshot.'}finally{updating=false;$('refresh').disabled=false}}
-let mManual=false;$('m').value=Math.max(1,Math.min(42,Math.floor(DATA.seasons[DATA.seasons.length-1].matches.length/10)));$('refresh').onclick=refresh;draw();$('importstatus').textContent='Embedded Open Matchday snapshot: '+coverage()+'. Checking updates…';refresh();setInterval(refresh,3600000);
+// Generated by scripts/build-pages.py from src/common.js and src/overview.js.
+// Shared source for both standalone pages. Run python3 scripts/build-pages.py after editing.
+const DATA = JSON.parse(document.getElementById("embedded-data").textContent);
+const CURRENT_YEAR = 2026;
+const SOURCE_URLS = [
+  "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv",
+  "https://cdn.jsdelivr.net/gh/oladeeayo/open-matchday@master/data/ITA_1_serie-a/results_2627.csv",
+];
+const CANON = {
+  "AC Milan": "Milan",
+  "AS Roma": "Roma",
+  "Bologna FC": "Bologna",
+  "Cagliari Calcio": "Cagliari",
+  "Como Calcio": "Como",
+  "ACF Fiorentina": "Fiorentina",
+  "Frosinone Calcio": "Frosinone",
+  "Genoa CFC": "Genoa",
+  "Genova 1893 Circolo del Calcio": "Genoa",
+  "Juventus FC": "Juventus",
+  "Lazio Roma": "Lazio",
+  "AS Livorno": "Livorno",
+  "US Livorno": "Livorno",
+  "A.C.R. Messina": "Messina",
+  "FC Messina": "Messina",
+  "AC Monza": "Monza",
+  "SSC Napoli": "Napoli",
+  "Parma AC": "Parma",
+  "Parma FC": "Parma",
+  "Pisa SC": "Pisa",
+  "Sassuolo Calcio": "Sassuolo",
+  "Torino FC": "Torino",
+  "Udinese Calcio": "Udinese",
+  "US Cremonese": "Cremonese",
+  "US Lecce": "Lecce",
+  "AC Venezia": "Venezia",
+  "Lanerossi Vicenza": "Vicenza",
+  "Vicenza Calcio": "Vicenza",
+  "Salernitana Calcio 1919": "Salernitana",
+  "Salernitana Sport": "Salernitana",
+  Internazionale: "Inter",
+  "FC Internazionale Milano": "Inter",
+};
+const canon = (name) => (Object.hasOwn(CANON, name) ? CANON[name] : name);
+function pointsForScore(goalsFor, goalsAgainst) {
+  return goalsFor > goalsAgainst ? 3 : goalsFor === goalsAgainst ? 1 : 0;
+}
+
+function opponentStrengths(season, mode) {
+  const clubCount = season.teams.length,
+    matchCount = season.matches.length;
+  const homeStrength = new Array(matchCount),
+    awayStrength = new Array(matchCount);
+  const currentPoints = new Array(clubCount).fill(0),
+    gamesPlayed = new Array(clubCount).fill(0);
+  const finalPoints = new Array(clubCount).fill(0);
+  if (mode === 1) {
+    for (const [, home, away, homeGoals, awayGoals] of season.matches) {
+      finalPoints[home] += pointsForScore(homeGoals, awayGoals);
+      finalPoints[away] += pointsForScore(awayGoals, homeGoals);
+    }
+  }
+  for (let index = 0; index < matchCount; index++) {
+    const [, home, away, homeGoals, awayGoals] = season.matches[index];
+    if (mode === 1) {
+      homeStrength[index] = finalPoints[home];
+      awayStrength[index] = finalPoints[away];
+    } else if (mode === 2) {
+      homeStrength[index] = gamesPlayed[home]
+        ? currentPoints[home] / gamesPlayed[home]
+        : 0;
+      awayStrength[index] = gamesPlayed[away]
+        ? currentPoints[away] / gamesPlayed[away]
+        : 0;
+    }
+    currentPoints[home] += pointsForScore(homeGoals, awayGoals);
+    currentPoints[away] += pointsForScore(awayGoals, homeGoals);
+    gamesPlayed[home]++;
+    gamesPlayed[away]++;
+  }
+  return [homeStrength, awayStrength];
+}
+
+function buildTable(season, matches, mode = 0) {
+  if (!season) return null;
+  const clubs = season.teams.map((name) => ({
+    name,
+    w: 0,
+    d: 0,
+    l: 0,
+    gf: 0,
+    ga: 0,
+    g: 0,
+    sum: 0,
+  }));
+  const [homeStrength, awayStrength] = mode
+    ? opponentStrengths(season, mode)
+    : [[], []];
+  for (let index = 0; index < season.matches.length; index++) {
+    const [, home, away, homeGoals, awayGoals] = season.matches[index];
+    for (const [clubIndex, goalsFor, goalsAgainst] of [
+      [home, homeGoals, awayGoals],
+      [away, awayGoals, homeGoals],
+    ]) {
+      const club = clubs[clubIndex];
+      if (club.g >= matches) continue;
+      club.g++;
+      club.sum += mode
+        ? clubIndex === home
+          ? awayStrength[index]
+          : homeStrength[index]
+        : 0;
+      club.gf += goalsFor;
+      club.ga += goalsAgainst;
+      club.w += +(goalsFor > goalsAgainst);
+      club.d += +(goalsFor === goalsAgainst);
+      club.l += +(goalsFor < goalsAgainst);
+    }
+  }
+  if (clubs.some((club) => club.g < matches)) return null;
+  return clubs
+    .map((club) => ({
+      ...club,
+      p: 3 * club.w + club.d,
+      sched: mode ? club.sum / club.g : null,
+    }))
+    .sort(
+      (a, b) =>
+        b.p - a.p ||
+        b.gf - b.ga - (a.gf - a.ga) ||
+        b.gf - a.gf ||
+        a.name.localeCompare(b.name),
+    );
+}
+
+function standardizeSchedule(standings) {
+  const strengths = standings
+    .map((club) => club.sched)
+    .filter((value) => value != null);
+  const mean =
+    strengths.reduce((sum, value) => sum + value, 0) / (strengths.length || 1);
+  const variance =
+    strengths.reduce((sum, value) => sum + (value - mean) * (value - mean), 0) /
+    (strengths.length || 1);
+  const deviation = Math.sqrt(variance);
+  for (const club of standings)
+    club.z = deviation > 0 ? (club.sched - mean) / deviation : 0;
+  return standings;
+}
+
+function fitScheduleBeta(clubs) {
+  if (clubs.length < 2) return 0;
+  let meanPoints = 0,
+    meanSchedule = 0;
+  for (const club of clubs) {
+    meanPoints += club.p;
+    meanSchedule += club.z;
+  }
+  meanPoints /= clubs.length;
+  meanSchedule /= clubs.length;
+  let covariance = 0,
+    variance = 0;
+  for (const club of clubs) {
+    covariance += (club.p - meanPoints) * (club.z - meanSchedule);
+    variance += (club.z - meanSchedule) * (club.z - meanSchedule);
+  }
+  return variance > 0 ? covariance / variance : 0;
+}
+
+const $ = (id) => document.getElementById(id);
+const label = (year) => year + "–" + String(year + 1).slice(-2);
+const escapeHTML = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
+
+function wireTips(chart) {
+  let tooltip = $("chart-tip");
+  if (!tooltip) {
+    tooltip = document.createElement("div");
+    tooltip.id = "chart-tip";
+    tooltip.className = "chart-tip";
+    document.body.appendChild(tooltip);
+  }
+  const show = (circle, x, y) => {
+    tooltip.textContent = circle.getAttribute("data-tip");
+    tooltip.style.display = "block";
+    tooltip.style.left =
+      Math.max(
+        8,
+        Math.min(x + 12, window.innerWidth - tooltip.offsetWidth - 8),
+      ) + "px";
+    tooltip.style.top =
+      Math.max(
+        8,
+        Math.min(y + 12, window.innerHeight - tooltip.offsetHeight - 8),
+      ) + "px";
+    tooltip.style.display = "block";
+  };
+  const hide = () => {
+    tooltip.style.display = "none";
+  };
+  hide();
+  for (const circle of chart.querySelectorAll("circle[data-tip]")) {
+    circle.setAttribute("tabindex", "0");
+    circle.setAttribute("aria-label", circle.getAttribute("data-tip"));
+    const title = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "title",
+    );
+    title.textContent = circle.getAttribute("data-tip");
+    circle.appendChild(title);
+    circle.addEventListener("mouseenter", (event) =>
+      show(circle, event.clientX, event.clientY),
+    );
+    circle.addEventListener("mousemove", (event) =>
+      show(circle, event.clientX, event.clientY),
+    );
+    circle.addEventListener("mouseleave", hide);
+    circle.addEventListener("focus", () => {
+      const bounds = circle.getBoundingClientRect();
+      show(circle, bounds.right, bounds.bottom);
+    });
+    circle.addEventListener("blur", hide);
+    circle.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hide();
+    });
+  }
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [],
+    value = "",
+    quoted = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index];
+    if (character === '"') {
+      if (quoted && text[index + 1] === '"') {
+        value += '"';
+        index++;
+      } else quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(value);
+      value = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && text[index + 1] === "\n") index++;
+      row.push(value);
+      if (row.some((cell) => cell.trim())) rows.push(row);
+      row = [];
+      value = "";
+    } else value += character;
+  }
+  if (quoted) throw Error("Unclosed CSV quote");
+  row.push(value);
+  if (row.some((cell) => cell.trim())) rows.push(row);
+  return rows;
+}
+
+// Parse and validate fully before mutating application state.
+function parseCurrentSeason(
+  text,
+  today = new Date().toISOString().slice(0, 10),
+) {
+  const rows = parseCSV(text);
+  const headers = rows.shift()?.map((cell) => cell.trim());
+  const required = ["date", "home", "away", "ft_home", "ft_away"];
+  if (
+    !headers ||
+    required.some((column) => !headers.includes(column)) ||
+    new Set(headers).size !== headers.length
+  ) {
+    throw Error("Unexpected source columns");
+  }
+  const matches = [],
+    names = new Set(),
+    seen = new Set();
+  for (const row of rows) {
+    if (row.length !== headers.length) throw Error("Incomplete CSV row");
+    const result = Object.fromEntries(
+      headers.map((column, index) => [column, row[index].trim()]),
+    );
+    const date = result.date;
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(Date.parse(date + "T12:00:00Z")) ||
+      new Date(date + "T12:00:00Z").toISOString().slice(0, 10) !== date ||
+      date < `${CURRENT_YEAR}-07-01` ||
+      date > `${CURRENT_YEAR + 1}-06-30`
+    ) {
+      throw Error("Expected valid current-season dates");
+    }
+    if (!result.ft_home && !result.ft_away) continue;
+    if (!/^\d+$/.test(result.ft_home) || !/^\d+$/.test(result.ft_away))
+      throw Error("Invalid full-time goals");
+    if (date > today) throw Error("Future completed result");
+    const home = canon(result.home),
+      away = canon(result.away);
+    if (!home || !away || home === away) throw Error("Invalid teams");
+    const fixture = JSON.stringify([home, away]);
+    if (seen.has(fixture)) throw Error("Duplicate fixture");
+    seen.add(fixture);
+    names.add(home);
+    names.add(away);
+    const homeGoals = Number(result.ft_home),
+      awayGoals = Number(result.ft_away);
+    if (!Number.isSafeInteger(homeGoals) || !Number.isSafeInteger(awayGoals))
+      throw Error("Invalid full-time goals");
+    matches.push([date, home, away, homeGoals, awayGoals]);
+  }
+  if (names.size !== 20 || !matches.length)
+    throw Error("Expected results covering all 20 clubs");
+  const teams = [...names].sort();
+  matches.sort((a, b) => a[0].localeCompare(b[0]));
+  return {
+    y: CURRENT_YEAR,
+    teams,
+    matches: matches.map(([date, home, away, homeGoals, awayGoals]) => [
+      date,
+      teams.indexOf(home),
+      teams.indexOf(away),
+      homeGoals,
+      awayGoals,
+    ]),
+    source: "open-matchday",
+  };
+}
+
+function validateSnapshot(previous, next) {
+  if (
+    JSON.stringify([...previous.teams].sort()) !==
+    JSON.stringify([...next.teams].sort())
+  ) {
+    throw Error("Unexpected club roster");
+  }
+  const fixtureKeys = (season) =>
+    season.matches.map((match) =>
+      JSON.stringify([season.teams[match[1]], season.teams[match[2]]]),
+    );
+  const nextFixtures = new Set(fixtureKeys(next));
+  if (
+    next.matches.length < previous.matches.length ||
+    fixtureKeys(previous).some((key) => !nextFixtures.has(key))
+  ) {
+    throw Error("Older or incomplete snapshot");
+  }
+}
+
+function gameCounts(season) {
+  const counts = season.teams.map(() => 0);
+  for (const [, home, away] of season.matches) {
+    counts[home]++;
+    counts[away]++;
+  }
+  return counts;
+}
+
+function defaultMatches(season) {
+  return Math.max(1, Math.min(42, ...gameCounts(season)));
+}
+
+function coverage(
+  season = DATA.seasons.find((season) => season.y === CURRENT_YEAR),
+) {
+  const counts = gameCounts(season);
+  return `${season.matches.length} matches through ${season.matches.at(-1)?.[0] || "no completed results"}; clubs have ${Math.min(...counts)}–${Math.max(...counts)} games`;
+}
+
+function updateCoverage() {
+  $("coverage").textContent =
+    `${DATA.seasons.length} included seasons, ${DATA.seasons.reduce((total, season) => total + season.matches.length, 0).toLocaleString()} match results. Missing wartime seasons 1943–44 and 1944–45 are not filled.`;
+}
+
+let updating = false;
+let mManual = false;
+async function refresh() {
+  if (updating) return;
+  updating = true;
+  $("refresh").disabled = true;
+  let success = false;
+  try {
+    for (const url of SOURCE_URLS) {
+      try {
+        const response = await fetch(url, {
+          signal: AbortSignal.timeout(12000),
+          cache: "no-cache",
+        });
+        if (!response.ok) throw Error("HTTP " + response.status);
+        const next = parseCurrentSeason(await response.text());
+        const index = DATA.seasons.findIndex(
+          (season) => season.y === CURRENT_YEAR,
+        );
+        validateSnapshot(DATA.seasons[index], next);
+        DATA.seasons[index] = next;
+        if (!mManual && Number($("season").value) === CURRENT_YEAR)
+          $("m").value = defaultMatches(next);
+        updateCoverage();
+        draw();
+        $("importstatus").textContent =
+          `Open Matchday: ${coverage()}. Checked ${new Date().toLocaleString()}. Updates checked hourly while open.`;
+        success = true;
+        break;
+      } catch (error) {
+        console.warn("Results refresh failed", url, error.message);
+      }
+    }
+    if (!success)
+      $("importstatus").textContent =
+        `Update unavailable. Retaining ${coverage()} from the embedded or last successful snapshot.`;
+  } finally {
+    updating = false;
+    $("refresh").disabled = false;
+  }
+}
+
+function initializePage() {
+  $("season").innerHTML = DATA.seasons
+    .slice()
+    .reverse()
+    .map((season) => `<option value="${season.y}">${label(season.y)}</option>`)
+    .join("");
+  updateCoverage();
+  $("excluded").textContent =
+    "Excluded seasons: " +
+    DATA.excluded
+      .map((season) => label(season.year) + ": " + season.reasons.join("; "))
+      .join(" · ");
+  const current = DATA.seasons.find((season) => season.y === CURRENT_YEAR);
+  $("snapshot-coverage").textContent =
+    `The embedded current-season snapshot contains ${coverage(current)}.`;
+  $("m").value = defaultMatches(current);
+  $("m").addEventListener("input", () => {
+    mManual = true;
+  });
+  $("refresh").onclick = refresh;
+  draw();
+  $("importstatus").textContent =
+    `Embedded Open Matchday snapshot: ${coverage()}. Checking updates…`;
+  refresh();
+  setInterval(refresh, 3600000);
+}
+
+function showError() {
+  $("chart-error").textContent =
+    "This plot cannot be computed because one or more input values are invalid. Check the Matches (M), Positions, target season, historical cohort and league-size inputs, then try again.";
+  $("chart-error").hidden = false;
+  $("chart").style.display = "none";
+  $("results-title").textContent = "";
+}
+
+function parsePositions(text) {
+  const positions = new Set();
+  if (!text.trim()) return positions;
+  for (const token of text.split(",")) {
+    const match = token.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!match) throw Error("Invalid position range");
+    const start = Number(match[1]),
+      end = Number(match[2] ?? match[1]);
+    if (start < 1 || end > 20 || end < start)
+      throw Error("Invalid position range");
+    for (let position = start; position <= end; position++)
+      positions.add(position);
+  }
+  return positions;
+}
+
+function calculateOverview(matches, year, selectedPositions) {
+  const season = DATA.seasons.find((season) => season.y === year);
+  const standings = season && buildTable(season, matches);
+  if (!standings) return null;
+  const positions = selectedPositions.size
+    ? [...selectedPositions].sort((a, b) => a - b)
+    : Array.from({ length: standings.length }, (_, index) => index + 1);
+  const keep = (club) => positions.includes(club.pos);
+  const target = standings
+    .map((club, index) => ({
+      pos: index + 1,
+      name: club.name,
+      p: club.p,
+      year,
+    }))
+    .filter(keep);
+  const historical = [];
+  const era = Number($("era").value),
+    leagueSize = Number($("size").value);
+  for (const historicalSeason of DATA.seasons) {
+    if (
+      historicalSeason.y === year ||
+      historicalSeason.y < era ||
+      (leagueSize && historicalSeason.teams.length !== leagueSize)
+    )
+      continue;
+    const historicalTable = buildTable(historicalSeason, matches);
+    if (!historicalTable) continue;
+    historicalTable.forEach((club, index) => {
+      const point = {
+        pos: index + 1,
+        name: club.name,
+        p: club.p,
+        year: historicalSeason.y,
+      };
+      if (keep(point)) historical.push(point);
+    });
+  }
+  if (!historical.length && !target.length) return null;
+  return { positions, target, historical };
+}
+
+function calculatePercentages(positions, target, historical) {
+  return positions.map((p) => {
+    let targetPoints = (target.find((d) => d.pos === p) || {}).p,
+      positionHistory = historical.filter((d) => d.pos === p),
+      n = positionHistory.length,
+      greaterCount = positionHistory.filter((d) => d.p > targetPoints).length,
+      equalCount = positionHistory.filter((d) => d.p === targetPoints).length,
+      lessCount = positionHistory.filter((d) => d.p < targetPoints).length;
+    return Number.isFinite(targetPoints) && n
+      ? [greaterCount / n, equalCount / n, lessCount / n]
+      : [null, null, null];
+  });
+}
+
+function renderPercentageTable(
+  positions,
+  target,
+  historical,
+  x,
+  plotLeft,
+  plotRight,
+) {
+  let svg = "";
+  let positionX = positions.map((p) => x(p)),
+    infinity = 1 / 0,
+    cellWidth = 56,
+    cellBounds = positions.map((p, j) => {
+      let leftDistance = j ? positionX[j] - positionX[j - 1] : infinity,
+        rightDistance =
+          j === positions.length - 1
+            ? infinity
+            : positionX[j + 1] - positionX[j],
+        half = Math.max(
+          0,
+          Math.min(cellWidth / 2, leftDistance / 2, rightDistance / 2),
+        );
+      return [positionX[j] - half, positionX[j] + half];
+    }),
+    percentages = calculatePercentages(positions, target, historical),
+    tableLeft = 16,
+    tableTop = 628,
+    rowHeight = 25,
+    tableRight = cellBounds[positions.length - 1][1],
+    mixColor = (p, t) =>
+      p > 50
+        ? "rgb(255,255,255)"
+        : "rgb(" +
+          [0, 1, 2]
+            .map((k) => Math.round(t[k] + ((255 - t[k]) * p) / 50))
+            .join(",") +
+          ")";
+  for (let r = 0; r < 3; r++) {
+    for (let j = 0; j < positions.length; j++) {
+      let v = percentages[j][r],
+        percent = v === null ? -1 : Math.round(v * 100),
+        background =
+          r === 1 || v === null
+            ? "#ffffff"
+            : r === 0
+              ? mixColor(percent, [192, 57, 43])
+              : mixColor(percent, [41, 128, 185]);
+      svg += `<rect x="${cellBounds[j][0]}" y="${tableTop + r * rowHeight}" width="${cellBounds[j][1] - cellBounds[j][0]}" height="${rowHeight}" fill="${background}"/>`;
+    }
+  }
+  svg += `<rect x="${tableLeft}" y="${tableTop}" width="${tableRight - tableLeft}" height="${3 * rowHeight}" fill="none" stroke="#999"/>`;
+  svg += `<line x1="${tableLeft}" x2="${tableRight}" y1="${tableTop + rowHeight}" y2="${tableTop + rowHeight}" stroke="#999"/><line x1="${tableLeft}" x2="${tableRight}" y1="${tableTop + 2 * rowHeight}" y2="${tableTop + 2 * rowHeight}" stroke="#999"/>`;
+  for (let j = 0; j < positions.length; j++)
+    svg += `<line x1="${cellBounds[j][0]}" x2="${cellBounds[j][0]}" y1="${tableTop}" y2="${tableTop + 3 * rowHeight}" stroke="#999"/><line x1="${cellBounds[j][1]}" x2="${cellBounds[j][1]}" y1="${tableTop}" y2="${tableTop + 3 * rowHeight}" stroke="#999"/>`;
+  for (let r = 0; r < 3; r++) {
+    svg += `<text x="${(tableLeft + cellBounds[0][0]) / 2}" y="${tableTop + r * rowHeight + 17}" font-size="13" text-anchor="middle" fill="#183329">${[">", "=", "<"][r]}</text>`;
+    for (let j = 0; j < positions.length; j++) {
+      let v = percentages[j][r],
+        percent = v === null ? -1 : Math.round(v * 100);
+      svg += `<text x="${positionX[j]}" y="${tableTop + r * rowHeight + 17}" font-size="12" text-anchor="middle" fill="#183329">${v === null ? "–" : percent + "%"}</text>`;
+    }
+  }
+  svg += `<text x="${(plotLeft + plotRight) / 2}" y="724" font-size="12" text-anchor="middle" fill="#52645b">% of historical seasons at this position with more, equal or fewer points than the target season's team</text>`;
+  return svg;
+}
+
+function renderOverview({ positions, target, historical }, matches) {
+  const minPosition = positions[0],
+    maxPosition = positions.at(-1),
+    m = matches;
+  let allPoints = historical.map((d) => d.p).concat(target.map((d) => d.p)),
+    minPoints = Math.max(-1, Math.min(...allPoints) - 4),
+    maxPoints = Math.max(...allPoints) + 1,
+    plotLeft = 66,
+    plotRight = 970,
+    plotTop = 45,
+    plotBottom = 560,
+    horizontalPadding = 40,
+    round = Math.round,
+    x = (v) =>
+      minPosition === maxPosition
+        ? round((plotLeft + plotRight) / 2)
+        : round(
+            plotLeft +
+              horizontalPadding +
+              ((v - (minPosition - 0.35)) / (maxPosition - minPosition + 0.7)) *
+                (plotRight -
+                  horizontalPadding -
+                  (plotLeft + horizontalPadding)),
+          ),
+    y = (v) =>
+      round(
+        plotBottom -
+          ((v - minPoints) / (maxPoints - minPoints)) * (plotBottom - plotTop),
+      ),
+    svg = "";
+  let span = maxPoints - minPoints,
+    gridStep = span <= 8 ? 1 : 2,
+    labelStep = span <= 8 ? 1 : span <= 16 ? 2 : 4;
+  for (
+    let v = Math.ceil(minPoints / gridStep) * gridStep;
+    v <= maxPoints;
+    v += gridStep
+  ) {
+    let gridY = y(v);
+    svg +=
+      `<line x1="${plotLeft}" x2="${plotRight}" y1="${gridY}" y2="${gridY}" stroke="#e6e8e6"/>` +
+      (v % labelStep === 0
+        ? `<text x="${plotLeft - 20}" y="${gridY + 4}" font-size="13" text-anchor="end">${v}</text>`
+        : "");
+  }
+  for (let p of positions) {
+    let gridX = x(p);
+    svg += `<line x1="${gridX}" x2="${gridX}" y1="${plotBottom}" y2="${plotBottom + 6}" stroke="#999"/><text x="${gridX}" y="${plotBottom + 20}" font-size="11" text-anchor="middle">${p}</text>`;
+  }
+  svg += `<line x1="${plotLeft}" x2="${plotRight}" y1="${plotBottom}" y2="${plotBottom}" stroke="#183329"/>`;
+  svg += `<text x="${(plotLeft + plotRight) / 2}" y="${plotBottom + 42}" font-size="14" text-anchor="middle">League position</text><text x="16" y="${(plotTop + plotBottom) / 2}" font-size="14" text-anchor="middle" transform="rotate(-90 16 ${(plotTop + plotBottom) / 2})">Points after ${m} matches</text>`;
+  let separators = [minPosition - 0.5];
+  for (let j = 0; j < positions.length - 1; j++)
+    separators.push((positions[j] + positions[j + 1]) / 2);
+  separators.push(maxPosition + 0.5);
+  for (let v of separators) {
+    let separatorX = x(v);
+    svg += `<line x1="${separatorX}" x2="${separatorX}" y1="${plotTop}" y2="${plotBottom}" stroke="#183329" stroke-opacity="0.25" stroke-dasharray="4 5"/>`;
+  }
+  let pixelsPerPosition =
+      (plotRight - horizontalPadding - (plotLeft + horizontalPadding)) /
+      (maxPosition - minPosition + 0.7),
+    pointGroups = new Map(),
+    positionCounts = new Map();
+  for (let d of historical) {
+    let k = d.pos + "|" + d.p,
+      q = pointGroups.get(k) || [];
+    q.push(d);
+    pointGroups.set(k, q);
+    positionCounts.set(d.pos, (positionCounts.get(d.pos) || 0) + 1);
+  }
+  for (let q of pointGroups.values()) q.sort((a, b) => a.year - b.year);
+  let jitteredX = new Map();
+  for (let q of pointGroups.values()) {
+    let pos = +q[0].pos,
+      k = q.length,
+      r = k / (positionCounts.get(pos) || 1),
+      h = r > 0.95 ? 0.45 : 0.5,
+      w = 2 * h * r;
+    q.forEach((d, i) => {
+      let jitteredPosition = pos - h * r + (w * (i + 1)) / (k + 1);
+      jitteredX.set(d, x(pos) + (jitteredPosition - pos) * pixelsPerPosition);
+    });
+  }
+  for (let d of historical)
+    svg += `<circle cx="${jitteredX.get(d)}" cy="${y(d.p)}" r="5" fill="#237c60" fill-opacity="0.22" stroke="#237c60" stroke-opacity="0.22" data-tip="${escapeHTML(d.name)} (${label(d.year)}; ${d.p} points)"></circle>`;
+  for (let d of target)
+    svg += `<circle cx="${x(d.pos)}" cy="${y(d.p)}" r="6" fill="#c0392b" stroke="#7f1d1a" stroke-width="1" data-tip="${escapeHTML(d.name)} (${label(d.year)}; ${d.p} points)"></circle>`;
+  svg += renderPercentageTable(
+    positions,
+    target,
+    historical,
+    x,
+    plotLeft,
+    plotRight,
+  );
+  $("chart").innerHTML = svg;
+  wireTips($("chart"));
+  $("chart").style.display = "";
+  $("chart-error").hidden = true;
+}
+
+function draw() {
+  $("chart").innerHTML = "";
+  const matches = Number($("m").value),
+    year = Number($("season").value);
+  if (!Number.isInteger(matches) || matches < 1 || matches > 42) {
+    showError();
+    return;
+  }
+  let selectedPositions;
+  try {
+    selectedPositions = parsePositions($("pos").value);
+  } catch (error) {
+    showError();
+    return;
+  }
+  const model = calculateOverview(matches, year, selectedPositions);
+  if (!model) {
+    showError();
+    return;
+  }
+  renderOverview(model, matches);
+  $("results-title").textContent =
+    `Points by league position after ${matches} matches — ${label(year)} in red`;
+}
+
+for (const id of ["m", "pos", "season", "era", "size"]) {
+  $(id).addEventListener("input", () => {
+    draw();
+    try {
+      window.umami?.track("filter", {
+        tool: "overview",
+        m: $("m").value,
+        pos: $("pos").value,
+        season: $("season").value,
+        era: $("era").value,
+        size: $("size").value,
+      });
+    } catch (error) {
+      /* Analytics must not interrupt the tool. */
+    }
+  });
+}
+initializePage();
   </script>
 </body>
 </html>

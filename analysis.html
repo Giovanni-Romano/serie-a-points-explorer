@@ -176,6 +176,12 @@ svg {
     height:auto;
   }
 
+  circle[data-tip]:focus {
+    outline: none;
+    stroke: #183329;
+    stroke-width: 3px;
+  }
+
   .chart-tip {
     position:fixed;
     z-index:9999;
@@ -230,7 +236,8 @@ a {
     EDITING GUIDE
     2. Visible descriptions and labels: edit the HTML below.
     3. Embedded dataset: leave unchanged when editing descriptions.
-    4. App logic: generated result/status wording lives in textContent assignments.
+    4. App logic: edit src/common.js and the page source in src/, then run
+       python3 scripts/build-pages.py to regenerate the inline JavaScript.
     Keep element IDs unchanged: JavaScript uses them to connect the controls.
     This remains one standalone HTML file suitable for static hosting.
   -->
@@ -249,9 +256,9 @@ a {
       <label>Matches (M)<br><input id="m" type="number" min="1" max="42" value="10"></label>
       <label>Target season<br><select id="season"></select></label>
       <label>Test points (P)<br><input id="p" type="number" min="0" placeholder="Auto"></label>
-      <label>Schedule adjustment<br><select id="sch"><option value="0" selected>None (raw points)</option><option value="1">Ex-post: opponent final strength</option><option value="2">In-season: opponent form</option></select></label>
       <label>Historical cohort<br><select id="era"><option value="1929">All available years</option><option value="1994">Three-point era (1994+)</option><option value="2004" selected>Modern era (2004+)</option></select></label>
       <label>League size<br><select id="size"><option value="0">All sizes</option><option value="20">20 clubs</option><option value="18">18 clubs</option><option value="16">16 clubs</option></select></label>
+      <label>Schedule adjustment<br><select id="sch"><option value="0" selected>None (raw points)</option><option value="1">Ex-post: opponent final strength</option><option value="2">In-season: opponent form</option></select></label>
       <p id="status"></p>
       <p id="importstatus" role="status">Checking latest Open Matchday results…</p>
       <button id="refresh" type="button">Check for updates</button>
@@ -265,7 +272,7 @@ a {
         </div>
         <svg id="chart" viewBox="0 0 1000 560" role="img" aria-label="Historical points by season"></svg>
       </div>
-      <p><small>Dots: historical seasons · solid horizontal line: target points.</small></p>
+      <p><small id="trend-legend">Dots: historical seasons · solid horizontal line: target points.</small></p>
       <button id="export">Export comparison CSV</button>
     </section>
 
@@ -277,8 +284,8 @@ a {
         <p>Pre-1994 seasons are re-ranked under three-point scoring. This changes some positions compared with their original two-point tables. Multiplying old totals by 1.5 would be incorrect, because points from wins and draws are not simply proportional. Recalculation cannot adjust for changes in incentives or playing style.</p>
         <p>Disciplinary deductions, title awards and official head-to-head tie-breaks are not reconstructed. Results may include awarded scores. Use this tool for on-field points comparisons; it cannot certify claims about sanction-adjusted official tables.</p>
         <p>All seasons within the selected cohort enter the comparison, excluding the target season itself so it cannot benchmark against its own result. A season is excluded if it has no club at position n, or if not every club played M games. League sizes and season lengths vary; use cohort filters. No imputation is used.</p>
-        <p>The <b>Schedule adjustment</b> control re-runs the same benchmark on schedule-adjusted points, so an easy early run (which can inflate raw points) is discounted and a hard run rewarded. The club at the selected position first has its schedule measured as the average strength of its first M opponents — either each opponent's <i>final</i> full-season points (<span class="mono">Ex-post</span>) or each opponent's points accrued up to the match date (<span class="mono">In-season</span>). That strength is standardised (a per-season z-score; + means a harder-than-average schedule). The points–schedule effect is then calibrated on the selected historical cohort and each club's points are shifted so, after adjustment, point totals are comparable across schedules. The target's adjusted points are benchmarked against the historical distribution of adjusted points at the same position. For the live (in-progress) season, ex-post strength uses the results available so far rather than a final table. Adjustment requires at least two clubs with a defined schedule in the cohort; otherwise it falls back to raw points. Use the raw option to reproduce the plain comparison.</p>
-        <p>Historical seasons (to 2025–26): <a href="https://github.com/jalapic/engsoccerdata">engsoccerdata</a> (James P. Curley; non-commercial), with 2025–26 from <a href="https://github.com/openfootball/italy">Openfootball</a>. Current season (2026–27): <a href="https://github.com/oladeeayo/open-matchday">Open Matchday contributors</a>, fetched on load and hourly (jsDelivr fallback); third-party results, not an official feed. The embedded current-season snapshot covers through 2 November 2026 (ten games per club).</p>
+        <p>The <b>Schedule adjustment</b> control re-runs the same comparison but on schedule-adjusted points. The idea is simple: a team that topped the position after playing only weak opponents (an easy early run) would have its points discounted, while a team that earned points mostly against strong opponents would get a bonus. First the club at the selected position has its schedule measured as the average strength of its first M opponents. Strength is defined in two ways: <b>Ex-post</b> uses each opponent's <i>final</i> full-season points (how strong that opponent proved to be over the whole season); <b>In-season</b> uses each opponent's points per game entering the match (their form at that moment). These strengths are standardised within each season into a z-score: a positive value means the club's schedule was harder than the season average, a negative value means it was easier. Second, we measure on the historical data how many points a one-unit easier schedule typically adds, and shift every club's points accordingly so that point totals can be compared fairly across different schedules. Finally the target's adjusted points are compared against the historical distribution of adjusted points at the same position. For the live (still-in-play) season, ex-post strength uses the results available so far rather than a final table. This needs at least two clubs with a measurable schedule in the selected cohort, otherwise it falls back to raw points. Choose "None (raw points)" to reproduce the plain comparison.</p>
+        <p>Historical seasons (to 2025–26): <a href="https://github.com/jalapic/engsoccerdata">engsoccerdata</a> (James P. Curley; non-commercial), with 2025–26 from <a href="https://github.com/openfootball/italy">Openfootball</a>. Current season (2026–27): <a href="https://github.com/oladeeayo/open-matchday">Open Matchday contributors</a>, fetched on load and hourly (jsDelivr fallback); third-party results, not an official feed. <span id="snapshot-coverage"></span></p>
         <p id="coverage"></p>
         <p id="excluded"></p>
       </details>
@@ -293,7 +300,7 @@ a {
           <table>
             <thead>
               <tr>
-                <th>Season</th><th id="clubHead">Club in position n after m matches</th><th>Points</th><th>W–D–L</th><th>Clubs</th>
+                <th>Season</th><th id="clubHead">Club in position n after m matches</th><th id="pointsHead">Points</th><th id="scheduleHead" hidden>Schedule z</th><th>W–D–L</th><th>Clubs</th>
               </tr>
             </thead>
             <tbody id="rows">
@@ -311,24 +318,807 @@ a {
 
   <!-- 4. APP LOGIC: dynamic descriptions use .textContent assignments. -->
   <script>
-const DATA = JSON.parse(document.getElementById("embedded-data").textContent);const CANON={'AC Milan':'Milan','AS Roma':'Roma','Bologna FC':'Bologna','Cagliari Calcio':'Cagliari','Como Calcio':'Como','ACF Fiorentina':'Fiorentina','Frosinone Calcio':'Frosinone','Genoa CFC':'Genoa','Genova 1893 Circolo del Calcio':'Genoa','Juventus FC':'Juventus','Lazio Roma':'Lazio','AS Livorno':'Livorno','US Livorno':'Livorno','A.C.R. Messina':'Messina','FC Messina':'Messina','AC Monza':'Monza','SSC Napoli':'Napoli','Parma AC':'Parma','Parma FC':'Parma','Pisa SC':'Pisa','Sassuolo Calcio':'Sassuolo','Torino FC':'Torino','Udinese Calcio':'Udinese','US Cremonese':'Cremonese','US Lecce':'Lecce','AC Venezia':'Venezia','Lanerossi Vicenza':'Vicenza','Vicenza Calcio':'Vicenza','Salernitana Calcio 1919':'Salernitana','Salernitana Sport':'Salernitana','Internazionale':'Inter','FC Internazionale Milano':'Inter'};const canon=n=>CANON[n]||n;
-const $=id=>document.getElementById(id),label=y=>y+'–'+String(y+1).slice(-2);let comparison=[];function wireTips(c){let tp=document.getElementById('chart-tip');if(!tp){tp=document.createElement('div');tp.id='chart-tip';tp.className='chart-tip';document.body.appendChild(tp)}for(let el of c.querySelectorAll('circle')){let s=el.getAttribute('data-tip');if(!s)continue;el.addEventListener('mouseenter',()=>{tp.textContent=s;tp.style.display='block'}),el.addEventListener('mousemove',e=>{tp.style.left=(e.clientX+12)+'px';tp.style.top=(e.clientY+12)+'px'}),el.addEventListener('mouseleave',()=>{tp.style.display='none'})}}function err(){let e=$('result');e.classList.add('error');e.innerHTML='Stats cannot be computed because one or more input values are invalid.<br>Check the "Matches (M)" and "Position (n)" inputs, or the "Test points (P)" field.';let ev=$('evidence-error');ev.innerHTML='Evidence cannot be gathered because one or more input values are invalid.<br>Check the "Matches (M)" and "Position (n)" inputs, or the "Test points (P)" field.';ev.style.display='block';$('evidenceTable').style.display='none';$('status').textContent=''}
-function ptsFor(a,b){return a>b?3:a===b?1:0}function opStrengths(s,mode){const N=s.teams.length,A=s.matches.length,hS=new Array(A),aS=new Array(A),cur=new Array(N).fill(0),gs=new Array(N).fill(0),full=new Array(N).fill(0);if(mode===1)for(const m of s.matches){full[m[1]]+=ptsFor(m[3],m[4]);full[m[2]]+=ptsFor(m[4],m[3])}for(let i=0;i<A;i++){const m=s.matches[i],h=m[1],a=m[2];if(mode===1){hS[i]=full[h];aS[i]=full[a]}else if(mode===2){hS[i]=gs[h]?cur[h]/gs[h]:0;aS[i]=gs[a]?cur[a]/gs[a]:0}cur[h]+=ptsFor(m[3],m[4]);cur[a]+=ptsFor(m[4],m[3]);gs[h]++;gs[a]++}return[hS,aS]}function table(s,m,mode){let ts=s.teams.map(name=>({name,w:0,d:0,l:0,gf:0,ga:0,g:0,sum:0}));let hS,aS;if(mode){const st=opStrengths(s,mode);hS=st[0];aS=st[1]}for(let i=0;i<s.matches.length;i++){const [date,h,a,hg,ag]=s.matches[i];for(const[ti,x,y]of[[h,hg,ag],[a,ag,hg]]){const t=ts[ti];if(t.g>=m)continue;t.g++;t.sum+=mode?(ti===h?aS[i]:hS[i]):0;t.gf+=x;t.ga+=y;t.w+=+(x>y);t.d+=+(x===y);t.l+=+(x<y)}}if(ts.some(t=>t.g<m))return null;return ts.map(t=>({...t,p:3*t.w+t.d,sched:mode?t.sum/t.g:null})).sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name))}function addZ(tbl){const arr=tbl.map(t=>t.sched).filter(v=>v!=null);let mean=0;for(const v of arr)mean+=v;mean=mean/(arr.length||1);let sd=0;for(const v of arr)sd+=(v-mean)*(v-mean);sd=Math.sqrt(sd/(arr.length||1));for(const t of tbl){t.z=sd>0?(t.sched-mean)/sd:0}return tbl}function calibrateBeta(pts){const n=pts.length;if(n<2)return 0;let mp=0,mz=0;for(const r of pts){mp+=r.p;mz+=r.z}mp/=n;mz/=n;let cov=0,vz=0;for(const r of pts){cov+=(r.p-mp)*(r.z-mz);vz+=(r.z-mz)*(r.z-mz)}return vz>0?cov/vz:0}
-$('season').innerHTML=DATA.seasons.slice().reverse().map(s=>`<option value="${s.y}">${label(s.y)}</option>`).join('');
-$('coverage').textContent=`${DATA.seasons.length} included seasons, ${DATA.seasons.reduce((n,s)=>n+s.matches.length,0).toLocaleString()} match results. Missing wartime seasons 1943–44 and 1944–45 are not filled.`;
-$('excluded').textContent='Excluded seasons: '+DATA.excluded.map(s=>label(s.year)+': '+s.reasons.join('; ')).join(' · ');
-function draw(){let n=+$('n').value,m=+$('m').value,y=+$('season').value,sch=+$('sch').value,manualP=$('p').value!=='';let p0=$('p').value;$('clubHead').textContent=`Club in position ${n} after ${m} matches`;comparison=[];$('rows').innerHTML='';$('chart').innerHTML='';if(!Number.isInteger(n)||n<1||n>20||!Number.isInteger(m)||m<1||m>42){err();return}let s=DATA.seasons.find(s=>s.y===y),t=table(s,m,sch);if(sch&&t)addZ(t);let target=t?.[n-1];let p=manualP?Number(p0):(target?target.p:NaN);if(!Number.isInteger(p)||p<0||p>3*m){err();return}$('status').textContent=target?`${label(y)}: ${target.name}, ${target.p} reconstructed points after ${m} games.`:'Target archive does not cover this position/match count. Enter observed points P to test a position claim.';let tabs=[],calib=[];for(let ss of DATA.seasons){if(ss.y===y||ss.y<+$('era').value||(+$('size').value&&ss.teams.length!==+$('size').value))continue;let tt=table(ss,m,sch);if(!tt)continue;if(sch){addZ(tt);for(const c of tt)if(c.sched!=null)calib.push({p:c.p,z:c.z})}tabs.push({tt,yr:ss.y,len:ss.teams.length})}let beta=sch?calibrateBeta(calib):0,schName=['raw','ex-post (opponent final strength)','in-season (opponent form)'][sch],zT=sch&&target?(target.z||0):0,bench=sch?p-beta*zT:p;for(let o of tabs){let c=o.tt[n-1];if(!c)continue;let b=sch?c.p-beta*(c.z||0):c.p;comparison.push({...c,p:b,raw:c.p,z:sch?(c.z||0):null,year:o.yr,clubs:o.len})}let trendData=comparison.slice();let tb=sch?p-beta*zT:p;if(target)trendData.push({...target,p:tb,year:y});let N=comparison.length;if(!N){err();return}let low=comparison.filter(t=>t.p<=bench).length,high=comparison.filter(t=>t.p>=bench).length,sorted=comparison.map(t=>t.p).sort((a,b)=>a-b),mixP=(x,t)=>'rgb('+[0,1,2].map(k=>Math.round(t[k]+(255-t[k])*Math.min(50,x)/50)).join(',')+')',median=(sorted[Math.floor((N-1)/2)]+sorted[Math.floor(N/2)])/2,mean=sorted.reduce((a,b)=>a+b,0)/N;let freq={},mode=sorted[0],modeC=0;for(let v of sorted){freq[v]=(freq[v]||0)+1;if(freq[v]>modeC){modeC=freq[v];mode=v}}let min=sorted[0],max=sorted[N-1];$('result').classList.remove('error');$('evidenceTable').style.display='block';$('evidence-error').style.display='none';$('results-title').textContent=sch?`Schedule-adjusted points at position ${n} after ${m} matches`:`Points at position ${n} after ${m} matches`;let who=target?`${target.name} (${label(y)})`:`${label(y)} (not archived)`;$('result').innerHTML=sch?`<table><tbody><tr><th>${who} (raw P)</th><td>${p}</td></tr><tr><th>Schedule adjustment</th><td>${schName}</td></tr><tr><th>Schedule (z; + = harder)</th><td>${zT.toFixed(2)}</td></tr><tr><th>Adjusted points</th><td>${bench.toFixed(1)}</td></tr><tr><th>Historical seasons</th><td>${N}</td></tr><tr><th>Mean (adj.)</th><td>${mean.toFixed(1)}</td></tr><tr><th>Median (adj.)</th><td>${median}</td></tr><tr><th>Mode (adj.)</th><td>${mode}</td></tr><tr><th>Range (min–max)</th><td>${min}–${max}</td></tr><tr><th>Lower (≤)</th><td style="background:${mixP(low/N*100,[41,128,185])}">${(low/N*100).toFixed(1)}% (${low})</td></tr><tr><th>Higher (≥)</th><td style="background:${mixP(high/N*100,[192,57,43])}">${(high/N*100).toFixed(1)}% (${high})</td></tr></tbody></table>`:`<table><tbody><tr><th>${who}</th><td>${p}</td></tr><tr><th>Historical seasons</th><td>${N}</td></tr><tr><th>Mean</th><td>${mean.toFixed(1)}</td></tr><tr><th>Median</th><td>${median}</td></tr><tr><th>Mode</th><td>${mode}</td></tr><tr><th>Range (min–max)</th><td>${min}–${max}</td></tr><tr><th>Lower (≤)</th><td style="background:${mixP(low/N*100,[41,128,185])}">${(low/N*100).toFixed(1)}% (${low})</td></tr><tr><th>Higher (≥)</th><td style="background:${mixP(high/N*100,[192,57,43])}">${(high/N*100).toFixed(1)}% (${high})</td></tr></tbody></table>`;let minY=Math.min(...trendData.map(t=>t.year)),maxY=Math.max(...trendData.map(t=>t.year),minY+1),topP=Math.max(bench,...sorted,target?tb:-Infinity)+3,botP=Math.min(bench,...sorted,target?tb:Infinity)-2,x=v=>60+(v-minY)/(maxY-minY)*900,yy=v=>500-(v-botP)/(topP-botP)*460;let svg='';for(let i=0;i<=4;i++){let v=Math.round(botP+(topP-botP)*i/4);svg+=`<line x1="60" x2="960" y1="${yy(v)}" y2="${yy(v)}" stroke="#ddd"/><text x="10" y="${yy(v)+5}" font-size="14">${v}</text>`}svg+=`<line x1="60" x2="960" y1="${yy(bench)}" y2="${yy(bench)}" stroke="#d36930" stroke-width="2"/>`;for(let t of comparison)svg+=`<circle cx="${x(t.year)}" cy="${yy(t.p)}" r="6.5" fill="#237c60" fill-opacity="0.6" data-tip="${t.name} (${label(t.year)}; ${t.p} ${sch?'adj.':'points'})"></circle>`;if(target)svg+=`<circle cx="${x(y)}" cy="${yy(tb)}" r="8" fill="#c0392b" stroke="#7f1d1a" stroke-width="1" data-tip="${target.name} (${label(y)}; ${tb.toFixed(1)} ${sch?'adj.':'points'}) · target season"></circle>`;svg+=`<text x="60" y="535">${minY}</text><text x="960" y="535">${maxY}</text><text x="${x(y)}" y="516" fill="#d36930" text-anchor="middle">${y}</text><text x="450" y="550">Season start year</text><text x="10" y="18">${sch?'Adj. points':'Points'}</text>`;$('chart').innerHTML=svg;wireTips($('chart'));$('chart').style.height=$('result').offsetHeight+'px';for(let t of comparison.slice().reverse()){let tr=document.createElement('tr');for(let v of [label(t.year),t.name,sch?t.p.toFixed(1):t.p,sch?(t.z||0).toFixed(2):null,`${t.w}–${t.d}–${t.l}`,t.clubs].filter(x=>x!==null)){let td=document.createElement('td');td.textContent=v;tr.append(td)}$('rows').append(tr)}}
-for(let id of ['n','m','season','p','sch','era','size'])$(id).addEventListener('input',()=>{draw();try{window.umami&&umami.track('filter',{tool:'analysis',n:$('n').value,m:$('m').value,season:$('season').value,p:$('p').value,era:$('era').value,size:$('size').value})}catch(e){}});$('m').addEventListener('input',()=>mManual=true);
-$('export').onclick=()=>{let sch=+$('sch').value;let rows=[['season','club',sch?'adjusted_points':'points',...(sch?['schedule_z']:[]),'raw_points','wins','draws','losses','league_size',...(sch?['schedule_mode']:[])],...comparison.map(t=>[label(t.year),t.name,sch?+t.p.toFixed(2):t.p,...(sch?[+((t.z||0).toFixed(2))]:[]),t.raw,t.w,t.d,t.l,t.clubs,...(sch?[sch===1?'ex-post':'in-season']:[])])];let u=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'}));let a=document.createElement('a');a.href=u;a.download='serie-a-comparison.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-function parseCSV(text){let rows=[],row=[],v='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){v+='"';i++}else quoted=!quoted}else if(c===','&&!quoted){row.push(v);v=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v=''}else v+=c}if(quoted)throw Error('Unclosed CSV quote');row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows}
-function applyCSV(text){text=convertSource(text);let rows=parseCSV(text.replace(/^\uFEFF/,'')),headers=rows.shift().map(x=>x.trim()),required=['Div','Date','HomeTeam','AwayTeam','FTHG','FTAG'];for(let h of required)if(!headers.includes(h))throw Error('Missing column: '+h);let matches=[],names=new Set(),seen=new Set();for(let row of rows){let r=Object.fromEntries(headers.map((h,i)=>[h,(row[i]||'').trim()]));if(r.Div!=='I1')throw Error('Expected Serie A division I1');if(!r.FTHG&&!r.FTAG)continue;if(!/^\d+$/.test(r.FTHG)||!/^\d+$/.test(r.FTAG))throw Error('Invalid full-time goals');let d=r.Date.match(/^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/);if(!d)throw Error('Invalid date');let year=+d[3];if(year<100)year+=2000;let date=year+'-'+d[2]+'-'+d[1];if(date<'2026-07-01'||date>'2027-06-30'||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date)throw Error('Expected valid 2026–27 dates');if(date>new Date().toISOString().slice(0,10))throw Error('Future completed result');if(!r.HomeTeam||!r.AwayTeam||r.HomeTeam===r.AwayTeam)throw Error('Invalid teams');let key=r.HomeTeam+'|'+r.AwayTeam;if(seen.has(key))throw Error('Duplicate fixture');seen.add(key);names.add(canon(r.HomeTeam));names.add(canon(r.AwayTeam));matches.push([date,r.HomeTeam,r.AwayTeam,+r.FTHG,+r.FTAG])}if(names.size!==20||!matches.length)throw Error('Expected results covering all 20 clubs');let teams=[...names].sort();matches.sort((a,b)=>a[0].localeCompare(b[0]));let s={y:2026,teams,matches:matches.map(r=>[r[0],teams.indexOf(canon(r[1])),teams.indexOf(canon(r[2])),r[3],r[4]]),source:'open-matchday'};let counts=teams.map((_,i)=>s.matches.filter(r=>r[1]===i||r[2]===i).length);DATA.seasons[DATA.seasons.findIndex(s=>s.y===2026)]=s;$('season').value='2026';$('m').value=Math.max(1,Math.min(42,Math.floor(matches.length/10)));$('p').value='';$('importstatus').textContent=`Loaded ${matches.length} matches through ${matches.at(-1)[0]}. Clubs have ${Math.min(...counts)}–${Math.max(...counts)} games. Source: Open Matchday. Loaded automatically.`;draw()}
-function convertSource(text){const rows=parseCSV(text),h=rows.shift();for(const k of ['date','home','away','ft_home','ft_away'])if(!h.includes(k))throw Error('Unexpected source columns');const quote=v=>'"'+String(v).replaceAll('"','""')+'"';return ['Div,Date,HomeTeam,AwayTeam,FTHG,FTAG',...rows.map(row=>{const r=Object.fromEntries(h.map((k,i)=>[k,row[i]||'']));if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date))throw Error('Invalid source date');return ['I1',r.date.slice(8)+'/'+r.date.slice(5,7)+'/'+r.date.slice(0,4),r.home,r.away,r.ft_home,r.ft_away].map(quote).join(',')})].join('\n')}
-const sourcePath='oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv';
-const urls=['https://raw.githubusercontent.com/'+sourcePath,'https://cdn.jsdelivr.net/gh/oladeeayo/open-matchday@master/data/ITA_1_serie-a/results_2627.csv'];
-function coverage(){const s=DATA.seasons.find(s=>s.y===2026);return s.matches.length+' matches through '+s.matches.at(-1)[0]}
-let updating=false;
-async function refresh(){if(updating)return;updating=true;$('refresh').disabled=true;let success=false;try{for(const url of urls){try{const response=await fetch(url,{signal:AbortSignal.timeout(12000),cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);const text=await response.text();const old=DATA.seasons.find(s=>s.y===2026);const count=parseCSV(text).length-1;if(count<old.matches.length)throw Error('Older or incomplete snapshot');const controls=['season','m','p'].map(id=>$(id).value);applyCSV(text);$('season').value=controls[0];$('p').value=controls[2];if(mManual)$('m').value=controls[1];draw();$('importstatus').textContent='Open Matchday: '+coverage()+'. Checked '+new Date().toLocaleString()+'. Updates checked hourly while open.';success=true;break}catch(e){console.warn('Results refresh failed',url,e.message)}}if(!success)$('importstatus').textContent='Update unavailable. Retaining '+coverage()+' from the embedded or last successful snapshot.'}finally{updating=false;$('refresh').disabled=false}}
-let mManual=false;$('m').value=Math.max(1,Math.min(42,Math.floor(DATA.seasons[DATA.seasons.length-1].matches.length/10)));$('refresh').onclick=refresh;draw();$('importstatus').textContent='Embedded Open Matchday snapshot: '+coverage()+'. Checking updates…';refresh();setInterval(refresh,3600000);
+// Generated by scripts/build-pages.py from src/common.js and src/analysis.js.
+// Shared source for both standalone pages. Run python3 scripts/build-pages.py after editing.
+const DATA = JSON.parse(document.getElementById("embedded-data").textContent);
+const CURRENT_YEAR = 2026;
+const SOURCE_URLS = [
+  "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv",
+  "https://cdn.jsdelivr.net/gh/oladeeayo/open-matchday@master/data/ITA_1_serie-a/results_2627.csv",
+];
+const CANON = {
+  "AC Milan": "Milan",
+  "AS Roma": "Roma",
+  "Bologna FC": "Bologna",
+  "Cagliari Calcio": "Cagliari",
+  "Como Calcio": "Como",
+  "ACF Fiorentina": "Fiorentina",
+  "Frosinone Calcio": "Frosinone",
+  "Genoa CFC": "Genoa",
+  "Genova 1893 Circolo del Calcio": "Genoa",
+  "Juventus FC": "Juventus",
+  "Lazio Roma": "Lazio",
+  "AS Livorno": "Livorno",
+  "US Livorno": "Livorno",
+  "A.C.R. Messina": "Messina",
+  "FC Messina": "Messina",
+  "AC Monza": "Monza",
+  "SSC Napoli": "Napoli",
+  "Parma AC": "Parma",
+  "Parma FC": "Parma",
+  "Pisa SC": "Pisa",
+  "Sassuolo Calcio": "Sassuolo",
+  "Torino FC": "Torino",
+  "Udinese Calcio": "Udinese",
+  "US Cremonese": "Cremonese",
+  "US Lecce": "Lecce",
+  "AC Venezia": "Venezia",
+  "Lanerossi Vicenza": "Vicenza",
+  "Vicenza Calcio": "Vicenza",
+  "Salernitana Calcio 1919": "Salernitana",
+  "Salernitana Sport": "Salernitana",
+  Internazionale: "Inter",
+  "FC Internazionale Milano": "Inter",
+};
+const canon = (name) => (Object.hasOwn(CANON, name) ? CANON[name] : name);
+function pointsForScore(goalsFor, goalsAgainst) {
+  return goalsFor > goalsAgainst ? 3 : goalsFor === goalsAgainst ? 1 : 0;
+}
+
+function opponentStrengths(season, mode) {
+  const clubCount = season.teams.length,
+    matchCount = season.matches.length;
+  const homeStrength = new Array(matchCount),
+    awayStrength = new Array(matchCount);
+  const currentPoints = new Array(clubCount).fill(0),
+    gamesPlayed = new Array(clubCount).fill(0);
+  const finalPoints = new Array(clubCount).fill(0);
+  if (mode === 1) {
+    for (const [, home, away, homeGoals, awayGoals] of season.matches) {
+      finalPoints[home] += pointsForScore(homeGoals, awayGoals);
+      finalPoints[away] += pointsForScore(awayGoals, homeGoals);
+    }
+  }
+  for (let index = 0; index < matchCount; index++) {
+    const [, home, away, homeGoals, awayGoals] = season.matches[index];
+    if (mode === 1) {
+      homeStrength[index] = finalPoints[home];
+      awayStrength[index] = finalPoints[away];
+    } else if (mode === 2) {
+      homeStrength[index] = gamesPlayed[home]
+        ? currentPoints[home] / gamesPlayed[home]
+        : 0;
+      awayStrength[index] = gamesPlayed[away]
+        ? currentPoints[away] / gamesPlayed[away]
+        : 0;
+    }
+    currentPoints[home] += pointsForScore(homeGoals, awayGoals);
+    currentPoints[away] += pointsForScore(awayGoals, homeGoals);
+    gamesPlayed[home]++;
+    gamesPlayed[away]++;
+  }
+  return [homeStrength, awayStrength];
+}
+
+function buildTable(season, matches, mode = 0) {
+  if (!season) return null;
+  const clubs = season.teams.map((name) => ({
+    name,
+    w: 0,
+    d: 0,
+    l: 0,
+    gf: 0,
+    ga: 0,
+    g: 0,
+    sum: 0,
+  }));
+  const [homeStrength, awayStrength] = mode
+    ? opponentStrengths(season, mode)
+    : [[], []];
+  for (let index = 0; index < season.matches.length; index++) {
+    const [, home, away, homeGoals, awayGoals] = season.matches[index];
+    for (const [clubIndex, goalsFor, goalsAgainst] of [
+      [home, homeGoals, awayGoals],
+      [away, awayGoals, homeGoals],
+    ]) {
+      const club = clubs[clubIndex];
+      if (club.g >= matches) continue;
+      club.g++;
+      club.sum += mode
+        ? clubIndex === home
+          ? awayStrength[index]
+          : homeStrength[index]
+        : 0;
+      club.gf += goalsFor;
+      club.ga += goalsAgainst;
+      club.w += +(goalsFor > goalsAgainst);
+      club.d += +(goalsFor === goalsAgainst);
+      club.l += +(goalsFor < goalsAgainst);
+    }
+  }
+  if (clubs.some((club) => club.g < matches)) return null;
+  return clubs
+    .map((club) => ({
+      ...club,
+      p: 3 * club.w + club.d,
+      sched: mode ? club.sum / club.g : null,
+    }))
+    .sort(
+      (a, b) =>
+        b.p - a.p ||
+        b.gf - b.ga - (a.gf - a.ga) ||
+        b.gf - a.gf ||
+        a.name.localeCompare(b.name),
+    );
+}
+
+function standardizeSchedule(standings) {
+  const strengths = standings
+    .map((club) => club.sched)
+    .filter((value) => value != null);
+  const mean =
+    strengths.reduce((sum, value) => sum + value, 0) / (strengths.length || 1);
+  const variance =
+    strengths.reduce((sum, value) => sum + (value - mean) * (value - mean), 0) /
+    (strengths.length || 1);
+  const deviation = Math.sqrt(variance);
+  for (const club of standings)
+    club.z = deviation > 0 ? (club.sched - mean) / deviation : 0;
+  return standings;
+}
+
+function fitScheduleBeta(clubs) {
+  if (clubs.length < 2) return 0;
+  let meanPoints = 0,
+    meanSchedule = 0;
+  for (const club of clubs) {
+    meanPoints += club.p;
+    meanSchedule += club.z;
+  }
+  meanPoints /= clubs.length;
+  meanSchedule /= clubs.length;
+  let covariance = 0,
+    variance = 0;
+  for (const club of clubs) {
+    covariance += (club.p - meanPoints) * (club.z - meanSchedule);
+    variance += (club.z - meanSchedule) * (club.z - meanSchedule);
+  }
+  return variance > 0 ? covariance / variance : 0;
+}
+
+const $ = (id) => document.getElementById(id);
+const label = (year) => year + "–" + String(year + 1).slice(-2);
+const escapeHTML = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[character],
+  );
+
+function wireTips(chart) {
+  let tooltip = $("chart-tip");
+  if (!tooltip) {
+    tooltip = document.createElement("div");
+    tooltip.id = "chart-tip";
+    tooltip.className = "chart-tip";
+    document.body.appendChild(tooltip);
+  }
+  const show = (circle, x, y) => {
+    tooltip.textContent = circle.getAttribute("data-tip");
+    tooltip.style.display = "block";
+    tooltip.style.left =
+      Math.max(
+        8,
+        Math.min(x + 12, window.innerWidth - tooltip.offsetWidth - 8),
+      ) + "px";
+    tooltip.style.top =
+      Math.max(
+        8,
+        Math.min(y + 12, window.innerHeight - tooltip.offsetHeight - 8),
+      ) + "px";
+    tooltip.style.display = "block";
+  };
+  const hide = () => {
+    tooltip.style.display = "none";
+  };
+  hide();
+  for (const circle of chart.querySelectorAll("circle[data-tip]")) {
+    circle.setAttribute("tabindex", "0");
+    circle.setAttribute("aria-label", circle.getAttribute("data-tip"));
+    const title = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "title",
+    );
+    title.textContent = circle.getAttribute("data-tip");
+    circle.appendChild(title);
+    circle.addEventListener("mouseenter", (event) =>
+      show(circle, event.clientX, event.clientY),
+    );
+    circle.addEventListener("mousemove", (event) =>
+      show(circle, event.clientX, event.clientY),
+    );
+    circle.addEventListener("mouseleave", hide);
+    circle.addEventListener("focus", () => {
+      const bounds = circle.getBoundingClientRect();
+      show(circle, bounds.right, bounds.bottom);
+    });
+    circle.addEventListener("blur", hide);
+    circle.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hide();
+    });
+  }
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [],
+    value = "",
+    quoted = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index];
+    if (character === '"') {
+      if (quoted && text[index + 1] === '"') {
+        value += '"';
+        index++;
+      } else quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(value);
+      value = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && text[index + 1] === "\n") index++;
+      row.push(value);
+      if (row.some((cell) => cell.trim())) rows.push(row);
+      row = [];
+      value = "";
+    } else value += character;
+  }
+  if (quoted) throw Error("Unclosed CSV quote");
+  row.push(value);
+  if (row.some((cell) => cell.trim())) rows.push(row);
+  return rows;
+}
+
+// Parse and validate fully before mutating application state.
+function parseCurrentSeason(
+  text,
+  today = new Date().toISOString().slice(0, 10),
+) {
+  const rows = parseCSV(text);
+  const headers = rows.shift()?.map((cell) => cell.trim());
+  const required = ["date", "home", "away", "ft_home", "ft_away"];
+  if (
+    !headers ||
+    required.some((column) => !headers.includes(column)) ||
+    new Set(headers).size !== headers.length
+  ) {
+    throw Error("Unexpected source columns");
+  }
+  const matches = [],
+    names = new Set(),
+    seen = new Set();
+  for (const row of rows) {
+    if (row.length !== headers.length) throw Error("Incomplete CSV row");
+    const result = Object.fromEntries(
+      headers.map((column, index) => [column, row[index].trim()]),
+    );
+    const date = result.date;
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(Date.parse(date + "T12:00:00Z")) ||
+      new Date(date + "T12:00:00Z").toISOString().slice(0, 10) !== date ||
+      date < `${CURRENT_YEAR}-07-01` ||
+      date > `${CURRENT_YEAR + 1}-06-30`
+    ) {
+      throw Error("Expected valid current-season dates");
+    }
+    if (!result.ft_home && !result.ft_away) continue;
+    if (!/^\d+$/.test(result.ft_home) || !/^\d+$/.test(result.ft_away))
+      throw Error("Invalid full-time goals");
+    if (date > today) throw Error("Future completed result");
+    const home = canon(result.home),
+      away = canon(result.away);
+    if (!home || !away || home === away) throw Error("Invalid teams");
+    const fixture = JSON.stringify([home, away]);
+    if (seen.has(fixture)) throw Error("Duplicate fixture");
+    seen.add(fixture);
+    names.add(home);
+    names.add(away);
+    const homeGoals = Number(result.ft_home),
+      awayGoals = Number(result.ft_away);
+    if (!Number.isSafeInteger(homeGoals) || !Number.isSafeInteger(awayGoals))
+      throw Error("Invalid full-time goals");
+    matches.push([date, home, away, homeGoals, awayGoals]);
+  }
+  if (names.size !== 20 || !matches.length)
+    throw Error("Expected results covering all 20 clubs");
+  const teams = [...names].sort();
+  matches.sort((a, b) => a[0].localeCompare(b[0]));
+  return {
+    y: CURRENT_YEAR,
+    teams,
+    matches: matches.map(([date, home, away, homeGoals, awayGoals]) => [
+      date,
+      teams.indexOf(home),
+      teams.indexOf(away),
+      homeGoals,
+      awayGoals,
+    ]),
+    source: "open-matchday",
+  };
+}
+
+function validateSnapshot(previous, next) {
+  if (
+    JSON.stringify([...previous.teams].sort()) !==
+    JSON.stringify([...next.teams].sort())
+  ) {
+    throw Error("Unexpected club roster");
+  }
+  const fixtureKeys = (season) =>
+    season.matches.map((match) =>
+      JSON.stringify([season.teams[match[1]], season.teams[match[2]]]),
+    );
+  const nextFixtures = new Set(fixtureKeys(next));
+  if (
+    next.matches.length < previous.matches.length ||
+    fixtureKeys(previous).some((key) => !nextFixtures.has(key))
+  ) {
+    throw Error("Older or incomplete snapshot");
+  }
+}
+
+function gameCounts(season) {
+  const counts = season.teams.map(() => 0);
+  for (const [, home, away] of season.matches) {
+    counts[home]++;
+    counts[away]++;
+  }
+  return counts;
+}
+
+function defaultMatches(season) {
+  return Math.max(1, Math.min(42, ...gameCounts(season)));
+}
+
+function coverage(
+  season = DATA.seasons.find((season) => season.y === CURRENT_YEAR),
+) {
+  const counts = gameCounts(season);
+  return `${season.matches.length} matches through ${season.matches.at(-1)?.[0] || "no completed results"}; clubs have ${Math.min(...counts)}–${Math.max(...counts)} games`;
+}
+
+function updateCoverage() {
+  $("coverage").textContent =
+    `${DATA.seasons.length} included seasons, ${DATA.seasons.reduce((total, season) => total + season.matches.length, 0).toLocaleString()} match results. Missing wartime seasons 1943–44 and 1944–45 are not filled.`;
+}
+
+let updating = false;
+let mManual = false;
+async function refresh() {
+  if (updating) return;
+  updating = true;
+  $("refresh").disabled = true;
+  let success = false;
+  try {
+    for (const url of SOURCE_URLS) {
+      try {
+        const response = await fetch(url, {
+          signal: AbortSignal.timeout(12000),
+          cache: "no-cache",
+        });
+        if (!response.ok) throw Error("HTTP " + response.status);
+        const next = parseCurrentSeason(await response.text());
+        const index = DATA.seasons.findIndex(
+          (season) => season.y === CURRENT_YEAR,
+        );
+        validateSnapshot(DATA.seasons[index], next);
+        DATA.seasons[index] = next;
+        if (!mManual && Number($("season").value) === CURRENT_YEAR)
+          $("m").value = defaultMatches(next);
+        updateCoverage();
+        draw();
+        $("importstatus").textContent =
+          `Open Matchday: ${coverage()}. Checked ${new Date().toLocaleString()}. Updates checked hourly while open.`;
+        success = true;
+        break;
+      } catch (error) {
+        console.warn("Results refresh failed", url, error.message);
+      }
+    }
+    if (!success)
+      $("importstatus").textContent =
+        `Update unavailable. Retaining ${coverage()} from the embedded or last successful snapshot.`;
+  } finally {
+    updating = false;
+    $("refresh").disabled = false;
+  }
+}
+
+function initializePage() {
+  $("season").innerHTML = DATA.seasons
+    .slice()
+    .reverse()
+    .map((season) => `<option value="${season.y}">${label(season.y)}</option>`)
+    .join("");
+  updateCoverage();
+  $("excluded").textContent =
+    "Excluded seasons: " +
+    DATA.excluded
+      .map((season) => label(season.year) + ": " + season.reasons.join("; "))
+      .join(" · ");
+  const current = DATA.seasons.find((season) => season.y === CURRENT_YEAR);
+  $("snapshot-coverage").textContent =
+    `The embedded current-season snapshot contains ${coverage(current)}.`;
+  $("m").value = defaultMatches(current);
+  $("m").addEventListener("input", () => {
+    mManual = true;
+  });
+  $("refresh").onclick = refresh;
+  draw();
+  $("importstatus").textContent =
+    `Embedded Open Matchday snapshot: ${coverage()}. Checking updates…`;
+  refresh();
+  setInterval(refresh, 3600000);
+}
+
+let comparison = [];
+
+function showAnalysisError() {
+  const message =
+    "Stats cannot be computed. Check Matches (M), Position (n), Test points (P), and the selected historical cohort.";
+  $("result").classList.add("error");
+  $("result").textContent = message;
+  $("evidence-error").textContent = message;
+  $("evidence-error").style.display = "block";
+  $("evidenceTable").style.display = "none";
+  $("status").textContent = "";
+  $("results-title").textContent = "";
+  $("export").disabled = true;
+}
+
+function calculateComparison(
+  position,
+  matches,
+  year,
+  scheduleMode,
+  testPoints,
+) {
+  const season = DATA.seasons.find((season) => season.y === year);
+  const targetTable = buildTable(season, matches, scheduleMode);
+  if (scheduleMode && targetTable) standardizeSchedule(targetTable);
+  const target = targetTable?.[position - 1];
+  const manualPoints = testPoints !== "";
+  const points = manualPoints ? Number(testPoints) : target?.p;
+  if (!Number.isInteger(points) || points < 0 || points > 3 * matches)
+    return null;
+
+  const historicalTables = [],
+    calibration = [];
+  const era = Number($("era").value),
+    leagueSize = Number($("size").value);
+  for (const historicalSeason of DATA.seasons) {
+    if (
+      historicalSeason.y === year ||
+      historicalSeason.y < era ||
+      (leagueSize && historicalSeason.teams.length !== leagueSize)
+    )
+      continue;
+    const standings = buildTable(historicalSeason, matches, scheduleMode);
+    if (!standings) continue;
+    if (scheduleMode) {
+      standardizeSchedule(standings);
+      for (const club of standings)
+        if (club.sched != null) calibration.push({ p: club.p, z: club.z });
+    }
+    historicalTables.push({
+      standings,
+      year: historicalSeason.y,
+      clubs: historicalSeason.teams.length,
+    });
+  }
+  // Preserve the existing adjustment: raw points + |fitted beta| * schedule z.
+  const beta = scheduleMode ? fitScheduleBeta(calibration) : 0;
+  const absBeta = Math.abs(beta);
+  const targetZ = scheduleMode && target ? target.z || 0 : 0;
+  const benchmark = scheduleMode ? points + absBeta * targetZ : points;
+  const observedPoints = target
+    ? scheduleMode
+      ? target.p + absBeta * targetZ
+      : target.p
+    : null;
+  const seasons = [];
+  for (const historical of historicalTables) {
+    const club = historical.standings[position - 1];
+    if (!club) continue;
+    seasons.push({
+      ...club,
+      p: scheduleMode ? club.p + absBeta * (club.z || 0) : club.p,
+      raw: club.p,
+      z: scheduleMode ? club.z || 0 : null,
+      year: historical.year,
+      clubs: historical.clubs,
+    });
+  }
+  if (!seasons.length) return null;
+  const sorted = seasons.map((club) => club.p).sort((a, b) => a - b);
+  const count = seasons.length;
+  const frequencies = new Map();
+  let mode = sorted[0],
+    modeCount = 0;
+  for (const value of sorted) {
+    const frequency = (frequencies.get(value) || 0) + 1;
+    frequencies.set(value, frequency);
+    if (frequency > modeCount) {
+      modeCount = frequency;
+      mode = value;
+    }
+  }
+  return {
+    target,
+    manualPoints,
+    points,
+    benchmark,
+    observedPoints,
+    targetZ,
+    seasons,
+    scheduleName: [
+      "",
+      "ex-post | opponent final strength",
+      "in-season | opponent form",
+    ][scheduleMode],
+    statistics: {
+      count,
+      mode,
+      min: sorted[0],
+      max: sorted[count - 1],
+      median:
+        (sorted[Math.floor((count - 1) / 2)] + sorted[Math.floor(count / 2)]) /
+        2,
+      mean: sorted.reduce((sum, value) => sum + value, 0) / count,
+      lower: seasons.filter((club) => club.p <= benchmark).length,
+      higher: seasons.filter((club) => club.p >= benchmark).length,
+    },
+  };
+}
+
+function renderMetrics(result, year, scheduleMode) {
+  const { target, manualPoints, points, benchmark, targetZ, statistics } =
+    result;
+  const { count, mean, median, mode, min, max, lower, higher } = statistics;
+  const format = (value) => (scheduleMode ? value.toFixed(1) : String(value));
+  const who = target
+    ? `${target.name} (${label(year)})`
+    : `${label(year)} (not archived)`;
+  const rows = manualPoints
+    ? [
+        ["Test points (P; hypothetical)", points],
+        ...(target ? [[`${who} — observed raw points`, target.p]] : []),
+      ]
+    : [[who, points]];
+  if (scheduleMode)
+    rows.push(
+      ["Schedule (z; > 0 harder)", targetZ.toFixed(1)],
+      [
+        manualPoints ? "Adjusted test points" : "Adjusted points",
+        benchmark.toFixed(1),
+      ],
+    );
+  rows.push(
+    ["Historical seasons", count],
+    [scheduleMode ? "Mean (adj.)" : "Mean", mean.toFixed(1)],
+    [scheduleMode ? "Median (adj.)" : "Median", format(median)],
+    [scheduleMode ? "Mode (adj.)" : "Mode", format(mode)],
+    ["Range (min–max)", `${format(min)}–${format(max)}`],
+  );
+  const mixColor = (percent, color) =>
+    "rgb(" +
+    color
+      .map((channel) =>
+        Math.round(channel + ((255 - channel) * Math.min(50, percent)) / 50),
+      )
+      .join(",") +
+    ")";
+  $("result").innerHTML =
+    "<table><tbody>" +
+    rows
+      .map(
+        ([heading, value]) =>
+          `<tr><th>${escapeHTML(heading)}</th><td>${escapeHTML(value)}</td></tr>`,
+      )
+      .join("") +
+    [
+      ["Lower (≤)", lower, [41, 128, 185]],
+      ["Higher (≥)", higher, [192, 57, 43]],
+    ]
+      .map(
+        ([heading, value, color]) =>
+          `<tr><th>${heading}</th><td style="background:${mixColor((value / count) * 100, color)}">${((value / count) * 100).toFixed(1)}% (${value})</td></tr>`,
+      )
+      .join("") +
+    "</tbody></table>";
+}
+
+function renderEvidence(seasons, scheduleMode, position, matches) {
+  $("clubHead").textContent =
+    `Club in position ${position} after ${matches} matches`;
+  $("pointsHead").textContent = scheduleMode ? "Adjusted points" : "Points";
+  $("scheduleHead").hidden = !scheduleMode;
+  for (const club of seasons.slice().reverse()) {
+    const row = document.createElement("tr");
+    const values = [
+      label(club.year),
+      club.name,
+      scheduleMode ? club.p.toFixed(1) : club.p,
+      ...(scheduleMode ? [(club.z || 0).toFixed(2)] : []),
+      `${club.w}–${club.d}–${club.l}`,
+      club.clubs,
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    $("rows").append(row);
+  }
+}
+
+function renderTrend(result, year, scheduleMode) {
+  const { target, benchmark, observedPoints, seasons } = result;
+  const trend = seasons.slice();
+  if (target) trend.push({ ...target, p: observedPoints, year });
+  const minYear = Math.min(year, ...trend.map((club) => club.year));
+  const maxYear = Math.max(
+    year,
+    ...trend.map((club) => club.year),
+    minYear + 1,
+  );
+  const topPoints = Math.max(benchmark, ...trend.map((club) => club.p)) + 3;
+  const bottomPoints = Math.min(benchmark, ...trend.map((club) => club.p)) - 2;
+  const x = (value) => 60 + ((value - minYear) / (maxYear - minYear)) * 900;
+  const y = (value) =>
+    500 - ((value - bottomPoints) / (topPoints - bottomPoints)) * 460;
+  let svg = "";
+  for (let index = 0; index <= 4; index++) {
+    const value = bottomPoints + ((topPoints - bottomPoints) * index) / 4;
+    svg += `<line x1="60" x2="960" y1="${y(value)}" y2="${y(value)}" stroke="#ddd"/><text x="10" y="${y(value) + 5}" font-size="14">${value.toFixed(1)}</text>`;
+  }
+  svg += `<line x1="60" x2="960" y1="${y(benchmark)}" y2="${y(benchmark)}" stroke="#d36930" stroke-width="2"/>`;
+  for (const club of seasons) {
+    const tip = `${club.name} (${label(club.year)}; ${club.p.toFixed(1)} ${scheduleMode ? "adj." : "points"})`;
+    svg += `<circle cx="${x(club.year)}" cy="${y(club.p)}" r="6.5" fill="#237c60" fill-opacity="0.6" data-tip="${escapeHTML(tip)}"></circle>`;
+  }
+  if (target) {
+    const tip = `${target.name} (${label(year)}; ${observedPoints.toFixed(1)} ${scheduleMode ? "adj." : "points"}) · observed target season`;
+    svg += `<circle cx="${x(year)}" cy="${y(observedPoints)}" r="8" fill="#c0392b" stroke="#7f1d1a" stroke-width="1" data-tip="${escapeHTML(tip)}"></circle>`;
+  }
+  svg += `<text x="60" y="535">${minYear}</text><text x="960" y="535">${maxYear}</text><text x="${x(year)}" y="516" fill="#d36930" text-anchor="middle">${year}</text><text x="450" y="550">Season start year</text><text x="10" y="18">${scheduleMode ? "Adj. points" : "Points"}</text>`;
+  $("chart").innerHTML = svg;
+  wireTips($("chart"));
+  $("chart").style.height = $("result").offsetHeight + "px";
+}
+
+function draw() {
+  const position = Number($("n").value),
+    matches = Number($("m").value);
+  const year = Number($("season").value),
+    scheduleMode = Number($("sch").value);
+  comparison = [];
+  $("rows").innerHTML = "";
+  $("chart").innerHTML = "";
+  if (
+    !Number.isInteger(position) ||
+    position < 1 ||
+    position > 20 ||
+    !Number.isInteger(matches) ||
+    matches < 1 ||
+    matches > 42 ||
+    !DATA.seasons.some((season) => season.y === year) ||
+    ![0, 1, 2].includes(scheduleMode)
+  ) {
+    showAnalysisError();
+    return;
+  }
+  const result = calculateComparison(
+    position,
+    matches,
+    year,
+    scheduleMode,
+    $("p").value,
+  );
+  if (!result) {
+    showAnalysisError();
+    return;
+  }
+  comparison = result.seasons;
+  $("result").classList.remove("error");
+  $("evidenceTable").style.display = "block";
+  $("evidence-error").style.display = "none";
+  $("export").disabled = false;
+  $("results-title").textContent = scheduleMode
+    ? `Schedule-adjusted (${result.scheduleName}) at position ${position} after ${matches} matches`
+    : `Points at position ${position} after ${matches} matches`;
+  $("status").textContent = result.target
+    ? `${label(year)}: ${result.target.name}, ${result.target.p} reconstructed points after ${matches} games.`
+    : "Target archive does not cover this position/match count. Testing the supplied points P.";
+  if (result.manualPoints)
+    $("status").textContent += ` Comparing hypothetical P = ${result.points}.`;
+  $("trend-legend").textContent =
+    `Dots: historical seasons; red dot: observed target season; solid horizontal line: ${result.manualPoints ? "hypothetical test" : "target"} points.`;
+  renderMetrics(result, year, scheduleMode);
+  renderTrend(result, year, scheduleMode);
+  renderEvidence(comparison, scheduleMode, position, matches);
+}
+
+function exportComparison() {
+  const scheduleMode = Number($("sch").value);
+  const rows = [
+    [
+      "season",
+      "club",
+      scheduleMode ? "adjusted_points" : "points",
+      ...(scheduleMode ? ["schedule_z"] : []),
+      "raw_points",
+      "wins",
+      "draws",
+      "losses",
+      "league_size",
+      ...(scheduleMode ? ["schedule_mode"] : []),
+    ],
+    ...comparison.map((club) => [
+      label(club.year),
+      club.name,
+      scheduleMode ? +club.p.toFixed(2) : club.p,
+      ...(scheduleMode ? [+(club.z || 0).toFixed(2)] : []),
+      club.raw,
+      club.w,
+      club.d,
+      club.l,
+      club.clubs,
+      ...(scheduleMode ? [scheduleMode === 1 ? "ex-post" : "in-season"] : []),
+    ]),
+  ];
+  const csv = rows
+    .map((row) =>
+      row
+        .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
+        .join(","),
+    )
+    .join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "serie-a-comparison.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+for (const id of ["n", "m", "season", "p", "sch", "era", "size"]) {
+  $(id).addEventListener("input", () => {
+    draw();
+    try {
+      window.umami?.track("filter", {
+        tool: "analysis",
+        n: $("n").value,
+        m: $("m").value,
+        season: $("season").value,
+        p: $("p").value,
+        era: $("era").value,
+        size: $("size").value,
+      });
+    } catch (error) {
+      /* Analytics must not interrupt the tool. */
+    }
+  });
+}
+$("export").onclick = exportComparison;
+initializePage();
   </script>
 </body>
 </html>
