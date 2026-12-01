@@ -1,5 +1,5 @@
 {
-  "description": "Recorded from the working-tree analysis.html before refactoring, including its existing Math.abs(beta) adjustment.",
+  "description": "Raw comparisons and reconstructed tables recorded before the schedule-model revision. Adjusted outputs intentionally have new statistical semantics.",
   "comparisons": [
     {
       "year": 2026,
@@ -10,22 +10,6 @@
       "sha256": "05275fb17de87a113f8fece25b5ca4c19c136a2abb32cfd5831c183098251b3f"
     },
     {
-      "year": 2026,
-      "matches": 10,
-      "era": 2004,
-      "size": 0,
-      "mode": 1,
-      "sha256": "255993397af02a23bdf938599318e8c9693f4400a4dc0c148675792d3b27361c"
-    },
-    {
-      "year": 2026,
-      "matches": 10,
-      "era": 2004,
-      "size": 0,
-      "mode": 2,
-      "sha256": "acef23cfae11c9624d8da820a051fe13153b4ea550ced0a0c4aad3a7367a62c6"
-    },
-    {
       "year": 2025,
       "matches": 19,
       "era": 2004,
@@ -34,47 +18,14 @@
       "sha256": "4fdcffc93c5f05797c68189fed2fb6657fd7b05b3b2fb8592b1447ce5bf59ae0"
     },
     {
-      "year": 2025,
-      "matches": 19,
-      "era": 2004,
-      "size": 20,
-      "mode": 1,
-      "sha256": "dba34c2ecebec0247875b85646a52082d1eb100abd9356c3962a204013ad2041"
-    },
-    {
-      "year": 2025,
-      "matches": 19,
-      "era": 2004,
-      "size": 20,
-      "mode": 2,
-      "sha256": "a5a89c76ddfc3ca9bb819874290bfaa00dc15d612dee5a5558855af9397ed1c1"
-    },
-    {
       "year": 1935,
       "matches": 30,
       "era": 1929,
       "size": 0,
       "mode": 0,
       "sha256": "c9a268c44b85a2bd283f0b7582c98c6444d0659cf0127a885f2701daef22cab6"
-    },
-    {
-      "year": 1935,
-      "matches": 30,
-      "era": 1929,
-      "size": 0,
-      "mode": 1,
-      "sha256": "afd3463f1b4b06d745b3ef8932e30f67fa90138ee315c48cf152462ad1b28798"
-    },
-    {
-      "year": 1935,
-      "matches": 30,
-      "era": 1929,
-      "size": 0,
-      "mode": 2,
-      "sha256": "fe76d920cae6dd8c74add7e7e2051ea207041b39e0ad4e0f69b924a0720b7505"
     }
   ],
-  "tables": "11b606a1435fe7f62c69982dde537bce65fb9468e20b66bd37e8127011d96d96",
   "currentSeason": {
     "y": 2026,
     "teams": [
@@ -230,5 +181,6 @@
       ["2026-11-29", 3, 8, 3, 0]
     ],
     "source": "open-matchday"
-  }
+  },
+  "rawTables": "ab7d8263d7b9efe5a8d12a4302bc06eb8cf44735adb29e69eb00c3426115cc75"
 }

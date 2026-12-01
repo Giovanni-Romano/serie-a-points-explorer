@@ -197,6 +197,15 @@ svg {
     box-shadow:0 2px 8px rgba(0,0,0,.25);
   }
 
+.method-note {
+    padding:12px 16px;
+    border-left:4px solid #d36930;
+    background:#fff8ee;
+    color:#52645b;
+    font-size:14px;
+    line-height:1.5;
+  }
+
 summary {
     cursor:pointer;
   }
@@ -258,7 +267,7 @@ a {
       <label>Test points (P)<br><input id="p" type="number" min="0" placeholder="Auto"></label>
       <label>Historical cohort<br><select id="era"><option value="1929">All available years</option><option value="1994">Three-point era (1994+)</option><option value="2004" selected>Modern era (2004+)</option></select></label>
       <label>League size<br><select id="size"><option value="0">All sizes</option><option value="20">20 clubs</option><option value="18">18 clubs</option><option value="16">16 clubs</option></select></label>
-      <label>Schedule adjustment<br><select id="sch"><option value="0" selected>None (raw points)</option><option value="1">Ex-post: opponent final strength</option><option value="2">In-season: opponent form</option></select></label>
+      <label>Schedule adjustment<br><select id="sch"><option value="0" selected>None (raw points)</option><option value="1">Using latest results</option><option value="2">Using results before each match</option></select></label>
       <p id="status"></p>
       <p id="importstatus" role="status">Checking latest Open Matchday results…</p>
       <button id="refresh" type="button">Check for updates</button>
@@ -267,6 +276,7 @@ a {
     <!-- PAGE SECTION: edit the visible wording below. -->
     <section aria-live="polite">
       <h2 id="results-title"></h2>
+      <p id="schedule-note" class="method-note" hidden></p>
       <div class="result-row">
         <div id="result" class="metrics">
         </div>
@@ -280,11 +290,13 @@ a {
     <section>
       <details>
         <summary>Method, coverage and limitations</summary>
-        <p>Every club is truncated to its first M completed fixtures in chronological order. Clubs are ranked by recalculated points (3W + D), then goal difference, goals scored and name. Tied clubs have the same points, so tie-breaking does not affect the selected points value. These are reconstructed equal-games tables — how the table would look if every club had played exactly M games — not necessarily tables that existed on one calendar date or after a scheduled matchday.</p>
+        <p>Every club is truncated to its first M completed fixtures in chronological order. Clubs are ranked by recalculated points (3W + D), then goal difference, goals scored and name. For raw points, tied clubs have the same value. Under schedule adjustment the chosen club matters because tied clubs can have different fixtures; positions continue to follow the raw table. These are reconstructed equal-games tables — how the table would look if every club had played exactly M games — not necessarily tables that existed on one calendar date or after a scheduled matchday.</p>
         <p>Pre-1994 seasons are re-ranked under three-point scoring. This changes some positions compared with their original two-point tables. Multiplying old totals by 1.5 would be incorrect, because points from wins and draws are not simply proportional. Recalculation cannot adjust for changes in incentives or playing style.</p>
         <p>Disciplinary deductions, title awards and official head-to-head tie-breaks are not reconstructed. Results may include awarded scores. Use this tool for on-field points comparisons; it cannot certify claims about sanction-adjusted official tables.</p>
         <p>All seasons within the selected cohort enter the comparison, excluding the target season itself so it cannot benchmark against its own result. A season is excluded if it has no club at position n, or if not every club played M games. League sizes and season lengths vary; use cohort filters. No imputation is used.</p>
-        <p>The <b>Schedule adjustment</b> control re-runs the same comparison but on schedule-adjusted points. The idea is simple: a team that topped the position after playing only weak opponents (an easy early run) would have its points discounted, while a team that earned points mostly against strong opponents would get a bonus. First the club at the selected position has its schedule measured as the average strength of its first M opponents. Strength is defined in two ways: <b>Ex-post</b> uses each opponent's <i>final</i> full-season points (how strong that opponent proved to be over the whole season); <b>In-season</b> uses each opponent's points per game entering the match (their form at that moment). These strengths are standardised within each season into a z-score: a positive value means the club's schedule was harder than the season average, a negative value means it was easier. Second, we measure on the historical data how many points a one-unit easier schedule typically adds, and shift every club's points accordingly so that point totals can be compared fairly across different schedules. Finally the target's adjusted points are compared against the historical distribution of adjusted points at the same position. For the live (still-in-play) season, ex-post strength uses the results available so far rather than a final table. This needs at least two clubs with a measurable schedule in the selected cohort, otherwise it falls back to raw points. Choose "None (raw points)" to reproduce the plain comparison.</p>
+        <p><b>Schedule adjustment</b> uses a regularized Bradley–Terry–Davidson model for wins, draws and losses, including home advantage. It estimates each club’s strength jointly with its opponents’ strengths. For each of the club’s first M fixtures, we compare its model-expected points in that actual fixture with its expected points against every other club equally often, half at home and half away. <b>Adjusted points = raw points + expected points on the balanced schedule − expected points on the actual schedule.</b> A positive correction means a harder opponent/venue mix; a negative correction means an easier one. The correction is measured directly in points, with no season z-score or fitted cross-season multiplier. Raw table positions are retained.</p>
+        <p><b>Using latest results</b> judges how difficult earlier opponents were using all results available in that season. For finished seasons, that includes the whole season; for the live season, the assessment changes as new results arrive. <b>Using results before each match</b> judges opponents using only results from earlier dates in that season. Later results do not change that match’s assessment. Matches on the same date use the same information. Neither method starts with preseason team ratings, so early-season assessments are especially uncertain.</p>
+        <p>These are model-based descriptive comparisons, not causal estimates, official standings, or significance tests. Historical percentages are not confidence levels. The model assumes a common home effect and stable strength within each fitted window, uses outcomes rather than goal margins, and does not quantify parameter uncertainty. Adjusted totals may fall outside the raw 0–3M range; they are not clipped. Manual test points use the archived club’s correction, so an archived schedule is required. <a href="https://leoegidi.github.io/footBayes/articles/bradley-terry-davidson.html">Model background and football implementation</a>; <a href="https://arxiv.org/abs/2005.02280">research on schedule imbalance in football rankings</a>.</p>
         <p>Historical seasons (to 2025–26): <a href="https://github.com/jalapic/engsoccerdata">engsoccerdata</a> (James P. Curley; non-commercial), with 2025–26 from <a href="https://github.com/openfootball/italy">Openfootball</a>. Current season (2026–27): <a href="https://github.com/oladeeayo/open-matchday">Open Matchday contributors</a>, fetched on load and hourly (jsDelivr fallback); third-party results, not an official feed. <span id="snapshot-coverage"></span></p>
         <p id="coverage"></p>
         <p id="excluded"></p>
@@ -300,7 +312,7 @@ a {
           <table>
             <thead>
               <tr>
-                <th>Season</th><th id="clubHead">Club in position n after m matches</th><th id="pointsHead">Points</th><th id="scheduleHead" hidden>Schedule z</th><th>W–D–L</th><th>Clubs</th>
+                <th>Season</th><th id="clubHead">Club in position n after m matches</th><th id="pointsHead">Points</th><th id="scheduleHead" hidden>Correction (pts)</th><th>W–D–L</th><th>Clubs</th>
               </tr>
             </thead>
             <tbody id="rows">
@@ -318,7 +330,7 @@ a {
 
   <!-- 4. APP LOGIC: dynamic descriptions use .textContent assignments. -->
   <script>
-// Generated by scripts/build-pages.py from src/common.js and src/analysis.js.
+// Generated by scripts/build-pages.py from src/common.js and src/schedule.js, src/analysis.js.
 // Shared source for both standalone pages. Run python3 scripts/build-pages.py after editing.
 const DATA = JSON.parse(document.getElementById("embedded-data").textContent);
 const CURRENT_YEAR = 2026;
@@ -365,42 +377,7 @@ function pointsForScore(goalsFor, goalsAgainst) {
   return goalsFor > goalsAgainst ? 3 : goalsFor === goalsAgainst ? 1 : 0;
 }
 
-function opponentStrengths(season, mode) {
-  const clubCount = season.teams.length,
-    matchCount = season.matches.length;
-  const homeStrength = new Array(matchCount),
-    awayStrength = new Array(matchCount);
-  const currentPoints = new Array(clubCount).fill(0),
-    gamesPlayed = new Array(clubCount).fill(0);
-  const finalPoints = new Array(clubCount).fill(0);
-  if (mode === 1) {
-    for (const [, home, away, homeGoals, awayGoals] of season.matches) {
-      finalPoints[home] += pointsForScore(homeGoals, awayGoals);
-      finalPoints[away] += pointsForScore(awayGoals, homeGoals);
-    }
-  }
-  for (let index = 0; index < matchCount; index++) {
-    const [, home, away, homeGoals, awayGoals] = season.matches[index];
-    if (mode === 1) {
-      homeStrength[index] = finalPoints[home];
-      awayStrength[index] = finalPoints[away];
-    } else if (mode === 2) {
-      homeStrength[index] = gamesPlayed[home]
-        ? currentPoints[home] / gamesPlayed[home]
-        : 0;
-      awayStrength[index] = gamesPlayed[away]
-        ? currentPoints[away] / gamesPlayed[away]
-        : 0;
-    }
-    currentPoints[home] += pointsForScore(homeGoals, awayGoals);
-    currentPoints[away] += pointsForScore(awayGoals, homeGoals);
-    gamesPlayed[home]++;
-    gamesPlayed[away]++;
-  }
-  return [homeStrength, awayStrength];
-}
-
-function buildTable(season, matches, mode = 0) {
+function buildTable(season, matches) {
   if (!season) return null;
   const clubs = season.teams.map((name) => ({
     name,
@@ -412,9 +389,6 @@ function buildTable(season, matches, mode = 0) {
     g: 0,
     sum: 0,
   }));
-  const [homeStrength, awayStrength] = mode
-    ? opponentStrengths(season, mode)
-    : [[], []];
   for (let index = 0; index < season.matches.length; index++) {
     const [, home, away, homeGoals, awayGoals] = season.matches[index];
     for (const [clubIndex, goalsFor, goalsAgainst] of [
@@ -424,11 +398,6 @@ function buildTable(season, matches, mode = 0) {
       const club = clubs[clubIndex];
       if (club.g >= matches) continue;
       club.g++;
-      club.sum += mode
-        ? clubIndex === home
-          ? awayStrength[index]
-          : homeStrength[index]
-        : 0;
       club.gf += goalsFor;
       club.ga += goalsAgainst;
       club.w += +(goalsFor > goalsAgainst);
@@ -441,7 +410,7 @@ function buildTable(season, matches, mode = 0) {
     .map((club) => ({
       ...club,
       p: 3 * club.w + club.d,
-      sched: mode ? club.sum / club.g : null,
+      sched: null,
     }))
     .sort(
       (a, b) =>
@@ -450,40 +419,6 @@ function buildTable(season, matches, mode = 0) {
         b.gf - a.gf ||
         a.name.localeCompare(b.name),
     );
-}
-
-function standardizeSchedule(standings) {
-  const strengths = standings
-    .map((club) => club.sched)
-    .filter((value) => value != null);
-  const mean =
-    strengths.reduce((sum, value) => sum + value, 0) / (strengths.length || 1);
-  const variance =
-    strengths.reduce((sum, value) => sum + (value - mean) * (value - mean), 0) /
-    (strengths.length || 1);
-  const deviation = Math.sqrt(variance);
-  for (const club of standings)
-    club.z = deviation > 0 ? (club.sched - mean) / deviation : 0;
-  return standings;
-}
-
-function fitScheduleBeta(clubs) {
-  if (clubs.length < 2) return 0;
-  let meanPoints = 0,
-    meanSchedule = 0;
-  for (const club of clubs) {
-    meanPoints += club.p;
-    meanSchedule += club.z;
-  }
-  meanPoints /= clubs.length;
-  meanSchedule /= clubs.length;
-  let covariance = 0,
-    variance = 0;
-  for (const club of clubs) {
-    covariance += (club.p - meanPoints) * (club.z - meanSchedule);
-    variance += (club.z - meanSchedule) * (club.z - meanSchedule);
-  }
-  return variance > 0 ? covariance / variance : 0;
 }
 
 const $ = (id) => document.getElementById(id);
@@ -768,11 +703,328 @@ function initializePage() {
   setInterval(refresh, 3600000);
 }
 
-let comparison = [];
+// Regularized Bradley–Terry–Davidson outcomes model. See docs/schedule-adjustment.md.
+// A unit quadratic penalty is a N(0, 1) prior on each log-strength,
+// the home effect and the log draw parameter. It is fixed, not cohort-fitted.
+const SCHEDULE_MODEL = "Davidson MAP";
+const SCHEDULE_PENALTY = 1;
+const scheduleCache = new WeakMap();
 
-function showAnalysisError() {
-  const message =
-    "Stats cannot be computed. Check Matches (M), Position (n), Test points (P), and the selected historical cohort.";
+function davidsonProbabilities(difference, logDraw) {
+  const logits = [difference / 2, logDraw, -difference / 2];
+  const maximum = Math.max(...logits);
+  const weights = logits.map((value) => Math.exp(value - maximum));
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  return weights.map((value) => value / total); // win, draw, loss (first team's perspective)
+}
+
+function davidsonObjective(
+  parameters,
+  clubCount,
+  matches,
+  penalty = SCHEDULE_PENALTY,
+  derivatives = true,
+) {
+  const size = clubCount + 2,
+    homeIndex = clubCount,
+    drawIndex = clubCount + 1;
+  let loss = 0;
+  const gradient = derivatives
+    ? parameters.map((value) => penalty * value)
+    : null;
+  const hessian = derivatives
+    ? Array.from({ length: size }, (_, row) =>
+        Array.from({ length: size }, (_, column) =>
+          row === column ? penalty : 0,
+        ),
+      )
+    : null;
+  for (const value of parameters) loss += (penalty * value * value) / 2;
+  for (const [, home, away, homeGoals, awayGoals] of matches) {
+    const difference =
+      parameters[home] - parameters[away] + parameters[homeIndex];
+    const logDraw = parameters[drawIndex];
+    const logits = [difference / 2, logDraw, -difference / 2];
+    const maximum = Math.max(...logits);
+    const weights = logits.map((value) => Math.exp(value - maximum));
+    const total = weights[0] + weights[1] + weights[2];
+    const probabilities = weights.map((value) => value / total);
+    const outcome = homeGoals > awayGoals ? 0 : homeGoals === awayGoals ? 1 : 2;
+    loss += maximum + Math.log(total) - logits[outcome];
+    if (!derivatives) continue;
+    const meanDifference = (probabilities[0] - probabilities[2]) / 2;
+    const observedDifference = outcome === 0 ? 0.5 : outcome === 2 ? -0.5 : 0;
+    const differenceGradient = meanDifference - observedDifference;
+    const drawGradient = probabilities[1] - (outcome === 1 ? 1 : 0);
+    const differenceVariance =
+      (probabilities[0] + probabilities[2]) / 4 -
+      meanDifference * meanDifference;
+    const drawVariance = probabilities[1] * (1 - probabilities[1]);
+    const covariance = -meanDifference * probabilities[1];
+    const features = [
+      [home, 1],
+      [away, -1],
+      [homeIndex, 1],
+    ];
+    for (const [row, coefficient] of features) {
+      gradient[row] += coefficient * differenceGradient;
+      for (const [column, otherCoefficient] of features)
+        hessian[row][column] +=
+          coefficient * otherCoefficient * differenceVariance;
+      hessian[row][drawIndex] += coefficient * covariance;
+      hessian[drawIndex][row] += coefficient * covariance;
+    }
+    gradient[drawIndex] += drawGradient;
+    hessian[drawIndex][drawIndex] += drawVariance;
+  }
+  return { loss, gradient, hessian };
+}
+
+// Cholesky solve: the positive ridge penalty makes the Hessian positive definite,
+// including disconnected opening-round fixtures and unbeaten/winless clubs.
+function solvePositiveDefinite(matrix, vector) {
+  const size = vector.length;
+  const lower = Array.from({ length: size }, () => Array(size).fill(0));
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column <= row; column++) {
+      let value = matrix[row][column];
+      for (let index = 0; index < column; index++)
+        value -= lower[row][index] * lower[column][index];
+      if (row === column) {
+        if (!(value > 0) || !Number.isFinite(value))
+          throw Error("Schedule model Hessian is not positive definite");
+        lower[row][column] = Math.sqrt(value);
+      } else lower[row][column] = value / lower[column][column];
+    }
+  }
+  const intermediate = Array(size).fill(0),
+    solution = Array(size).fill(0);
+  for (let row = 0; row < size; row++) {
+    let value = vector[row];
+    for (let column = 0; column < row; column++)
+      value -= lower[row][column] * intermediate[column];
+    intermediate[row] = value / lower[row][row];
+  }
+  for (let row = size - 1; row >= 0; row--) {
+    let value = intermediate[row];
+    for (let column = row + 1; column < size; column++)
+      value -= lower[column][row] * solution[column];
+    solution[row] = value / lower[row][row];
+  }
+  return solution;
+}
+
+function fitDavidson(clubCount, matches, options = {}) {
+  const penalty = options.penalty ?? SCHEDULE_PENALTY;
+  if (!(penalty > 0) || !Number.isFinite(penalty))
+    throw Error("Expected positive finite model penalty");
+  let parameters =
+    options.initialParameters?.slice() || Array(clubCount + 2).fill(0);
+  let converged = false,
+    iterations = 0,
+    gradientNorm = Infinity;
+  for (; iterations < 50; iterations++) {
+    const { loss, gradient, hessian } = davidsonObjective(
+      parameters,
+      clubCount,
+      matches,
+      penalty,
+    );
+    gradientNorm = Math.max(...gradient.map(Math.abs));
+    if (gradientNorm < 1e-7) {
+      converged = true;
+      break;
+    }
+    const direction = solvePositiveDefinite(hessian, gradient);
+    const descent = gradient.reduce(
+      (sum, value, index) => sum + value * direction[index],
+      0,
+    );
+    let step = 1,
+      accepted = false;
+    for (let attempt = 0; attempt < 30; attempt++, step /= 2) {
+      const candidate = parameters.map(
+        (value, index) => value - step * direction[index],
+      );
+      const nextLoss = davidsonObjective(
+        candidate,
+        clubCount,
+        matches,
+        penalty,
+        false,
+      ).loss;
+      if (nextLoss <= loss - 1e-4 * step * descent + 1e-12) {
+        parameters = candidate;
+        accepted = true;
+        break;
+      }
+    }
+    if (!accepted) break;
+  }
+  if (!converged) {
+    gradientNorm = Math.max(
+      ...davidsonObjective(
+        parameters,
+        clubCount,
+        matches,
+        penalty,
+      ).gradient.map(Math.abs),
+    );
+    converged = gradientNorm < 1e-6;
+  }
+  return {
+    strengths: parameters.slice(0, clubCount),
+    homeAdvantage: parameters[clubCount],
+    logDraw: parameters[clubCount + 1],
+    parameters,
+    converged,
+    iterations,
+    gradientNorm,
+  };
+}
+
+function checkedDavidsonFit(clubCount, matches, options) {
+  const model = fitDavidson(clubCount, matches, options);
+  if (!model.converged)
+    throw Error("Schedule model did not converge; use raw points");
+  return model;
+}
+
+function expectedPoints(model, team, opponent, atHome) {
+  const difference =
+    model.strengths[team] -
+    model.strengths[opponent] +
+    (atHome ? model.homeAdvantage : -model.homeAdvantage);
+  const [win, draw] = davidsonProbabilities(difference, model.logDraw);
+  return 3 * win + draw;
+}
+
+// Reference schedule: every other club equally often, 50% home and 50% away.
+// Averaging probabilities (not the opponents' ratings) respects the nonlinear model.
+function balancedExpectedPoints(model) {
+  return model.strengths.map((_, team) => {
+    let total = 0;
+    for (let opponent = 0; opponent < model.strengths.length; opponent++) {
+      if (opponent === team) continue;
+      total +=
+        (expectedPoints(model, team, opponent, true) +
+          expectedPoints(model, team, opponent, false)) /
+        2;
+    }
+    return total / (model.strengths.length - 1);
+  });
+}
+
+function fixtureCorrections(model, reference, home, away) {
+  return [
+    reference[home] - expectedPoints(model, home, away, true),
+    reference[away] - expectedPoints(model, away, home, false),
+  ];
+}
+
+function createScheduleState() {
+  return { nextIndex: 0, parameters: null, home: [], away: [] };
+}
+
+function scheduleCorrections(season, matchesPerClub, mode) {
+  if (![1, 2].includes(mode)) throw Error("Unknown schedule mode");
+  let cache = scheduleCache.get(season);
+  if (!cache) {
+    cache = { retrospective: null, preMatch: createScheduleState() };
+    scheduleCache.set(season, cache);
+  }
+  const clubCount = season.teams.length;
+  let corrections;
+  if (mode === 1) {
+    if (!cache.retrospective) {
+      const model = checkedDavidsonFit(clubCount, season.matches);
+      const reference = balancedExpectedPoints(model);
+      cache.retrospective = { home: [], away: [] };
+      for (const [, home, away] of season.matches) {
+        const [homeCorrection, awayCorrection] = fixtureCorrections(
+          model,
+          reference,
+          home,
+          away,
+        );
+        cache.retrospective.home.push(homeCorrection);
+        cache.retrospective.away.push(awayCorrection);
+      }
+    }
+    corrections = cache.retrospective;
+  } else {
+    const state = cache.preMatch;
+    const neededCounts = Array(clubCount).fill(0);
+    let lastNeededIndex = -1;
+    for (let index = 0; index < season.matches.length; index++) {
+      const [, home, away] = season.matches[index];
+      if (
+        neededCounts[home] < matchesPerClub ||
+        neededCounts[away] < matchesPerClub
+      )
+        lastNeededIndex = index;
+      neededCounts[home]++;
+      neededCounts[away]++;
+    }
+    while (state.nextIndex <= lastNeededIndex) {
+      const start = state.nextIndex,
+        date = season.matches[start][0];
+      let end = start;
+      while (end < season.matches.length && season.matches[end][0] === date)
+        end++;
+      // All fixtures on a date share a fit using strictly earlier dates. No intraday ordering is inferred.
+      const model = checkedDavidsonFit(
+        clubCount,
+        season.matches.slice(0, start),
+        { initialParameters: state.parameters },
+      );
+      const reference = balancedExpectedPoints(model);
+      for (let index = start; index < end; index++) {
+        const [, home, away] = season.matches[index];
+        const [homeCorrection, awayCorrection] = fixtureCorrections(
+          model,
+          reference,
+          home,
+          away,
+        );
+        state.home[index] = homeCorrection;
+        state.away[index] = awayCorrection;
+      }
+      state.parameters = model.parameters;
+      state.nextIndex = end;
+    }
+    corrections = state;
+  }
+  const counts = Array(clubCount).fill(0),
+    totals = Array(clubCount).fill(0);
+  for (let index = 0; index < season.matches.length; index++) {
+    const [, home, away] = season.matches[index];
+    if (counts[home]++ < matchesPerClub)
+      totals[home] += corrections.home[index];
+    if (counts[away]++ < matchesPerClub)
+      totals[away] += corrections.away[index];
+  }
+  // Avoid spurious percentile tie breaks from roundoff on balanced schedules.
+  return totals.map((value) => (Math.abs(value) < 1e-10 ? 0 : value));
+}
+
+function adjustedTable(season, matches, mode) {
+  const standings = buildTable(season, matches);
+  if (!standings || !mode) return standings;
+  const corrections = scheduleCorrections(season, matches, mode);
+  return standings.map((club) => ({
+    ...club,
+    correction: corrections[season.teams.indexOf(club.name)],
+  }));
+}
+
+let comparison = [];
+const formatSignedPoints = (value) =>
+  `${value >= 0 ? "+" : ""}${value.toFixed(2)}`;
+
+function showAnalysisError(
+  message = "Stats cannot be computed. Check Matches (M), Position (n), Test points (P), and the selected historical cohort.",
+) {
   $("result").classList.add("error");
   $("result").textContent = message;
   $("evidence-error").textContent = message;
@@ -781,6 +1033,8 @@ function showAnalysisError() {
   $("status").textContent = "";
   $("results-title").textContent = "";
   $("export").disabled = true;
+  $("schedule-note").textContent = "";
+  $("schedule-note").hidden = true;
 }
 
 function calculateComparison(
@@ -791,16 +1045,15 @@ function calculateComparison(
   testPoints,
 ) {
   const season = DATA.seasons.find((season) => season.y === year);
-  const targetTable = buildTable(season, matches, scheduleMode);
-  if (scheduleMode && targetTable) standardizeSchedule(targetTable);
+  const targetTable = adjustedTable(season, matches, scheduleMode);
   const target = targetTable?.[position - 1];
+  if (scheduleMode && !target) return null;
   const manualPoints = testPoints !== "";
   const points = manualPoints ? Number(testPoints) : target?.p;
   if (!Number.isInteger(points) || points < 0 || points > 3 * matches)
     return null;
 
-  const historicalTables = [],
-    calibration = [];
+  const historicalTables = [];
   const era = Number($("era").value),
     leagueSize = Number($("size").value);
   for (const historicalSeason of DATA.seasons) {
@@ -810,38 +1063,26 @@ function calculateComparison(
       (leagueSize && historicalSeason.teams.length !== leagueSize)
     )
       continue;
-    const standings = buildTable(historicalSeason, matches, scheduleMode);
+    const standings = adjustedTable(historicalSeason, matches, scheduleMode);
     if (!standings) continue;
-    if (scheduleMode) {
-      standardizeSchedule(standings);
-      for (const club of standings)
-        if (club.sched != null) calibration.push({ p: club.p, z: club.z });
-    }
     historicalTables.push({
       standings,
       year: historicalSeason.y,
       clubs: historicalSeason.teams.length,
     });
   }
-  // Preserve the existing adjustment: raw points + |fitted beta| * schedule z.
-  const beta = scheduleMode ? fitScheduleBeta(calibration) : 0;
-  const absBeta = Math.abs(beta);
-  const targetZ = scheduleMode && target ? target.z || 0 : 0;
-  const benchmark = scheduleMode ? points + absBeta * targetZ : points;
-  const observedPoints = target
-    ? scheduleMode
-      ? target.p + absBeta * targetZ
-      : target.p
-    : null;
+  const targetCorrection = scheduleMode ? target.correction : 0;
+  const benchmark = points + targetCorrection;
+  const observedPoints = target ? target.p + targetCorrection : null;
   const seasons = [];
   for (const historical of historicalTables) {
     const club = historical.standings[position - 1];
     if (!club) continue;
     seasons.push({
       ...club,
-      p: scheduleMode ? club.p + absBeta * (club.z || 0) : club.p,
+      p: scheduleMode ? club.p + club.correction : club.p,
       raw: club.p,
-      z: scheduleMode ? club.z || 0 : null,
+      correction: scheduleMode ? club.correction : null,
       year: historical.year,
       clubs: historical.clubs,
     });
@@ -866,12 +1107,12 @@ function calculateComparison(
     points,
     benchmark,
     observedPoints,
-    targetZ,
+    targetCorrection,
     seasons,
     scheduleName: [
       "",
-      "ex-post | opponent final strength",
-      "in-season | opponent form",
+      "Using latest results",
+      "Using results before each match",
     ][scheduleMode],
     statistics: {
       count,
@@ -882,15 +1123,25 @@ function calculateComparison(
         (sorted[Math.floor((count - 1) / 2)] + sorted[Math.floor(count / 2)]) /
         2,
       mean: sorted.reduce((sum, value) => sum + value, 0) / count,
-      lower: seasons.filter((club) => club.p <= benchmark).length,
-      higher: seasons.filter((club) => club.p >= benchmark).length,
+      lower: seasons.filter(
+        (club) => club.p <= benchmark + (scheduleMode ? 1e-9 : 0),
+      ).length,
+      higher: seasons.filter(
+        (club) => club.p >= benchmark - (scheduleMode ? 1e-9 : 0),
+      ).length,
     },
   };
 }
 
 function renderMetrics(result, year, scheduleMode) {
-  const { target, manualPoints, points, benchmark, targetZ, statistics } =
-    result;
+  const {
+    target,
+    manualPoints,
+    points,
+    benchmark,
+    targetCorrection,
+    statistics,
+  } = result;
   const { count, mean, median, mode, min, max, lower, higher } = statistics;
   const format = (value) => (scheduleMode ? value.toFixed(1) : String(value));
   const who = target
@@ -904,7 +1155,7 @@ function renderMetrics(result, year, scheduleMode) {
     : [[who, points]];
   if (scheduleMode)
     rows.push(
-      ["Schedule (z; > 0 harder)", targetZ.toFixed(1)],
+      ["Schedule correction (points)", formatSignedPoints(targetCorrection)],
       [
         manualPoints ? "Adjusted test points" : "Adjusted points",
         benchmark.toFixed(1),
@@ -914,7 +1165,7 @@ function renderMetrics(result, year, scheduleMode) {
     ["Historical seasons", count],
     [scheduleMode ? "Mean (adj.)" : "Mean", mean.toFixed(1)],
     [scheduleMode ? "Median (adj.)" : "Median", format(median)],
-    [scheduleMode ? "Mode (adj.)" : "Mode", format(mode)],
+    ...(!scheduleMode ? [["Mode", format(mode)]] : []),
     ["Range (min–max)", `${format(min)}–${format(max)}`],
   );
   const mixColor = (percent, color) =>
@@ -950,13 +1201,14 @@ function renderEvidence(seasons, scheduleMode, position, matches) {
     `Club in position ${position} after ${matches} matches`;
   $("pointsHead").textContent = scheduleMode ? "Adjusted points" : "Points";
   $("scheduleHead").hidden = !scheduleMode;
+  $("scheduleHead").textContent = "Correction (pts)";
   for (const club of seasons.slice().reverse()) {
     const row = document.createElement("tr");
     const values = [
       label(club.year),
       club.name,
       scheduleMode ? club.p.toFixed(1) : club.p,
-      ...(scheduleMode ? [(club.z || 0).toFixed(2)] : []),
+      ...(scheduleMode ? [formatSignedPoints(club.correction)] : []),
       `${club.w}–${club.d}–${club.l}`,
       club.clubs,
     ];
@@ -1031,15 +1283,29 @@ function draw() {
     showAnalysisError();
     return;
   }
-  const result = calculateComparison(
-    position,
-    matches,
-    year,
-    scheduleMode,
-    $("p").value,
-  );
+  let result;
+  try {
+    result = calculateComparison(
+      position,
+      matches,
+      year,
+      scheduleMode,
+      $("p").value,
+    );
+  } catch (error) {
+    showAnalysisError(`Schedule adjustment unavailable: ${error.message}`);
+    return;
+  }
   if (!result) {
-    showAnalysisError();
+    const rawTable = buildTable(
+      DATA.seasons.find((season) => season.y === year),
+      matches,
+    );
+    showAnalysisError(
+      scheduleMode && !rawTable?.[position - 1]
+        ? "Schedule adjustment needs the archived team's first M fixtures. Choose raw points to test P without an archived schedule."
+        : undefined,
+    );
     return;
   }
   comparison = result.seasons;
@@ -1060,6 +1326,13 @@ function draw() {
   if (scheduleMode && result.target)
     $("trend-legend").textContent +=
       ` Dashed blue line: ${result.target.name}'s raw points (${result.target.p}).`;
+  $("schedule-note").hidden = !scheduleMode;
+  $("schedule-note").textContent = scheduleMode
+    ? "Model-based estimate; early-season ratings are uncertain. Historical percentages are descriptive, not confidence levels. " +
+      (scheduleMode === 1
+        ? "Using latest results reassesses earlier matches with all results available in that season. Live-season values can change as new results arrive."
+        : "Using results before each match assesses opponents using earlier dates only. Later results do not change that assessment.")
+    : "";
   renderMetrics(result, year, scheduleMode);
   renderTrend(result, year, scheduleMode);
   renderEvidence(comparison, scheduleMode, position, matches);
@@ -1072,25 +1345,27 @@ function exportComparison() {
       "season",
       "club",
       scheduleMode ? "adjusted_points" : "points",
-      ...(scheduleMode ? ["schedule_z"] : []),
+      ...(scheduleMode ? ["schedule_correction_points"] : []),
       "raw_points",
       "wins",
       "draws",
       "losses",
       "league_size",
-      ...(scheduleMode ? ["schedule_mode"] : []),
+      ...(scheduleMode ? ["schedule_mode", "schedule_model"] : []),
     ],
     ...comparison.map((club) => [
       label(club.year),
       club.name,
       scheduleMode ? +club.p.toFixed(2) : club.p,
-      ...(scheduleMode ? [+(club.z || 0).toFixed(2)] : []),
+      ...(scheduleMode ? [+club.correction.toFixed(2)] : []),
       club.raw,
       club.w,
       club.d,
       club.l,
       club.clubs,
-      ...(scheduleMode ? [scheduleMode === 1 ? "ex-post" : "in-season"] : []),
+      ...(scheduleMode
+        ? [scheduleMode === 1 ? "ex-post" : "in-season", SCHEDULE_MODEL]
+        : []),
     ]),
   ];
   const csv = rows

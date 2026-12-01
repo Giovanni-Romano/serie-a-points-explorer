@@ -1,8 +1,10 @@
 let comparison = [];
+const formatSignedPoints = (value) =>
+  `${value >= 0 ? "+" : ""}${value.toFixed(2)}`;
 
-function showAnalysisError() {
-  const message =
-    "Stats cannot be computed. Check Matches (M), Position (n), Test points (P), and the selected historical cohort.";
+function showAnalysisError(
+  message = "Stats cannot be computed. Check Matches (M), Position (n), Test points (P), and the selected historical cohort.",
+) {
   $("result").classList.add("error");
   $("result").textContent = message;
   $("evidence-error").textContent = message;
@@ -11,6 +13,8 @@ function showAnalysisError() {
   $("status").textContent = "";
   $("results-title").textContent = "";
   $("export").disabled = true;
+  $("schedule-note").textContent = "";
+  $("schedule-note").hidden = true;
 }
 
 function calculateComparison(
@@ -21,16 +25,15 @@ function calculateComparison(
   testPoints,
 ) {
   const season = DATA.seasons.find((season) => season.y === year);
-  const targetTable = buildTable(season, matches, scheduleMode);
-  if (scheduleMode && targetTable) standardizeSchedule(targetTable);
+  const targetTable = adjustedTable(season, matches, scheduleMode);
   const target = targetTable?.[position - 1];
+  if (scheduleMode && !target) return null;
   const manualPoints = testPoints !== "";
   const points = manualPoints ? Number(testPoints) : target?.p;
   if (!Number.isInteger(points) || points < 0 || points > 3 * matches)
     return null;
 
-  const historicalTables = [],
-    calibration = [];
+  const historicalTables = [];
   const era = Number($("era").value),
     leagueSize = Number($("size").value);
   for (const historicalSeason of DATA.seasons) {
@@ -40,38 +43,26 @@ function calculateComparison(
       (leagueSize && historicalSeason.teams.length !== leagueSize)
     )
       continue;
-    const standings = buildTable(historicalSeason, matches, scheduleMode);
+    const standings = adjustedTable(historicalSeason, matches, scheduleMode);
     if (!standings) continue;
-    if (scheduleMode) {
-      standardizeSchedule(standings);
-      for (const club of standings)
-        if (club.sched != null) calibration.push({ p: club.p, z: club.z });
-    }
     historicalTables.push({
       standings,
       year: historicalSeason.y,
       clubs: historicalSeason.teams.length,
     });
   }
-  // Preserve the existing adjustment: raw points + |fitted beta| * schedule z.
-  const beta = scheduleMode ? fitScheduleBeta(calibration) : 0;
-  const absBeta = Math.abs(beta);
-  const targetZ = scheduleMode && target ? target.z || 0 : 0;
-  const benchmark = scheduleMode ? points + absBeta * targetZ : points;
-  const observedPoints = target
-    ? scheduleMode
-      ? target.p + absBeta * targetZ
-      : target.p
-    : null;
+  const targetCorrection = scheduleMode ? target.correction : 0;
+  const benchmark = points + targetCorrection;
+  const observedPoints = target ? target.p + targetCorrection : null;
   const seasons = [];
   for (const historical of historicalTables) {
     const club = historical.standings[position - 1];
     if (!club) continue;
     seasons.push({
       ...club,
-      p: scheduleMode ? club.p + absBeta * (club.z || 0) : club.p,
+      p: scheduleMode ? club.p + club.correction : club.p,
       raw: club.p,
-      z: scheduleMode ? club.z || 0 : null,
+      correction: scheduleMode ? club.correction : null,
       year: historical.year,
       clubs: historical.clubs,
     });
@@ -96,12 +87,12 @@ function calculateComparison(
     points,
     benchmark,
     observedPoints,
-    targetZ,
+    targetCorrection,
     seasons,
     scheduleName: [
       "",
-      "ex-post | opponent final strength",
-      "in-season | opponent form",
+      "Using latest results",
+      "Using results before each match",
     ][scheduleMode],
     statistics: {
       count,
@@ -112,15 +103,25 @@ function calculateComparison(
         (sorted[Math.floor((count - 1) / 2)] + sorted[Math.floor(count / 2)]) /
         2,
       mean: sorted.reduce((sum, value) => sum + value, 0) / count,
-      lower: seasons.filter((club) => club.p <= benchmark).length,
-      higher: seasons.filter((club) => club.p >= benchmark).length,
+      lower: seasons.filter(
+        (club) => club.p <= benchmark + (scheduleMode ? 1e-9 : 0),
+      ).length,
+      higher: seasons.filter(
+        (club) => club.p >= benchmark - (scheduleMode ? 1e-9 : 0),
+      ).length,
     },
   };
 }
 
 function renderMetrics(result, year, scheduleMode) {
-  const { target, manualPoints, points, benchmark, targetZ, statistics } =
-    result;
+  const {
+    target,
+    manualPoints,
+    points,
+    benchmark,
+    targetCorrection,
+    statistics,
+  } = result;
   const { count, mean, median, mode, min, max, lower, higher } = statistics;
   const format = (value) => (scheduleMode ? value.toFixed(1) : String(value));
   const who = target
@@ -134,7 +135,7 @@ function renderMetrics(result, year, scheduleMode) {
     : [[who, points]];
   if (scheduleMode)
     rows.push(
-      ["Schedule (z; > 0 harder)", targetZ.toFixed(1)],
+      ["Schedule correction (points)", formatSignedPoints(targetCorrection)],
       [
         manualPoints ? "Adjusted test points" : "Adjusted points",
         benchmark.toFixed(1),
@@ -144,7 +145,7 @@ function renderMetrics(result, year, scheduleMode) {
     ["Historical seasons", count],
     [scheduleMode ? "Mean (adj.)" : "Mean", mean.toFixed(1)],
     [scheduleMode ? "Median (adj.)" : "Median", format(median)],
-    [scheduleMode ? "Mode (adj.)" : "Mode", format(mode)],
+    ...(!scheduleMode ? [["Mode", format(mode)]] : []),
     ["Range (min–max)", `${format(min)}–${format(max)}`],
   );
   const mixColor = (percent, color) =>
@@ -180,13 +181,14 @@ function renderEvidence(seasons, scheduleMode, position, matches) {
     `Club in position ${position} after ${matches} matches`;
   $("pointsHead").textContent = scheduleMode ? "Adjusted points" : "Points";
   $("scheduleHead").hidden = !scheduleMode;
+  $("scheduleHead").textContent = "Correction (pts)";
   for (const club of seasons.slice().reverse()) {
     const row = document.createElement("tr");
     const values = [
       label(club.year),
       club.name,
       scheduleMode ? club.p.toFixed(1) : club.p,
-      ...(scheduleMode ? [(club.z || 0).toFixed(2)] : []),
+      ...(scheduleMode ? [formatSignedPoints(club.correction)] : []),
       `${club.w}–${club.d}–${club.l}`,
       club.clubs,
     ];
@@ -261,15 +263,29 @@ function draw() {
     showAnalysisError();
     return;
   }
-  const result = calculateComparison(
-    position,
-    matches,
-    year,
-    scheduleMode,
-    $("p").value,
-  );
+  let result;
+  try {
+    result = calculateComparison(
+      position,
+      matches,
+      year,
+      scheduleMode,
+      $("p").value,
+    );
+  } catch (error) {
+    showAnalysisError(`Schedule adjustment unavailable: ${error.message}`);
+    return;
+  }
   if (!result) {
-    showAnalysisError();
+    const rawTable = buildTable(
+      DATA.seasons.find((season) => season.y === year),
+      matches,
+    );
+    showAnalysisError(
+      scheduleMode && !rawTable?.[position - 1]
+        ? "Schedule adjustment needs the archived team's first M fixtures. Choose raw points to test P without an archived schedule."
+        : undefined,
+    );
     return;
   }
   comparison = result.seasons;
@@ -290,6 +306,13 @@ function draw() {
   if (scheduleMode && result.target)
     $("trend-legend").textContent +=
       ` Dashed blue line: ${result.target.name}'s raw points (${result.target.p}).`;
+  $("schedule-note").hidden = !scheduleMode;
+  $("schedule-note").textContent = scheduleMode
+    ? "Model-based estimate; early-season ratings are uncertain. Historical percentages are descriptive, not confidence levels. " +
+      (scheduleMode === 1
+        ? "Using latest results reassesses earlier matches with all results available in that season. Live-season values can change as new results arrive."
+        : "Using results before each match assesses opponents using earlier dates only. Later results do not change that assessment.")
+    : "";
   renderMetrics(result, year, scheduleMode);
   renderTrend(result, year, scheduleMode);
   renderEvidence(comparison, scheduleMode, position, matches);
@@ -302,25 +325,27 @@ function exportComparison() {
       "season",
       "club",
       scheduleMode ? "adjusted_points" : "points",
-      ...(scheduleMode ? ["schedule_z"] : []),
+      ...(scheduleMode ? ["schedule_correction_points"] : []),
       "raw_points",
       "wins",
       "draws",
       "losses",
       "league_size",
-      ...(scheduleMode ? ["schedule_mode"] : []),
+      ...(scheduleMode ? ["schedule_mode", "schedule_model"] : []),
     ],
     ...comparison.map((club) => [
       label(club.year),
       club.name,
       scheduleMode ? +club.p.toFixed(2) : club.p,
-      ...(scheduleMode ? [+(club.z || 0).toFixed(2)] : []),
+      ...(scheduleMode ? [+club.correction.toFixed(2)] : []),
       club.raw,
       club.w,
       club.d,
       club.l,
       club.clubs,
-      ...(scheduleMode ? [scheduleMode === 1 ? "ex-post" : "in-season"] : []),
+      ...(scheduleMode
+        ? [scheduleMode === 1 ? "ex-post" : "in-season", SCHEDULE_MODEL]
+        : []),
     ]),
   ];
   const csv = rows

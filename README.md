@@ -11,7 +11,8 @@ This repository is configured as a GitHub Pages site. Push the default branch to
 - `index.html` — main overview page: plots points at every league position (1st → last) after M matches, one dot per historical season, with the chosen season highlighted in red. Controls: matches, target season, era and league-size filters.
 - `analysis.html` — the interactive single-position tool: compare points P at position n after M matches and open the season-by-season evidence table. Links back to the main page.
 - Each published page is a single self-contained HTML file (CSS + embedded dataset + app logic). Host them as-is on static hosting.
-- `src/common.js` — shared table reconstruction, schedule calculations, CSV validation, tooltips and refresh handling.
+- `src/common.js` — shared raw table reconstruction, CSV validation, tooltips and refresh handling.
+- `src/schedule.js` — regularized Bradley–Terry–Davidson model and balanced-schedule expected-points corrections for the analysis page.
 - `src/overview.js` and `src/analysis.js` — page-specific calculations and rendering.
 - `scripts/build-pages.py` — embeds these readable sources into the standalone pages after JavaScript edits. It leaves page content and embedded data unchanged.
 - `tests/` — dependency-free Node and Python regression checks.
@@ -65,8 +66,14 @@ No third-party packages are required. Use a recent Node.js release (Node 18 or l
 
 ```bash
 python3 scripts/build-pages.py --check
-node --test tests/pages.test.cjs
+node --test tests/*.test.cjs
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-The JavaScript checks run the actual inline page scripts with a small simulated DOM and mocked feeds. They cover snapshot validation, control preservation, missing positions, hypothetical points and evidence headers. Recorded baseline hashes verify that reconstructed tables and schedule-adjusted comparisons match the implementation before the refactor, including its `Math.abs(beta)` formula. Browser layout and live feed availability require separate checks.
+The JavaScript checks run the actual inline page scripts with a small simulated DOM and mocked feeds. They cover snapshot validation, control preservation, missing positions, hypothetical points and evidence headers. Recorded baseline hashes preserve raw tables and comparisons; schedule-model tests check derivatives, balanced schedules, early-season stability and information cutoffs. Browser layout and live feed availability require separate checks.
+
+## Schedule adjustment
+
+Both adjusted modes use a regularized Bradley–Terry–Davidson model with wins, draws and home advantage. Each club’s raw points are corrected by the difference between model-expected points against a balanced opponent/venue mix and its actual first-M fixtures. **Using latest results** fits all available season results and reassesses earlier matches; **Using results before each match** refits before each date using strictly earlier dates. Corrections are measured in points and do not depend on the comparison cohort. These are model-based descriptive estimates, not causal effects or confidence levels.
+
+See [the statistical review, literature comparison and method specification](docs/schedule-adjustment.md). Run `node scripts/validate-schedule.cjs` for a reproducible pre-match predictive diagnostic and shrinkage sensitivity checks.

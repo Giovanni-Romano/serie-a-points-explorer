@@ -44,42 +44,7 @@ function pointsForScore(goalsFor, goalsAgainst) {
   return goalsFor > goalsAgainst ? 3 : goalsFor === goalsAgainst ? 1 : 0;
 }
 
-function opponentStrengths(season, mode) {
-  const clubCount = season.teams.length,
-    matchCount = season.matches.length;
-  const homeStrength = new Array(matchCount),
-    awayStrength = new Array(matchCount);
-  const currentPoints = new Array(clubCount).fill(0),
-    gamesPlayed = new Array(clubCount).fill(0);
-  const finalPoints = new Array(clubCount).fill(0);
-  if (mode === 1) {
-    for (const [, home, away, homeGoals, awayGoals] of season.matches) {
-      finalPoints[home] += pointsForScore(homeGoals, awayGoals);
-      finalPoints[away] += pointsForScore(awayGoals, homeGoals);
-    }
-  }
-  for (let index = 0; index < matchCount; index++) {
-    const [, home, away, homeGoals, awayGoals] = season.matches[index];
-    if (mode === 1) {
-      homeStrength[index] = finalPoints[home];
-      awayStrength[index] = finalPoints[away];
-    } else if (mode === 2) {
-      homeStrength[index] = gamesPlayed[home]
-        ? currentPoints[home] / gamesPlayed[home]
-        : 0;
-      awayStrength[index] = gamesPlayed[away]
-        ? currentPoints[away] / gamesPlayed[away]
-        : 0;
-    }
-    currentPoints[home] += pointsForScore(homeGoals, awayGoals);
-    currentPoints[away] += pointsForScore(awayGoals, homeGoals);
-    gamesPlayed[home]++;
-    gamesPlayed[away]++;
-  }
-  return [homeStrength, awayStrength];
-}
-
-function buildTable(season, matches, mode = 0) {
+function buildTable(season, matches) {
   if (!season) return null;
   const clubs = season.teams.map((name) => ({
     name,
@@ -91,9 +56,6 @@ function buildTable(season, matches, mode = 0) {
     g: 0,
     sum: 0,
   }));
-  const [homeStrength, awayStrength] = mode
-    ? opponentStrengths(season, mode)
-    : [[], []];
   for (let index = 0; index < season.matches.length; index++) {
     const [, home, away, homeGoals, awayGoals] = season.matches[index];
     for (const [clubIndex, goalsFor, goalsAgainst] of [
@@ -103,11 +65,6 @@ function buildTable(season, matches, mode = 0) {
       const club = clubs[clubIndex];
       if (club.g >= matches) continue;
       club.g++;
-      club.sum += mode
-        ? clubIndex === home
-          ? awayStrength[index]
-          : homeStrength[index]
-        : 0;
       club.gf += goalsFor;
       club.ga += goalsAgainst;
       club.w += +(goalsFor > goalsAgainst);
@@ -120,7 +77,7 @@ function buildTable(season, matches, mode = 0) {
     .map((club) => ({
       ...club,
       p: 3 * club.w + club.d,
-      sched: mode ? club.sum / club.g : null,
+      sched: null,
     }))
     .sort(
       (a, b) =>
@@ -129,40 +86,6 @@ function buildTable(season, matches, mode = 0) {
         b.gf - a.gf ||
         a.name.localeCompare(b.name),
     );
-}
-
-function standardizeSchedule(standings) {
-  const strengths = standings
-    .map((club) => club.sched)
-    .filter((value) => value != null);
-  const mean =
-    strengths.reduce((sum, value) => sum + value, 0) / (strengths.length || 1);
-  const variance =
-    strengths.reduce((sum, value) => sum + (value - mean) * (value - mean), 0) /
-    (strengths.length || 1);
-  const deviation = Math.sqrt(variance);
-  for (const club of standings)
-    club.z = deviation > 0 ? (club.sched - mean) / deviation : 0;
-  return standings;
-}
-
-function fitScheduleBeta(clubs) {
-  if (clubs.length < 2) return 0;
-  let meanPoints = 0,
-    meanSchedule = 0;
-  for (const club of clubs) {
-    meanPoints += club.p;
-    meanSchedule += club.z;
-  }
-  meanPoints /= clubs.length;
-  meanSchedule /= clubs.length;
-  let covariance = 0,
-    variance = 0;
-  for (const club of clubs) {
-    covariance += (club.p - meanPoints) * (club.z - meanSchedule);
-    variance += (club.z - meanSchedule) * (club.z - meanSchedule);
-  }
-  return variance > 0 ? covariance / variance : 0;
 }
 
 const $ = (id) => document.getElementById(id);

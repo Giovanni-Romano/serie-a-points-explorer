@@ -178,7 +178,7 @@ test("hypothetical points do not move or relabel the observed target dot", () =>
   assert.equal(page.element("rows").children.length, 0);
 });
 
-test("table reconstruction and schedule adjustment match the original working tree exactly", () => {
+test("raw table reconstruction and comparisons remain unchanged", () => {
   const baseline = require("./fixtures/comparison-baselines.json");
   const page = loadPage("analysis.html");
   // Use the recorded live snapshot so routine data updates do not invalidate formula checks.
@@ -193,14 +193,14 @@ test("table reconstruction and schedule adjustment match the original working tr
     page.element("size").value = String(fixture.size);
     page.context.fixture = fixture;
     const result = page.run(
-      'calculateComparison(1, fixture.matches, fixture.year, fixture.mode, "").seasons.map(club => [club.year, club.name, club.raw, club.p, club.z])',
+      'calculateComparison(1, fixture.matches, fixture.year, fixture.mode, "").seasons.map(club => [club.year, club.name, club.raw, club.p, null])',
     );
     assert.equal(hash(result), fixture.sha256, JSON.stringify(fixture));
   }
   const tables = page.run(
-    "DATA.seasons.flatMap(season => [1,10,19,30,38,42].flatMap(matches => [0,1,2].map(mode => buildTable(season,matches,mode))))",
+    "DATA.seasons.flatMap(season => [1,10,19,30,38,42].map(matches => buildTable(season,matches)))",
   );
-  assert.equal(hash(tables), baseline.tables);
+  assert.equal(hash(tables), baseline.rawTables);
 });
 
 test("adjusted charts include an in-range raw team points line, independently of test points", () => {
@@ -239,4 +239,59 @@ test("adjusted charts include an in-range raw team points line, independently of
   page.element("m").value = "19";
   page.run("draw()");
   assert.doesNotMatch(page.element("chart").innerHTML, /raw-points-line/);
+});
+
+test("adjusted results flag model limits and require an archived schedule", () => {
+  const page = loadPage("analysis.html");
+  page.element("sch").value = "2";
+  page.run("draw()");
+  assert.equal(page.element("schedule-note").hidden, false);
+  assert.match(page.element("schedule-note").textContent, /earlier dates/);
+  assert.match(
+    page.element("schedule-note").textContent,
+    /not confidence levels/,
+  );
+  assert.match(
+    page.element("result").innerHTML,
+    /Schedule correction \(points\)/,
+  );
+  assert.doesNotMatch(
+    page.element("result").innerHTML,
+    /Mode \(adj\.\)|Schedule \(z/,
+  );
+  page.element("m").value = "19";
+  page.element("p").value = "20";
+  page.run("draw()");
+  assert.match(
+    page.element("result").textContent,
+    /archived team's first M fixtures/,
+  );
+  assert.equal(page.element("export").disabled, true);
+  page.element("sch").value = "0";
+  page.run("draw()");
+  assert.equal(page.element("export").disabled, false);
+  assert.equal(page.element("schedule-note").hidden, true);
+});
+
+test("CSV exports corrections in points and identifies the fitted model", () => {
+  const page = loadPage("analysis.html");
+  page.element("sch").value = "1";
+  page.run("draw()");
+  let captured;
+  page.context.URL = {
+    createObjectURL(blob) {
+      captured = blob;
+      return "blob:test";
+    },
+    revokeObjectURL() {},
+  };
+  page.run("exportComparison()");
+  return captured.text().then((text) => {
+    const [header, row] = text.split("\n");
+    assert.match(header, /schedule_correction_points/);
+    assert.match(header, /schedule_model/);
+    assert.doesNotMatch(header, /schedule_z/);
+    assert.match(row, /Davidson MAP/);
+    assert.equal(header.split(",").length, row.split(",").length);
+  });
 });
