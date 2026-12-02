@@ -193,3 +193,63 @@ test("plot controls switch schedule modes without changing comparison settings",
     assert.match(page.element("chart").innerHTML, /Punti corretti/);
   }
 });
+
+test('coverage displays a single match count when every club has played equally', () => {
+  const page=loadPage('overview.html');
+  page.run('testSeason={teams:["A","B"],matches:[["2026-11-29",0,1,1,0]]}');
+  assert.match(page.run('coverage(testSeason)'),/1 match per club/);
+  assert.doesNotMatch(page.run('coverage(testSeason)'),/1–1/);
+  page.run('setLanguage("it")');
+  assert.match(page.run('coverage(testSeason)'),/1 partita per squadra/);
+  assert.match(page.run('coverage()'),/12–13/);
+});
+
+test('compared historical points use exact positions even when a current marker overlaps', () => {
+  const page=loadPage('overview.html');
+  const historical=page.element(Symbol());historical.dataset.season='2019';
+  for(const [key,value] of Object.entries({'data-base-x':107,'data-center-x':100,cx:107,cy:50,r:4.3})) historical.setAttribute(key,value);
+  const target=page.element(Symbol());
+  for(const [key,value] of Object.entries({cx:100,cy:50,r:5.7})) target.setAttribute(key,value);
+  page.element('chart').querySelectorAll=selector=>selector==='circle[data-season]'?[historical]:[target];
+  page.run('highlightSeason(2019)');
+  assert.equal(historical.getAttribute('cx'),'100');
+  assert.equal(historical.getAttribute('cy'),'50');
+  assert.equal(historical.getAttribute('r'),'4.3');
+  assert.equal(target.getAttribute('cx'),'100');
+  page.run('highlightSeason(null)');
+  assert.equal(historical.getAttribute('cx'),'107');
+});
+
+test('comparison line follows highlighted points in position order and clears with selection', () => {
+  const page=loadPage('overview.html');
+  const points=[[3,300,50],[1,100,40],[2,200,60]].map(([position,x,y])=>{
+    const point=page.element(Symbol());point.dataset.season='2019';
+    point.setAttribute('data-position',position);point.setAttribute('cx',x);point.setAttribute('cy',y);
+    return point;
+  });
+  page.element('chart').querySelectorAll=selector=>selector==='circle[data-season]'?points:[];
+  page.run('highlightSeason(2019)');
+  assert.equal(page.element('highlight-season-line').getAttribute('d'),'M100,40 L200,60 L300,50');
+  assert.equal(page.element('highlight-line-legend').hidden,false);
+  page.run('highlightSeason(null)');
+  assert.equal(page.element('highlight-season-line').getAttribute('d'),'');
+  assert.equal(page.element('highlight-line-legend').hidden,true);
+  page.element('chart').querySelectorAll=selector=>selector==='circle[data-season]'?[points[0]]:[];
+  page.run('highlightSeason(2019)');
+  assert.equal(page.element('highlight-season-line').getAttribute('d'),'');
+});
+
+test('current-season line follows displayed target points in every adjustment mode', () => {
+  const page=loadPage('overview.html');
+  page.element('pos').value='1,4,20';
+  for(const mode of [0,1,2]) {
+    page.element('sch').value=String(mode);page.run('draw()');
+    const svg=page.element('chart').innerHTML;
+    const path=svg.match(/<path id="current-season-line"[^>]* d="([^"]*)"/)[1];
+    const points=[...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="5.7" class="plot-target"/g)];
+    assert.equal(path,points.map((point,i)=>`${i?'L':'M'}${point[1]},${point[2]}`).join(' '));
+    assert.equal(points.length,3);
+  }
+  page.element('pos').value='1';page.run('draw()');
+  assert.match(page.element('chart').innerHTML,/<path id="current-season-line"[^>]* d=""/);
+});

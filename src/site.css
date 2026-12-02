@@ -1458,3 +1458,15 @@ circle[data-tip]:focus {
   .early-controls .curve-toggle { grid-column: 1 / -1; }
 }
 body[data-page="early-season"] .chart-scroll > svg { min-width: 640px; min-height: 0; }
+.legend .current-season-key { width: 0; height: 15px; border-left: 2px dashed var(--muted); border-radius: 0; background: none; vertical-align: middle; }
+.current-season-status { margin-top: 16px; padding-bottom: 0; }
+.early-outcome .data-status { margin: 0; }
+body[data-page="early-season"] .section-bar > .quiet-button { flex-shrink: 0; }
+body[data-page="early-season"] .section-bar { flex-wrap: wrap; gap: 12px; }
+body[data-page="early-season"] .section-bar > div { flex: 1 1 320px; min-width: 0; }
+body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto; }
+.historical-comparison-line { fill: none; stroke: var(--historical); stroke-width: 1.5px; stroke-opacity: 0.8; pointer-events: none; }
+.legend .highlight-line-key { width: 20px; height: 2px; border-radius: 0; background: var(--historical); vertical-align: middle; }
+.current-comparison-line { fill: none; stroke: var(--accent); stroke-width: 1.8px; pointer-events: none; }
+.legend .current-curve-key { width: 20px; height: 2px; border-radius: 0; position: relative; vertical-align: middle; }
+.legend .current-curve-key:after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); left: 6.5px; top: -2.5px; }

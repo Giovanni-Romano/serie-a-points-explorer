@@ -16,7 +16,7 @@ PAGES = {
     "index": {"title": "Football, in perspective", "section": "home", "scripts": [], "data": False},
     "overview": {"title": "League overview", "section": "points", "scripts": ["common.js", "prior-calibration.js", "schedule.js", "overview.js"], "data": True},
     "analysis": {"title": "Position comparison", "section": "points", "scripts": ["common.js", "prior-calibration.js", "schedule.js", "analysis.js"], "data": True},
-    "early-season": {"title": "Early-season signals", "section": "points", "scripts": ["common.js", "early-season-data.js", "early-season-math.js", "early-season.js"], "data": False},
+    "early-season": {"title": "Early-season signals", "section": "points", "scripts": ["common.js", "early-season-data.js", "early-season-math.js", "early-season.js"], "data": "current"},
     "methodology": {"title": "Methods", "section": "methods", "scripts": [], "data": False},
     "data": {"title": "Data & sources", "section": "data", "scripts": ["common.js", "data.js"], "data": True},
 }
@@ -74,6 +74,9 @@ def build(check=False):
         latest = max(season["y"] for season in data["seasons"])
         body = body.replace("{{seasons-count}}", str(len(data["seasons"]))).replace("{{latest-season}}", str(latest) + "–" + str(latest + 1)[-2:])
         data_script = '<script id="embedded-data" type="application/json">' + raw_data + '</script>' if config["data"] else ''
+        if config["data"] == "current":
+            snapshot = {"retrieved": data.get("retrieved"), "seasons": [s for s in data["seasons"] if s["y"] == latest]}
+            data_script = '<script id="embedded-data" type="application/json">' + json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + '</script>'
         code = site + "\n" + "\n".join((ROOT / "src" / source).read_text(encoding="utf-8") for source in config["scripts"])
         html = base.replace("{{body}}", body).replace("{{title}}", config["title"]).replace("{{page}}", page)
         for name in PAGES:

@@ -58,7 +58,7 @@ The builder rejects stale calibration inputs using SHA-256 fingerprints. Live sn
 
 ## Refreshing the embedded snapshot
 
-Both analyses and the data page contain the same current-season snapshot. They check for updates on load and hourly while open, with a CDN fallback. Failed or incomplete feeds retain the last valid snapshot. Matches played defaults to the minimum club game count; refreshing preserves visitor-selected seasons, manual match counts and benchmark points.
+Both analyses and the data page contain the same current-season snapshot. The early-season page embeds only that current-season record for its live progress marker; its historical correlation inputs remain separate. They check for updates on load and hourly while open, with a CDN fallback. Failed or incomplete feeds retain the last valid snapshot. Matches played defaults to the minimum club game count; refreshing preserves visitor-selected seasons, manual match counts and benchmark points.
 
 To refresh the saved snapshot:
 
@@ -69,7 +69,7 @@ python3 scripts/update-embed.py results.csv
 python3 scripts/build-pages.py --check
 ```
 
-The updater validates dates, scores, canonical team identities, fixture uniqueness, roster consistency and snapshot completeness before writing. It updates **overview.html, analysis.html and data.html**, preserving historical seasons, source metadata, exclusions and other page content. All files validate before any replacement; recoverable replacement errors restore the originals. A power/process interruption between file replacements may require rerunning the updater. Commit all three updated pages together.
+The updater validates dates, scores, canonical team identities, fixture uniqueness, roster consistency and snapshot completeness before writing. It updates **overview.html, analysis.html, data.html and early-season.html**, preserving historical seasons, source metadata, exclusions and other page content. All files validate before any replacement; recoverable replacement errors restore the originals. A power/process interruption between file replacements may require rerunning the updater. Commit all four updated pages together.
 
 ## Data provenance
 
@@ -83,7 +83,7 @@ Both views retain positions from the raw reconstructed table. They use the same 
 
 **With hindsight** reassesses earlier fixtures using all available season results. **Before each match** fits strictly earlier dates with fixed starting priors informed by previous seasons when available. Historical priors and rolling settings use completed earlier seasons only. Corrections are estimates in points, not causal effects or confidence levels. The overview's outlined blue markers and the comparison chart's dashed blue line preserve the selected clubs' unadjusted points.
 
-The early-season subsection includes only completed 20-club seasons from 2004–05 onward, using the same cohort at each match count. It pools club-season observations rather than averaging per-season coefficients. Remaining-match curves stop at match 37; undefined correlations stay missing. Both predictors share the same raw outcome, and schedule adjustments use only earlier-date information. Individual-season curves show heterogeneity; no confidence bands or significance tests are estimated. CSV exports include pooled and individual coefficients.
+The early-season subsection includes only completed 20-club seasons from 2004–05 onward, using the same cohort at each match count. It pools club-season observations rather than averaging per-season coefficients. Remaining-match curves stop at match 37; undefined correlations stay missing. Both predictors share the same raw outcome, and schedule adjustments use only earlier-date information. Individual-season curves show heterogeneity; no confidence bands or significance tests are estimated. Each chart can fit its y-axis to visible curves, and a dashed marker follows the live season’s minimum club match count. CSV exports include pooled and individual coefficients.
 
 After changing `src/early-season-math.js`, rebuild with `node scripts/build-early-season.cjs` before running the page builder. Live-season snapshot updates do not change these completed-season inputs.
 
@@ -109,3 +109,5 @@ node scripts/validate-priors.cjs
 ```
 
 These are historical benchmarks examined during model development, not pristine untouched test sets.
+
+To reproduce the descriptive adjustment investigation, run `node scripts/diagnose-early-adjustment.cjs`. See [the investigation](docs/early-season-adjustment-investigation.md) and its fingerprinted JSON diagnostics. This does not retune the model.

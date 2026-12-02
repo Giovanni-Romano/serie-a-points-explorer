@@ -293,13 +293,16 @@ function coverage(
   season = DATA.seasons.find((season) => season.y === CURRENT_YEAR),
 ) {
   const counts = gameCounts(season);
-  return t("{matches} results through {date} · {min}–{max} matches per club", {
+  const min = Math.min(...counts), max = Math.max(...counts);
+  return t(min === max
+    ? (min === 1 ? "{matches} results through {date} · {min} match per club" : "{matches} results through {date} · {min} matches per club")
+    : "{matches} results through {date} · {min}–{max} matches per club", {
     matches: number(season.matches.length),
     date: season.matches.at(-1)
       ? displayDate(season.matches.at(-1)[0])
       : t("No completed results"),
-    min: Math.min(...counts),
-    max: Math.max(...counts),
+    min,
+    max,
   });
 }
 function updateCoverage() {

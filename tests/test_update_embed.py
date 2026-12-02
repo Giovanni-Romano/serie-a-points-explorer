@@ -66,6 +66,15 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(first.read_bytes(), before)
             self.assertEqual(second.read_text(), "malformed page")
 
+    def test_current_only_marker_snapshot_can_be_refreshed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "early-season.html"
+            path.write_text((ROOT / "early-season.html").read_text(), encoding="utf-8")
+            updater.update_files([path], self.current, "2026-12-02")
+            embedded = json.loads(re.search(r'<script id="embedded-data" type="application/json">(.*?)</script>', path.read_text(), re.S)[1])
+            self.assertEqual(embedded["seasons"], [self.current])
+            self.assertEqual(embedded["retrieved"], "2026-12-02")
+
     def test_write_failure_restores_first_page(self):
         with tempfile.TemporaryDirectory() as directory:
             paths = [Path(directory) / name for name in ("overview.html", "analysis.html")]

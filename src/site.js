@@ -1,5 +1,14 @@
 // Shared presentation, translation and preference handling. Calculations live separately.
 const ITALIAN = {
+  "Highlighted season": "Stagione evidenziata",
+  "{matches} results through {date} · {min} match per club": "{matches} risultati fino al {date} · {min} partita per squadra",
+  "{matches} results through {date} · {min} matches per club": "{matches} risultati fino al {date} · {min} partite per squadra",
+  "Fit y-axis to data": "Adatta l’asse y ai dati",
+  "Use full y-axis": "Usa l’intero asse y",
+  "{season}: {matches} matches completed by every club": "{season}: {matches} partite completate da ogni squadra",
+  "{season} · {matches} matches per club": "{season} · {matches} partite per squadra",
+  "{season} · at least {matches} matches per club": "{season} · almeno {matches} partite per squadra",
+
   "{seasons} season · {clubs} club-seasons · {first} to {last}": "{seasons} stagione · {clubs} squadre-stagioni · da {first} a {last}",
   "Early-season signals": "Segnali di inizio stagione",
   "How informative is the early table?": "Quanto ci dice la classifica iniziale?",

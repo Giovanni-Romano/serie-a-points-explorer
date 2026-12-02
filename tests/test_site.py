@@ -39,6 +39,10 @@ class SiteTests(unittest.TestCase):
         pattern=r'<script id="embedded-data" type="application/json">(.*?)</script>'
         snapshots=[re.search(pattern,(ROOT/name).read_text(),re.S)[1] for name in ['overview.html','analysis.html','data.html']]
         self.assertTrue(all(snapshot==snapshots[0] for snapshot in snapshots))
+        import json
+        full=json.loads(snapshots[0])
+        early=json.loads(re.search(pattern,(ROOT/'early-season.html').read_text(),re.S)[1])
+        self.assertEqual(early['seasons'],[season for season in full['seasons'] if season['y']==2026])
         self.assertNotIn('id="embedded-data"',(ROOT/'index.html').read_text())
 
 if __name__=='__main__':unittest.main()

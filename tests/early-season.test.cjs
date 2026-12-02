@@ -98,3 +98,42 @@ test('page switches targets and filters, translates and exports both scopes', ()
   assert.equal(page.element('export').disabled,true);
   assert.equal(page.run('earlyResult'),null);
 });
+
+test('current-season marker uses the common completed match count and updates without changing the cohort', () => {
+  const page=loadPage('early-season.html');
+  assert.equal(page.run('currentSeasonMarker().matches'),12);
+  assert.match(page.element('early-points-chart').innerHTML,/current-season-marker/);
+  page.run('DATA.seasons[0].matches=DATA.seasons[0].matches.slice(0,0);draw()');
+  assert.equal(page.run('currentSeasonMarker()'),null);
+  assert.doesNotMatch(page.element('early-points-chart').innerHTML,/current-season-marker/);
+  assert.equal(page.run('earlyResult.pooled[0].clubs'),440);
+});
+
+test('fitted axes enclose all visible curves and preserve coefficients', () => {
+  const page=loadPage('early-season.html');
+  const before=page.run('earlyResult.pooled[12].raw');
+  page.element('points-scale').listeners.click[0]();
+  assert.equal(page.element('points-scale').getAttribute('aria-pressed'),'true');
+  assert.equal(page.element('rank-scale').getAttribute('aria-pressed'),'false');
+  const range=page.run("earlyAxisRange(['raw','adjusted'],earlyResult,false,true)");
+  assert.ok(range.min>-1 && range.max<=1);
+  page.context.bounds=range;
+  assert.equal(page.run("earlyResult.pooled.every(r=>['raw','adjusted'].every(k=>r[k]===null || r[k]>=bounds.min-1e-12 && r[k]<=bounds.max+1e-12))"),true);
+  const all=page.run("earlyAxisRange(['raw','adjusted'],earlyResult,true,true)");
+  page.context.bounds=all;
+  assert.equal(page.run("earlyResult.individual.every(s=>s.values.every(r=>['raw','adjusted'].every(k=>r[k]===null || r[k]>=bounds.min-1e-12 && r[k]<=bounds.max+1e-12)))"),true);
+  assert.equal(page.run('earlyResult.pooled[12].raw'),before);
+  page.run('setLanguage("it")');
+  assert.match(page.element('points-scale').textContent,/intero asse/);
+  page.element('points-scale').listeners.click[0]();
+  assert.equal(page.element('points-scale').getAttribute('aria-pressed'),'false');
+});
+
+test('fitting final-points axes with individual seasons narrows the range without clipping curves', () => {
+  const page=loadPage('early-season.html');
+  const range=page.run("earlyAxisRange(['raw','adjusted'],earlyResult,true,true)");
+  assert.ok(range.min>-1, `Fitted minimum unexpectedly equals ${range.min}`);
+  assert.equal(range.max,1);
+  page.context.bounds=range;
+  assert.equal(page.run("earlyResult.individual.every(s=>s.values.every(row=>['raw','adjusted'].every(key=>row[key]===null || row[key]>=bounds.min-1e-12 && row[key]<=bounds.max+1e-12)))"),true);
+});

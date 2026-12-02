@@ -12,7 +12,17 @@ function highlightSeason(year) {
     const selected = Number(point.dataset.season) === highlightedSeason;
     point.classList.toggle("is-highlighted", selected);
     point.setAttribute("aria-pressed", String(selected));
+    if (point.getAttribute("data-base-x") !== null) {
+      point.setAttribute("cx", point.getAttribute(selected ? "data-center-x" : "data-base-x"));
+    }
   }
+  const selectedPoints = points
+    .filter(point => Number(point.dataset.season) === highlightedSeason)
+    .sort((a, b) => Number(a.getAttribute("data-position")) - Number(b.getAttribute("data-position")));
+  $("highlight-season-line")?.setAttribute("d", selectedPoints.length < 2 ? "" : selectedPoints.map((point, index) =>
+    `${index ? "L" : "M"}${point.getAttribute("cx")},${point.getAttribute("cy")}`,
+  ).join(" "));
+  $("highlight-line-legend").hidden = selectedPoints.length < 2;
   $("highlight-status").textContent = highlightedSeason === null
     ? ""
     : t("Highlighted season: {season}", { season: label(highlightedSeason) });
@@ -174,6 +184,13 @@ function renderOverview(
     minPosition === maxPosition
       ? 100
       : (right - left - 60) / (maxPosition - minPosition);
+  // Keep the connecting line below the historical and current-season markers.
+  const currentPoints = target.slice().sort((a, b) => a.pos - b.pos);
+  const currentPath = currentPoints.length < 2 ? "" : currentPoints.map((club, index) =>
+    `${index ? "L" : "M"}${x(club.pos)},${y(club.p)}`,
+  ).join(" ");
+  svg += `<path id="current-season-line" class="current-comparison-line" d="${currentPath}" aria-hidden="true"/>`;
+  svg += '<path id="highlight-season-line" class="historical-comparison-line" d="" aria-hidden="true"/>';
   for (const group of groups.values()) {
     group.sort((a, b) => a.year - b.year);
     group.forEach((club, index) => {
@@ -188,7 +205,7 @@ function renderOverview(
         points: number(club.p, scheduleMode ? 1 : 0),
         unit: t(scheduleMode ? "adjusted points" : "points"),
       });
-      svg += `<circle cx="${x(club.pos) + jitter}" cy="${y(club.p)}" r="4.3" class="plot-historical" fill-opacity="0.36" data-season="${club.year}" data-tip="${escapeHTML(tip)}"/>`;
+      svg += `<circle cx="${x(club.pos) + jitter}" cy="${y(club.p)}" r="4.3" class="plot-historical" fill-opacity="0.36" data-position="${club.pos}" data-base-x="${x(club.pos) + jitter}" data-center-x="${x(club.pos)}" data-season="${club.year}" data-tip="${escapeHTML(tip)}"/>`;
     });
   }
   for (const club of target) {
