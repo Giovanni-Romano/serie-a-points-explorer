@@ -293,20 +293,56 @@ function coverage(
   season = DATA.seasons.find((season) => season.y === CURRENT_YEAR),
 ) {
   const counts = gameCounts(season);
-  return `${season.matches.length} matches through ${season.matches.at(-1)?.[0] || "no completed results"}; clubs have ${Math.min(...counts)}–${Math.max(...counts)} games`;
+  return t("{matches} results through {date} · {min}–{max} matches per club", {
+    matches: number(season.matches.length),
+    date: season.matches.at(-1)
+      ? displayDate(season.matches.at(-1)[0])
+      : t("No completed results"),
+    min: Math.min(...counts),
+    max: Math.max(...counts),
+  });
 }
-
 function updateCoverage() {
-  $("coverage").textContent =
-    `${DATA.seasons.length} included seasons, ${DATA.seasons.reduce((total, season) => total + season.matches.length, 0).toLocaleString()} match results. Missing wartime seasons 1943–44 and 1944–45 are not filled.`;
+  if ($("archive-coverage"))
+    $("archive-coverage").textContent = t(
+      "Archive includes {seasons} seasons and {matches} results.",
+      {
+        seasons: number(DATA.seasons.length),
+        matches: number(
+          DATA.seasons.reduce(
+            (total, season) => total + season.matches.length,
+            0,
+          ),
+        ),
+      },
+    );
 }
-
-let updating = false;
-let mManual = false;
+let updating = false,
+  mManual = false,
+  lastRefreshTime = null,
+  refreshFailed = false;
+function updateFeedStatus() {
+  if (!$("importstatus")) return;
+  let status = coverage();
+  if (updating) status += " · " + t("Checking for updates…");
+  else if (refreshFailed)
+    status += " · " + t("Updates unavailable. Showing the saved snapshot.");
+  else if (lastRefreshTime)
+    status +=
+      " · " +
+      t("Latest results checked {time}.", {
+        time: new Intl.DateTimeFormat(
+          siteLanguage === "it" ? "it-IT" : "en-GB",
+          { hour: "2-digit", minute: "2-digit" },
+        ).format(lastRefreshTime),
+      });
+  $("importstatus").textContent = status;
+}
 async function refresh() {
   if (updating) return;
   updating = true;
   $("refresh").disabled = true;
+  updateFeedStatus();
   let success = false;
   try {
     for (const url of SOURCE_URLS) {
@@ -322,50 +358,80 @@ async function refresh() {
         );
         validateSnapshot(DATA.seasons[index], next);
         DATA.seasons[index] = next;
-        if (!mManual && Number($("season").value) === CURRENT_YEAR)
+        if ($("m") && !mManual && Number($("season")?.value) === CURRENT_YEAR)
           $("m").value = defaultMatches(next);
         updateCoverage();
         draw();
-        $("importstatus").textContent =
-          `Open Matchday: ${coverage()}. Checked ${new Date().toLocaleString()}. Updates checked hourly while open.`;
+        lastRefreshTime = new Date();
         success = true;
         break;
       } catch (error) {
         console.warn("Results refresh failed", url, error.message);
       }
     }
-    if (!success)
-      $("importstatus").textContent =
-        `Update unavailable. Retaining ${coverage()} from the embedded or last successful snapshot.`;
   } finally {
     updating = false;
+    refreshFailed = !success;
     $("refresh").disabled = false;
+    updateFeedStatus();
   }
 }
-
 function initializePage() {
   $("season").innerHTML = DATA.seasons
     .slice()
     .reverse()
     .map((season) => `<option value="${season.y}">${label(season.y)}</option>`)
     .join("");
-  updateCoverage();
-  $("excluded").textContent =
-    "Excluded seasons: " +
-    DATA.excluded
-      .map((season) => label(season.year) + ": " + season.reasons.join("; "))
-      .join(" · ");
-  const current = DATA.seasons.find((season) => season.y === CURRENT_YEAR);
-  $("snapshot-coverage").textContent =
-    `The embedded current-season snapshot contains ${coverage(current)}.`;
-  $("m").value = defaultMatches(current);
+  $("m").value = defaultMatches(
+    DATA.seasons.find((season) => season.y === CURRENT_YEAR),
+  );
   $("m").addEventListener("input", () => {
     mManual = true;
   });
   $("refresh").onclick = refresh;
   draw();
-  $("importstatus").textContent =
-    `Embedded Open Matchday snapshot: ${coverage()}. Checking updates…`;
+  updateFeedStatus();
   refresh();
   setInterval(refresh, 3600000);
+}
+function scheduleModeName(mode) {
+  return t(
+    [
+      "No adjustment",
+      "Using latest results",
+      "Using results before each match",
+    ][mode],
+  );
+}
+function signedPoints(value) {
+  const rounded = Number(value.toFixed(2));
+  return (rounded >= 0 ? "+" : "") + number(rounded, 2);
+}
+function downloadCSV(rows, filename) {
+  const csv = rows
+    .map((row) =>
+      row
+        .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
+        .join(","),
+    )
+    .join("\n");
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function trackFilter(tool) {
+  try {
+    const values = { tool };
+    for (const id of ["m", "n", "pos", "season", "p", "era", "size", "sch"])
+      if ($(id)) values[id] = $(id).value;
+    window.umami?.track("filter", values);
+  } catch {
+    /* Analytics must not interrupt the analysis. */
+  }
 }

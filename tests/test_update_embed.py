@@ -21,7 +21,7 @@ def embedded(html):
 
 class SnapshotTests(unittest.TestCase):
     def setUp(self):
-        self.html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.html = (ROOT / "overview.html").read_text(encoding="utf-8")
         self.data = embedded(self.html)
         self.current = self.data["seasons"][-1]
         self.rows = [["date", "home", "away", "ft_home", "ft_away"]] + [
@@ -57,7 +57,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_all_pages_validate_before_any_write(self):
         with tempfile.TemporaryDirectory() as directory:
-            first, second = [Path(directory) / name for name in ("index.html", "analysis.html")]
+            first, second = [Path(directory) / name for name in ("overview.html", "analysis.html")]
             first.write_text(self.html, encoding="utf-8")
             second.write_text("malformed page", encoding="utf-8")
             before = first.read_bytes()
@@ -68,7 +68,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_write_failure_restores_first_page(self):
         with tempfile.TemporaryDirectory() as directory:
-            paths = [Path(directory) / name for name in ("index.html", "analysis.html")]
+            paths = [Path(directory) / name for name in ("overview.html", "analysis.html")]
             for path in paths:
                 path.write_text(self.html, encoding="utf-8")
             original = paths[0].read_bytes()
@@ -90,7 +90,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_rewrite_preserves_history_and_other_page_content(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "index.html"
+            path = Path(directory) / "overview.html"
             path.write_text(self.html, encoding="utf-8")
             updated = updater.prepare_update(path, self.current, "2026-12-02")
             before = self.html.replace('"retrieved":"2026-12-01"', '"retrieved":"2026-12-02"', 1)
@@ -101,7 +101,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_incomplete_snapshot_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "index.html"
+            path = Path(directory) / "overview.html"
             path.write_text(self.html, encoding="utf-8")
             incomplete = copy.deepcopy(self.current)
             incomplete["matches"].pop()

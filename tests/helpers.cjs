@@ -3,7 +3,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 
-function loadPage(filename) {
+function loadPage(filename, options = {}) {
   const html = fs.readFileSync(path.resolve(root, filename), "utf8");
   const elements = {};
   function element(id) {
@@ -22,12 +22,20 @@ function loadPage(filename) {
           pos: "",
         }[id] ?? "",
       style: {},
+      dataset: {},
+      attributes: {},
+      setAttribute(name, value) {
+        this.attributes[name] = String(value);
+      },
+      getAttribute(name) {
+        return this.attributes[name] ?? null;
+      },
       hidden: false,
       children: [],
       textContent: "",
       _html: "",
       offsetHeight: 400,
-      classList: { add() {}, remove() {} },
+      classList: { add() {}, remove() {}, toggle() {} },
       listeners,
       addEventListener(event, callback) {
         (listeners[event] ??= []).push(callback);
@@ -51,17 +59,36 @@ function loadPage(filename) {
       click() {},
     });
   }
-  element("embedded-data").textContent = html.match(
+  const dataMatch = html.match(
     /<script id="embedded-data" type="application\/json">([\s\S]*?)<\/script>/,
-  )[1];
+  );
+  element("embedded-data").textContent = dataMatch?.[1] || "{}";
+  const storage = options.storage || new Map();
+  const rootElement = {
+    lang:
+      options.language || storage.get("serie-a-observatory.language") || "en",
+    dataset: { theme: storage.get("serie-a-observatory.theme") || "light" },
+  };
   const context = vm.createContext({
     document: {
+      documentElement: rootElement,
+      querySelectorAll: () => [],
+      addEventListener() {},
       getElementById: element,
       createElement: () => element(Symbol()),
       createElementNS: () => element(Symbol()),
-      body: { appendChild() {} },
+      body: {
+        dataset: {
+          pageTitle: html.match(/data-page-title="([^"]*)"/)?.[1] || "",
+        },
+        appendChild() {},
+      },
     },
     window: {},
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, String(value)),
+    },
     console: { warn() {} },
     fetch: async () => ({ ok: false, status: 404 }),
     AbortSignal,
@@ -71,12 +98,15 @@ function loadPage(filename) {
     setInterval() {},
   });
   const run = (script) => vm.runInContext(script, context);
-  run(html.match(/<script>\s*([\s\S]*?)<\/script>/)[1]);
+  run(
+    (html.match(/<script id="app-code">\s*([\s\S]*?)<\/script>/) ||
+      html.match(/<script>\s*([\s\S]*?)<\/script>/))[1],
+  );
   const data = JSON.parse(element("embedded-data").textContent);
-  const current = data.seasons.find((season) => season.y === 2026);
+  const current = data.seasons?.find((season) => season.y === 2026);
   const csv = [
     "date,home,away,ft_home,ft_away",
-    ...current.matches.map((match) =>
+    ...(current?.matches || []).map((match) =>
       [
         match[0],
         current.teams[match[1]],
@@ -86,6 +116,16 @@ function loadPage(filename) {
       ].join(","),
     ),
   ].join("\n");
-  return { element, context, run, html, data, csv, current };
+  return {
+    element,
+    context,
+    run,
+    html,
+    data,
+    csv,
+    current,
+    storage,
+    rootElement,
+  };
 }
 module.exports = { loadPage };

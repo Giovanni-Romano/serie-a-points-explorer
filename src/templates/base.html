@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Independent historical analysis of Serie A. Explore reconstructed league tables, schedule-adjusted points, methods and source data.">
+  <title>{{title}} — Serie A Observatory</title>
+  <script id="preferences-init">try{document.documentElement.lang=localStorage.getItem('serie-a-observatory.language')||(navigator.language.startsWith('it')?'it':'en');document.documentElement.dataset.theme=localStorage.getItem('serie-a-observatory.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+  <style id="site-styles">{{css}}</style>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="ec38019c-db76-4855-bbcd-3fe21e89bf9f"></script>
+</head>
+<body data-page="{{page}}" data-page-title="{{title}}">
+  <a class="skip-link" href="#main" data-i18n="Skip to content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">a</span><span class="brand-name"><span data-i18n="Serie A Observatory">Serie A Observatory</span><span class="brand-subtitle" data-i18n="Football, in perspective">Football, in perspective</span></span></a>
+      <button class="mobile-toggle" id="mobile-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation" data-i18n-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <nav class="site-nav" id="main-nav" aria-label="Main navigation" data-i18n-label="Main navigation">
+        <details class="nav-group" data-current="{{section:points}}"><summary><span data-i18n="Historical points">Historical points</span></summary><div class="dropdown"><a href="./overview.html" {{current:overview}} data-i18n="League overview">League overview</a><a href="./analysis.html" {{current:analysis}} data-i18n="Position comparison">Position comparison</a></div></details>
+        <details class="nav-group" data-current="{{section:methods}}"><summary><span data-i18n="Methods">Methods</span></summary><div class="dropdown"><a href="./methodology.html#tables" data-i18n="Equal-games tables">Equal-games tables</a><a href="./methodology.html#adjustment" data-i18n="Schedule adjustment">Schedule adjustment</a><a href="./methodology.html#priors" data-i18n="Historical priors">Historical priors</a><a href="./methodology.html#validation" data-i18n="Validation">Validation</a></div></details>
+        <details class="nav-group" data-current="{{section:data}}"><summary><span data-i18n="Data & sources">Data & sources</span></summary><div class="dropdown"><a href="./data.html#coverage" data-i18n="Archive coverage">Archive coverage</a><a href="./data.html#sources" data-i18n="Sources & credits">Sources & credits</a></div></details>
+      </nav>
+      <div class="preferences"><div class="language-switch" role="group" aria-label="Language" data-i18n-label="Language"><button data-language="en" lang="en" aria-pressed="true" aria-label="English">EN</button><button data-language="it" lang="it" aria-pressed="false" aria-label="Italiano">IT</button></div><button class="theme-switch" id="theme-toggle" aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.3A8.4 8.4 0 0 1 9.7 4 8.5 8.5 0 1 0 20 14.3Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
+    </div>
+  </header>
+  <main id="main" class="container">{{body}}</main>
+  <footer class="site-footer"><div class="container footer-inner"><div><p data-i18n="Independent project. Reconstructed points, not official sanction-adjusted standings.">Independent project. Reconstructed points, not official sanction-adjusted standings.</p><p data-i18n="Built for exploration. Read the assumptions before drawing conclusions.">Built for exploration. Read the assumptions before drawing conclusions.</p></div><div class="footer-links"><a href="./methodology.html" data-i18n="Methods">Methods</a><a href="./data.html" data-i18n="Data & sources">Data & sources</a></div></div></footer>
+  <noscript><p class="noscript" data-i18n="JavaScript is required for the interactive analyses and preference controls.">JavaScript is required for the interactive analyses and preference controls.</p></noscript>
+{{data}}
+  <script id="app-code">
+{{code}}
+  </script>
+</body>
+</html>

@@ -1,69 +1,85 @@
-# Serie A • Historical Points Explorer
+# Serie A Observatory
 
-How unusual is this table? Compare Serie A points `P` at position `n` after each club's first `M` completed matches, across all seasons using 3 points for a win.
+A bilingual, theme-aware static website for historical Serie A analysis. Compare reconstructed points after each club's first M completed matches, with optional schedule adjustment.
 
-## Live site
+## Pages and navigation
 
-This repository is configured as a GitHub Pages site. Push the default branch to your repo, then enable Pages (Settings → Pages → deploy from branch → `main` / root).
+- `index.html` — home page and entry point to the sections.
+- `overview.html` — **Historical points → League overview**: all positions, historical distributions, optional schedule adjustment, a position-by-position comparison table and CSV export. This contains the analysis previously at `index.html`.
+- `analysis.html` — **Historical points → Position comparison**: one raw-table position, historical evidence, an optional points benchmark and CSV export. Its original URL is preserved.
+- `methodology.html` — **Methods**: reconstructed tables, schedule adjustment, the probability model, historical priors, validation and limitations. Results pages link here rather than repeating these descriptions.
+- `data.html` — **Data & sources**: archive coverage, current snapshot, source credits and excluded seasons.
 
-## What's inside
+The header provides section/subsection navigation, English/Italian buttons, and a light/dark toggle. Preferences are stored locally and persist across pages. With no saved choice, the site uses the browser language (Italian or English) and system colour scheme. The layout supports small screens, keyboard navigation, accessible chart tooltips and horizontal scrolling of wide charts/tables.
 
-- `index.html` — main overview page: plots points at every league position (1st → last) after M matches, one dot per historical season, with the chosen season highlighted in red. Controls: matches, target season, era and league-size filters.
-- `analysis.html` — the interactive single-position tool: compare points P at position n after M matches and open the season-by-season evidence table. Links back to the main page.
-- Each published page is a single self-contained HTML file (CSS + embedded dataset + app logic). Host them as-is on static hosting.
-- `src/common.js` — shared raw table reconstruction, CSV validation, tooltips and refresh handling.
-- `src/schedule.js` — regularized Bradley–Terry–Davidson model and balanced-schedule expected-points corrections for the analysis page.
-- `src/prior-calibration.js` — generated historical candidate scores for rolling selection of preseason prior settings.
-- `src/overview.js` and `src/analysis.js` — page-specific calculations and rendering.
-- `scripts/build-pages.py` — embeds these readable sources into the standalone pages after JavaScript edits. It leaves page content and embedded data unchanged.
-- `tests/` — dependency-free Node and Python regression checks.
-- Embedded dataset: 2025–26 and earlier seasons plus a current-season snapshot (contained in each page).
-- `scripts/update-embed.py` — refreshes the embedded current-season snapshot (see "Refreshing the embedded snapshot" below).
+All generated pages are standalone HTML files. No runtime framework, package installation or server is required for hosting. Existing Umami analytics are retained. For GitHub Pages, deploy `main` / root; do not omit `overview.html`, `methodology.html` or `data.html`.
 
-## Data provenance
+## Source structure and editing
 
-Historical seasons (to 2025–26): [engsoccerdata](https://github.com/jalapic/engsoccerdata) (James P. Curley; non-commercial), with 2025–26 from [Openfootball](https://github.com/openfootball/italy). Current season (2026–27): [Open Matchday contributors](https://github.com/oladeeayo/open-matchday), fetched on load and hourly, with a CDN fallback; third-party results, not an official feed.
+- `src/templates/base.html` — shared header, dropdown navigation, preferences, footer and document shell.
+- `src/templates/controls.html` — shared analysis controls.
+- `src/pages/*.html` — page-specific content; long prose has separate English and Italian blocks.
+- `src/site.css` — shared design system, light/dark colours and responsive layout.
+- `src/site.js` — interface translations, number/date formatting, navigation and preference persistence.
+- `src/common.js` — raw table reconstruction, CSV validation, refresh handling, tooltips and CSV downloads.
+- `src/schedule.js` — the shared schedule model used by **both** analyses.
+- `src/prior-calibration.js` — generated historical candidate scores for rolling selection of prior settings.
+- `src/overview.js`, `src/analysis.js`, `src/data.js` — page-specific presentation and interactions.
+- `scripts/build-pages.py` — builds all pages from the shared sources, preserving the embedded dataset exactly.
+
+Edit the source files, then regenerate:
+
+```bash
+python3 scripts/build-pages.py
+```
+
+Do not edit generated HTML directly. `analysis.html` supplies the authoritative embedded dataset to the builder. Keep element IDs stable: scripts use them to connect controls and results. Formatting and translation changes do not alter model calculations.
+
+To add a page, create `src/pages/<name>.html`, register its title, section, data requirement and JavaScript sources in `PAGES` in `scripts/build-pages.py`, and add its section/subsection link in `src/templates/base.html`. Existing analysis pages can be grouped under additional sections without duplicating the shared layout.
+
+To add an interface phrase, use `data-i18n="English phrase"` in a template or `t('English phrase')` in JavaScript and add its Italian translation to `ITALIAN` in `src/site.js`. Use `number()` and `displayDate()` for displayed values. CSV schemas and numeric values remain locale-independent for reproducibility.
+
+If the schedule model, canonical club-name map or historical data changes, rebuild calibration scores **before** building pages:
+
+```bash
+node scripts/calibrate-priors.cjs
+python3 scripts/build-pages.py
+```
+
+The builder rejects stale calibration inputs using SHA-256 fingerprints. Live snapshot updates within the existing season do not alter historical calibration inputs.
 
 ## Refreshing the embedded snapshot
 
-Each page ships with a current-season snapshot baked into its `<script id="embedded-data">`. To bring it up to date (e.g. after a round's results are in), use the helper script:
+Both analyses and the data page contain the same current-season snapshot. They check for updates on load and hourly while open, with a CDN fallback. Failed or incomplete feeds retain the last valid snapshot. Matches played defaults to the minimum club game count; refreshing preserves visitor-selected seasons, manual match counts and benchmark points.
+
+To refresh the saved snapshot:
 
 ```bash
-# 1) auto-download the latest results and update both HTML files:
 python3 scripts/update-embed.py --fetch
-
-# 2) or, if you prefer to control the download yourself:
-curl -sSL -o results.csv https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv
+# Or use an already downloaded Open Matchday CSV:
 python3 scripts/update-embed.py results.csv
+python3 scripts/build-pages.py --check
 ```
 
-What it does:
-- Reads the Open Matchday CSV (`date,home,away,ft_home,ft_away`) — the same format the pages fetch live.
-- Canonicalises team names (so `Internazionale` becomes `Inter`, etc.) so the live spellings match the historical data.
-- Keeps completed results up to today, requires exactly 20 clubs, and writes the `[date, homeIdx, awayIdx, homeGoals, awayGoals]` match list. Validates calendar dates, scores and canonical fixture uniqueness; future fixtures without scores are skipped.
-- Rewrites **only** the current-season (`y` = 2026) object and the top-level `retrieved` date in `index.html` and `analysis.html`. Historical seasons, the `excluded` list and the `sources` list are left byte-for-byte untouched (the script verifies this and refuses to write otherwise).
-- Validates both pages before writing either. Rejects incomplete or older snapshots, unexpected club rosters, missing columns, invalid dates, duplicate fixtures and altered history. Stages both outputs and restores originals on recoverable replacement errors. A process or power interruption between file replacements may require rerunning the updater.
+The updater validates dates, scores, canonical team identities, fixture uniqueness, roster consistency and snapshot completeness before writing. It updates **overview.html, analysis.html and data.html**, preserving historical seasons, source metadata, exclusions and other page content. All files validate before any replacement; recoverable replacement errors restore the originals. A power/process interruption between file replacements may require rerunning the updater. Commit all three updated pages together.
 
-Notes:
-- The pages self-update hourly while open. **Matches (M)** defaults to the minimum games played by any club in the embedded current-season snapshot. A successful refresh updates that default while the current season is selected, unless the visitor has edited M. Selected seasons and manual test points are preserved. Run the updater and push to refresh the embedded fallback for visitors.
-- Requires Python 3. Run `python3 scripts/update-embed.py --help` for the usage text.
-- After running it, commit the two HTML files and push to update the live site.
+## Data provenance
 
+Historical results: [engsoccerdata](https://github.com/jalapic/engsoccerdata), James P. Curley (source credit: non-commercial use). The 2025–26 season comes from [Openfootball](https://github.com/openfootball/italy), credited as public-domain data in the archive. The current 2026–27 feed is from [Open Matchday contributors](https://github.com/oladeeayo/open-matchday); third-party results, not an official league feed.
 
-## Editing guide
+Raw points use `3W + D` in every era. Deductions, title awards and official head-to-head tie-breaks are not reconstructed. Excluded seasons and reasons appear on the data page.
 
-See the comments at the top of `index.html`:
-1. Appearance — edit the CSS block.
-2. Visible descriptions and labels — edit the HTML below.
-3. Embedded dataset — leave unchanged when editing descriptions.
-4. App logic — edit `src/common.js`, `src/overview.js`, `src/analysis.js`, or `src/schedule.js`, then run `python3 scripts/build-pages.py`. If the schedule model, canonical club-name map or historical results change, first run `node scripts/calibrate-priors.cjs` to refresh cached calibration scores. Generated wording lives in the rendering functions. Do not edit the generated inline JavaScript directly.
+## Schedule adjustment
 
-Keep element IDs unchanged. The file remains a single standalone HTML page suitable for static hosting.
+Both views retain positions from the raw reconstructed table. They use the same regularized Bradley–Terry–Davidson model for wins, draws and home advantage. Corrections compare expected points on a balanced opponent/venue mix against the club's actual first-M fixtures.
 
+**Using latest results** reassesses earlier fixtures using all available season results. **Using results before each match** fits strictly earlier dates with a fixed preseason prior. Historical priors and rolling settings use completed earlier seasons only. Corrections are estimates in points, not causal effects or confidence levels. The overview's outlined blue markers and the comparison chart's dashed blue line preserve the selected clubs' unadjusted points.
+
+The public explanation is `methodology.html`. The detailed technical specification and literature review remain in [docs/schedule-adjustment.md](docs/schedule-adjustment.md).
 
 ## Validation
 
-No third-party packages are required. Use a recent Node.js release (Node 18 or later) and Python 3.10 or later:
+Use Node.js 18+ and Python 3.10+; no third-party test packages are required:
 
 ```bash
 python3 scripts/build-pages.py --check
@@ -71,10 +87,13 @@ node --test tests/*.test.cjs
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-The JavaScript checks run the actual inline page scripts with a small simulated DOM and mocked feeds. They cover snapshot validation, control preservation, missing positions, hypothetical points and evidence headers. Recorded baseline hashes preserve raw tables and comparisons; schedule-model tests check derivatives, balanced schedules, early-season stability and information cutoffs. Browser layout and live feed availability require separate checks.
+Tests cover model derivatives, temporal cutoffs, priors, rolling calibration, snapshot validation/rollback, raw-method preservation, cross-view schedule-adjustment parity, CSVs, language/theme persistence, translation coverage, navigation links, unique IDs and shared datasets. The Node tests use a small simulated DOM; responsive layout, dropdown interaction and actual browser behaviour need browser checks too.
 
-## Schedule adjustment
+For reproducible forecasting diagnostics:
 
-Both adjusted modes use a regularized Bradley–Terry–Davidson model with wins, draws and home advantage. Each club’s raw points are corrected by the difference between model-expected points against a balanced opponent/venue mix and its actual first-M fixtures. **Using latest results** fits all available season results and reassesses earlier matches; **Using results before each match** refits before each date using strictly earlier dates. Before each season, prior settings are selected using predictions from the latest ten completed earlier seasons, with a conservative fallback when fewer than three usable seasons are available. The settings stay fixed during that season. Both methods start from earlier completed seasons when available, with extra uncertainty for season-to-season changes and broader starting beliefs for clubs absent from the previous roster. Missing history falls back to equal starting ratings. Corrections are measured in points and do not depend on the comparison cohort. These are model-based descriptive estimates, not causal effects or confidence levels.
+```bash
+node scripts/validate-schedule.cjs
+node scripts/validate-priors.cjs
+```
 
-See [the statistical review, literature comparison and method specification](docs/schedule-adjustment.md). Run `node scripts/validate-schedule.cjs` for a reproducible pre-match predictive diagnostic and shrinkage sensitivity checks. Run `node scripts/validate-priors.cjs` to reproduce rolling-prior selection and early-season comparisons with neutral and fixed-setting priors.
+These are historical benchmarks examined during model development, not pristine untouched test sets.

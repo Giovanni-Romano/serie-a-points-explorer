@@ -1,0 +1,325 @@
+// Shared presentation, translation and preference handling. Calculations live separately.
+const ITALIAN = {
+  "Main navigation": "Navigazione principale",
+  "Comparison settings": "Impostazioni del confronto",
+  Contents: "Indice",
+  "Archive summary": "Riepilogo dell’archivio",
+  "Position {position} after {matches} matches":
+    "Posizione {position} dopo {matches} partite",
+  "Serie A Observatory": "Osservatorio Serie A",
+  "Football, in perspective": "Il calcio, in prospettiva",
+  "Historical points": "Punti nella storia",
+  "League overview": "Panoramica del campionato",
+  "Position comparison": "Confronto per posizione",
+  Methods: "Metodi",
+  "Data & sources": "Dati e fonti",
+  "Equal-games tables": "Classifiche a parità di partite",
+  "Schedule adjustment": "Correzione per il calendario",
+  "Historical priors": "Informazioni dalle stagioni precedenti",
+  Validation: "Validazione",
+  "Archive coverage": "Copertura dell’archivio",
+  "Sources & credits": "Fonti e riconoscimenti",
+  "Skip to content": "Vai al contenuto",
+  "Open navigation": "Apri il menu",
+  "Close navigation": "Chiudi il menu",
+  "Switch to dark theme": "Attiva il tema scuro",
+  "Switch to light theme": "Attiva il tema chiaro",
+  Language: "Lingua",
+  "Independent football analysis": "Analisi indipendente del calcio",
+  "Explore the archive": "Esplora l’archivio",
+  "Read the methods": "Scopri i metodi",
+  Explore: "Esplora",
+  "Choose your perspective": "Scegli il tuo punto di vista",
+  "Two ways to put a league table in context.":
+    "Due modi per leggere una classifica nel suo contesto.",
+  "All positions, one view.": "Tutte le posizioni, una prospettiva.",
+  "One position, a closer look.": "Una posizione, più in dettaglio.",
+  "Compare every place in the table with past seasons, with or without a schedule adjustment.":
+    "Confronta ogni posizione in classifica con le stagioni passate, con o senza correzione per il calendario.",
+  "Explore the distribution, the historical evidence and a points benchmark of your own.":
+    "Esplora la distribuzione, i dati storici e una soglia di punti scelta da te.",
+  "Open league overview": "Apri la panoramica",
+  "Open position comparison": "Apri il confronto",
+  "A transparent view of the game.": "Un’analisi trasparente del gioco.",
+  "Every result starts with a question. Every comparison comes with its assumptions. Explore how the tables are reconstructed, how schedules are adjusted, and what the numbers can—and cannot—tell us.":
+    "Ogni risultato nasce da una domanda. Ogni confronto ha le sue ipotesi. Scopri come ricostruiamo le classifiche, come correggiamo il calendario e cosa possono dirci i numeri.",
+  "Included seasons": "Stagioni incluse",
+  "From the first national league": "Dall’inizio del girone unico",
+  "Latest season in the archive": "Ultima stagione nell’archivio",
+  "Three points for every win, across every era.":
+    "Tre punti per ogni vittoria, in tutte le epoche.",
+  "See every club’s points in the context of earlier seasons, after the same number of matches.":
+    "Leggi i punti di ogni squadra nel contesto delle stagioni passate, dopo lo stesso numero di partite.",
+  "How unusual are the points at a particular position? Compare a season or test your own benchmark.":
+    "Quanto sono insoliti i punti a una certa posizione? Confronta una stagione o prova una soglia scelta da te.",
+  "Matches played": "Partite giocate",
+  "Per club": "Per squadra",
+  "Season in focus": "Stagione in esame",
+  Positions: "Posizioni",
+  "Example: 1, 4–6, 20": "Esempio: 1, 4–6, 20",
+  "League position": "Posizione in classifica",
+  "Benchmark points": "Soglia di punti",
+  "Optional; leave empty for the selected club":
+    "Facoltativa; lascia vuoto per usare i punti della squadra",
+  Automatic: "Automatica",
+  "Historical period": "Periodo storico",
+  "All available seasons": "Tutte le stagioni disponibili",
+  "Since 1994–95": "Dal 1994–95",
+  "Since 2004–05": "Dal 2004–05",
+  "League format": "Formato del campionato",
+  "All formats": "Tutti i formati",
+  "20 clubs": "20 squadre",
+  "18 clubs": "18 squadre",
+  "16 clubs": "16 squadre",
+  "No adjustment": "Nessuna correzione",
+  "Using latest results": "Con i risultati più recenti",
+  "Using results before each match": "Con i risultati precedenti alla partita",
+  "Check for updates": "Controlla aggiornamenti",
+  "About these comparisons": "Come leggere i confronti",
+  "Historical seasons": "Stagioni storiche",
+  "Unadjusted points": "Punti non corretti",
+  "Adjusted points": "Punti corretti",
+  Points: "Punti",
+  Position: "Posizione",
+  Club: "Squadra",
+  Season: "Stagione",
+  Correction: "Correzione",
+  "Correction (pts)": "Correzione (punti)",
+  "More points": "Più punti",
+  "Same points": "Stessi punti",
+  "Fewer points": "Meno punti",
+  Clubs: "Squadre",
+  "W–D–L": "V–N–P",
+  "Season details": "La stagione in dettaglio",
+  "Position-by-position comparison": "Confronto posizione per posizione",
+  "Historical evidence": "Dati storici del confronto",
+  "Download CSV": "Scarica CSV",
+  "Points by league position": "Punti per posizione in classifica",
+  "Points through time": "I punti nel tempo",
+  "Distribution across seasons": "Distribuzione tra le stagioni",
+  Mean: "Media",
+  Median: "Mediana",
+  Mode: "Moda",
+  Range: "Intervallo",
+  "Sample size": "Numero di stagioni",
+  "At or below the benchmark": "Punti uguali o inferiori",
+  "At or above the benchmark": "Punti uguali o superiori",
+  "Hypothetical benchmark": "Soglia ipotetica",
+  "Observed club": "Squadra in esame",
+  "No archived club": "Squadra non disponibile",
+  "Raw-table position": "Posizione nella classifica non corretta",
+  "Model-based estimate": "Stima basata su un modello",
+  "Method & assumptions": "Metodo e ipotesi",
+  "Data coverage": "Copertura dei dati",
+  "Updated results, clearly sourced.":
+    "Risultati aggiornati, fonti trasparenti.",
+  "Know what is included, where it comes from and how it is refreshed.":
+    "Scopri cosa è incluso, da dove provengono i dati e come vengono aggiornati.",
+  "Understand the comparison.": "Comprendere il confronto.",
+  "The definitions, assumptions and checks behind every chart.":
+    "Definizioni, ipotesi e verifiche alla base di ogni grafico.",
+  "Match results": "Risultati delle partite",
+  "Current snapshot": "Dati della stagione in corso",
+  "Latest available result": "Ultimo risultato disponibile",
+  "Checking for updates…": "Controllo degli aggiornamenti…",
+  "No completed results": "Nessun risultato completo",
+  "Archive includes {seasons} seasons and {matches} results.":
+    "L’archivio include {seasons} stagioni e {matches} risultati.",
+  "{matches} results through {date} · {min}–{max} matches per club":
+    "{matches} risultati fino al {date} · {min}–{max} partite per squadra",
+  "Latest results checked {time}.": "Ultimo controllo: {time}.",
+  "Updates unavailable. Showing the saved snapshot.":
+    "Aggiornamenti non disponibili. Sono mostrati i dati salvati.",
+  "Snapshot: {coverage}. Checking for updates…":
+    "Dati salvati: {coverage}. Controllo degli aggiornamenti…",
+  "{season} · after {matches} matches per club":
+    "{season} · dopo {matches} partite per squadra",
+  "Points after {matches} matches": "Punti dopo {matches} partite",
+  "{count} historical seasons · target season excluded":
+    "{count} stagioni storiche · esclusa la stagione in esame",
+  "{club} · {points} unadjusted points after {matches} matches":
+    "{club} · {points} punti non corretti dopo {matches} partite",
+  "Testing a hypothetical benchmark of {points} points.":
+    "Confronto con una soglia ipotetica di {points} punti.",
+  "Historical shares at the same raw-table position; they are descriptive comparisons, not probabilities of future results.":
+    "Quote storiche alla stessa posizione nella classifica non corretta: sono confronti descrittivi, non probabilità di risultati futuri.",
+  "Each dot is a historical season. Positions follow the unadjusted table in every mode.":
+    "Ogni punto rappresenta una stagione storica. Le posizioni seguono sempre la classifica non corretta.",
+  "Historical points by season": "Punti storici per stagione",
+  "Points at each league position by season":
+    "Punti per posizione nelle stagioni storiche",
+  "Year the season began": "Anno di inizio della stagione",
+  points: "punti",
+  "adjusted points": "punti corretti",
+  "unadjusted points": "punti non corretti",
+  "observed target season": "stagione in esame",
+  Benchmark: "Soglia",
+  "{club}: {points} unadjusted points": "{club}: {points} punti non corretti",
+  "{club} ({season}; {points} {unit})": "{club} ({season}; {points} {unit})",
+  "Orange line: benchmark; dashed blue line: the selected club’s unadjusted points.":
+    "Linea arancione: soglia; linea blu tratteggiata: punti non corretti della squadra in esame.",
+  "Orange line: selected benchmark.": "Linea arancione: soglia selezionata.",
+  "The benchmark and the observed club are shown separately.":
+    "La soglia e i punti della squadra sono mostrati separatamente.",
+  "Enter a whole number of matches between 1 and 42 and valid positions between 1 and 20.":
+    "Inserisci un numero intero di partite tra 1 e 42 e posizioni valide tra 1 e 20.",
+  "No comparison is available for these filters. Try fewer matches or a broader historical period.":
+    "Nessun confronto disponibile con questi filtri. Prova con meno partite o un periodo storico più ampio.",
+  "Check the position, matches played and benchmark points. The benchmark must be between 0 and three times the matches played.":
+    "Controlla posizione, partite e soglia di punti. La soglia deve essere compresa tra zero e tre volte le partite giocate.",
+  "Schedule adjustment needs the archived club’s first M fixtures. Choose no adjustment to test points without an archived schedule.":
+    "La correzione richiede le prime M partite della squadra in archivio. Scegli nessuna correzione per provare una soglia senza un calendario disponibile.",
+  "The schedule estimate could not be calculated. Choose no adjustment or try another season.":
+    "Non è stato possibile calcolare la correzione. Scegli nessuna correzione o un’altra stagione.",
+  "Missing wartime seasons are not filled. Excluded seasons are listed below.":
+    "Le stagioni di guerra mancanti non sono ricostruite. Le stagioni escluse sono elencate sotto.",
+  "Excluded seasons": "Stagioni escluse",
+  "a club appears more than once on a date":
+    "una squadra compare più volte nella stessa data",
+  "multi-stage wartime format": "formato di guerra a più fasi",
+  "duplicate directed home/away pairings":
+    "partite con la stessa squadra di casa e in trasferta duplicate",
+  "370 fixtures; expected 380 for 20 teams":
+    "370 partite; ne erano previste 380 per 20 squadre",
+  "390 fixtures; expected 506 for 23 teams":
+    "390 partite; ne erano previste 506 per 23 squadre",
+  "348 fixtures; expected 600 for 25 teams":
+    "348 partite; ne erano previste 600 per 25 squadre",
+  "Independent project. Reconstructed points, not official sanction-adjusted standings.":
+    "Progetto indipendente. Punti ricostruiti, non classifiche ufficiali con penalizzazioni.",
+  "Built for exploration. Read the assumptions before drawing conclusions.":
+    "Pensato per esplorare. Leggi le ipotesi prima di trarre conclusioni.",
+  "JavaScript is required for the interactive analyses and preference controls.":
+    "JavaScript è necessario per le analisi interattive e i controlli delle preferenze.",
+};
+let siteLanguage = document.documentElement.lang === "it" ? "it" : "en";
+function t(text, values = {}) {
+  const translated = siteLanguage === "it" ? (ITALIAN[text] ?? text) : text;
+  return translated.replace(/\{(\w+)\}/g, (_, key) =>
+    String(values[key] ?? `{${key}}`),
+  );
+}
+function number(value, decimals = 0) {
+  return new Intl.NumberFormat(siteLanguage === "it" ? "it-IT" : "en-GB", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+}
+function displayDate(value) {
+  return new Intl.DateTimeFormat(siteLanguage === "it" ? "it-IT" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(value + "T12:00:00Z"));
+}
+function setTheme(theme, persist = true) {
+  document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+  if (persist) {
+    try {
+      localStorage.setItem(
+        "serie-a-observatory.theme",
+        document.documentElement.dataset.theme,
+      );
+    } catch {}
+  }
+  const button = document.getElementById("theme-toggle");
+  if (button)
+    button.setAttribute(
+      "aria-label",
+      t(
+        document.documentElement.dataset.theme === "dark"
+          ? "Switch to light theme"
+          : "Switch to dark theme",
+      ),
+    );
+}
+function setLanguage(language, render = true) {
+  siteLanguage = language === "it" ? "it" : "en";
+  document.documentElement.lang = siteLanguage;
+  try {
+    localStorage.setItem("serie-a-observatory.language", siteLanguage);
+  } catch {}
+  for (const element of document.querySelectorAll("[data-i18n]"))
+    element.textContent = t(element.dataset.i18n);
+  for (const element of document.querySelectorAll("[data-i18n-placeholder]"))
+    element.setAttribute("placeholder", t(element.dataset.i18nPlaceholder));
+  for (const element of document.querySelectorAll("[data-i18n-label]"))
+    element.setAttribute("aria-label", t(element.dataset.i18nLabel));
+  for (const element of document.querySelectorAll("[data-language-block]"))
+    element.hidden = element.dataset.languageBlock !== siteLanguage;
+  for (const button of document.querySelectorAll("[data-language]"))
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.language === siteLanguage),
+    );
+  const mobileMenu = document.getElementById("mobile-menu");
+  if (mobileMenu)
+    mobileMenu.setAttribute(
+      "aria-label",
+      t(
+        mobileMenu.getAttribute("aria-expanded") === "true"
+          ? "Close navigation"
+          : "Open navigation",
+      ),
+    );
+  document.title =
+    t(document.body.dataset.pageTitle) + " — " + t("Serie A Observatory");
+  setTheme(document.documentElement.dataset.theme, false);
+  if (render && typeof draw === "function") draw();
+  if (render && typeof renderDataPage === "function") renderDataPage();
+  if (render && typeof updateCoverage === "function") updateCoverage();
+  if (render && typeof updateFeedStatus === "function") updateFeedStatus();
+}
+function initializeSite() {
+  setLanguage(siteLanguage, false);
+  if (window.location?.hash)
+    requestAnimationFrame(() =>
+      document
+        .getElementById(decodeURIComponent(window.location.hash.slice(1)))
+        ?.scrollIntoView(),
+    );
+  for (const button of document.querySelectorAll("[data-language]"))
+    button.addEventListener("click", () =>
+      setLanguage(button.dataset.language),
+    );
+  document
+    .getElementById("theme-toggle")
+    ?.addEventListener("click", () =>
+      setTheme(
+        document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+      ),
+    );
+  const menu = document.getElementById("mobile-menu");
+  const nav = document.getElementById("main-nav");
+  menu?.addEventListener("click", () => {
+    const open = menu.getAttribute("aria-expanded") !== "true";
+    menu.setAttribute("aria-expanded", String(open));
+    menu.setAttribute(
+      "aria-label",
+      t(open ? "Close navigation" : "Open navigation"),
+    );
+    nav.classList.toggle("is-open", open);
+  });
+  for (const group of document.querySelectorAll(".nav-group"))
+    group.addEventListener("toggle", () => {
+      if (group.open)
+        for (const other of document.querySelectorAll(".nav-group"))
+          if (other !== group) other.open = false;
+    });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".nav-group"))
+      for (const group of document.querySelectorAll(".nav-group"))
+        group.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      for (const group of document.querySelectorAll(".nav-group"))
+        group.open = false;
+      nav?.classList.remove("is-open");
+      menu?.setAttribute("aria-expanded", "false");
+      menu?.setAttribute("aria-label", t("Open navigation"));
+    }
+  });
+}
+document.addEventListener("DOMContentLoaded", initializeSite);

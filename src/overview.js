@@ -1,16 +1,22 @@
-function showError() {
-  $("chart-error").textContent =
-    "This plot cannot be computed because one or more input values are invalid. Check the Matches (M), Positions, target season, historical cohort and league-size inputs, then try again.";
+let lastOverview = null;
+function showError(
+  message = t(
+    "Enter a whole number of matches between 1 and 42 and valid positions between 1 and 20.",
+  ),
+) {
+  $("chart-error").textContent = message;
   $("chart-error").hidden = false;
   $("chart").style.display = "none";
-  $("results-title").textContent = "";
+  $("results-title").textContent = t("Points by league position");
+  $("overview-rows").innerHTML = "";
+  $("export").disabled = true;
+  lastOverview = null;
 }
-
 function parsePositions(text) {
   const positions = new Set();
   if (!text.trim()) return positions;
   for (const token of text.split(",")) {
-    const match = token.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    const match = token.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
     if (!match) throw Error("Invalid position range");
     const start = Number(match[1]),
       end = Number(match[2] ?? match[1]);
@@ -21,22 +27,24 @@ function parsePositions(text) {
   }
   return positions;
 }
-
-function calculateOverview(matches, year, selectedPositions) {
+function calculateOverview(matches, year, selectedPositions, scheduleMode = 0) {
   const season = DATA.seasons.find((season) => season.y === year);
-  const standings = season && buildTable(season, matches);
+  const standings = season && adjustedTable(season, matches, scheduleMode);
   if (!standings) return null;
   const positions = selectedPositions.size
     ? [...selectedPositions].sort((a, b) => a - b)
     : Array.from({ length: standings.length }, (_, index) => index + 1);
   const keep = (club) => positions.includes(club.pos);
+  const point = (club, index, year) => ({
+    pos: index + 1,
+    name: club.name,
+    raw: club.p,
+    correction: scheduleMode ? club.correction : 0,
+    p: club.p + (scheduleMode ? club.correction : 0),
+    year,
+  });
   const target = standings
-    .map((club, index) => ({
-      pos: index + 1,
-      name: club.name,
-      p: club.p,
-      year,
-    }))
+    .map((club, index) => point(club, index, year))
     .filter(keep);
   const historical = [];
   const era = Number($("era").value),
@@ -48,244 +56,248 @@ function calculateOverview(matches, year, selectedPositions) {
       (leagueSize && historicalSeason.teams.length !== leagueSize)
     )
       continue;
-    const historicalTable = buildTable(historicalSeason, matches);
-    if (!historicalTable) continue;
-    historicalTable.forEach((club, index) => {
-      const point = {
-        pos: index + 1,
-        name: club.name,
-        p: club.p,
-        year: historicalSeason.y,
-      };
-      if (keep(point)) historical.push(point);
-    });
+    const table = adjustedTable(historicalSeason, matches, scheduleMode);
+    if (table)
+      table.forEach((club, index) => {
+        const entry = point(club, index, historicalSeason.y);
+        if (keep(entry)) historical.push(entry);
+      });
   }
   if (!historical.length && !target.length) return null;
   return { positions, target, historical };
 }
-
-function calculatePercentages(positions, target, historical) {
-  return positions.map((p) => {
-    let targetPoints = (target.find((d) => d.pos === p) || {}).p,
-      positionHistory = historical.filter((d) => d.pos === p),
-      n = positionHistory.length,
-      greaterCount = positionHistory.filter((d) => d.p > targetPoints).length,
-      equalCount = positionHistory.filter((d) => d.p === targetPoints).length,
-      lessCount = positionHistory.filter((d) => d.p < targetPoints).length;
-    return Number.isFinite(targetPoints) && n
-      ? [greaterCount / n, equalCount / n, lessCount / n]
-      : [null, null, null];
+function calculatePercentages(positions, target, historical, scheduleMode = 0) {
+  const epsilon = scheduleMode ? 1e-9 : 0;
+  return positions.map((position) => {
+    const points = target.find((club) => club.pos === position)?.p;
+    const past = historical.filter((club) => club.pos === position);
+    if (!Number.isFinite(points) || !past.length) return [null, null, null];
+    return [
+      past.filter((club) => club.p > points + epsilon).length / past.length,
+      past.filter((club) => Math.abs(club.p - points) <= epsilon).length /
+        past.length,
+      past.filter((club) => club.p < points - epsilon).length / past.length,
+    ];
   });
 }
-
-function renderPercentageTable(
-  positions,
-  target,
-  historical,
-  x,
-  plotLeft,
-  plotRight,
+function renderOverview(
+  { positions, target, historical },
+  matches,
+  scheduleMode = 0,
 ) {
-  let svg = "";
-  let positionX = positions.map((p) => x(p)),
-    infinity = 1 / 0,
-    cellWidth = 56,
-    cellBounds = positions.map((p, j) => {
-      let leftDistance = j ? positionX[j] - positionX[j - 1] : infinity,
-        rightDistance =
-          j === positions.length - 1
-            ? infinity
-            : positionX[j + 1] - positionX[j],
-        half = Math.max(
-          0,
-          Math.min(cellWidth / 2, leftDistance / 2, rightDistance / 2),
-        );
-      return [positionX[j] - half, positionX[j] + half];
-    }),
-    percentages = calculatePercentages(positions, target, historical),
-    tableLeft = 16,
-    tableTop = 628,
-    rowHeight = 25,
-    tableRight = cellBounds[positions.length - 1][1],
-    mixColor = (p, t) =>
-      p > 50
-        ? "rgb(255,255,255)"
-        : "rgb(" +
-          [0, 1, 2]
-            .map((k) => Math.round(t[k] + ((255 - t[k]) * p) / 50))
-            .join(",") +
-          ")";
-  for (let r = 0; r < 3; r++) {
-    for (let j = 0; j < positions.length; j++) {
-      let v = percentages[j][r],
-        percent = v === null ? -1 : Math.round(v * 100),
-        background =
-          r === 1 || v === null
-            ? "#ffffff"
-            : r === 0
-              ? mixColor(percent, [192, 57, 43])
-              : mixColor(percent, [41, 128, 185]);
-      svg += `<rect x="${cellBounds[j][0]}" y="${tableTop + r * rowHeight}" width="${cellBounds[j][1] - cellBounds[j][0]}" height="${rowHeight}" fill="${background}"/>`;
-    }
-  }
-  svg += `<rect x="${tableLeft}" y="${tableTop}" width="${tableRight - tableLeft}" height="${3 * rowHeight}" fill="none" stroke="#999"/>`;
-  svg += `<line x1="${tableLeft}" x2="${tableRight}" y1="${tableTop + rowHeight}" y2="${tableTop + rowHeight}" stroke="#999"/><line x1="${tableLeft}" x2="${tableRight}" y1="${tableTop + 2 * rowHeight}" y2="${tableTop + 2 * rowHeight}" stroke="#999"/>`;
-  for (let j = 0; j < positions.length; j++)
-    svg += `<line x1="${cellBounds[j][0]}" x2="${cellBounds[j][0]}" y1="${tableTop}" y2="${tableTop + 3 * rowHeight}" stroke="#999"/><line x1="${cellBounds[j][1]}" x2="${cellBounds[j][1]}" y1="${tableTop}" y2="${tableTop + 3 * rowHeight}" stroke="#999"/>`;
-  for (let r = 0; r < 3; r++) {
-    svg += `<text x="${(tableLeft + cellBounds[0][0]) / 2}" y="${tableTop + r * rowHeight + 17}" font-size="13" text-anchor="middle" fill="#183329">${[">", "=", "<"][r]}</text>`;
-    for (let j = 0; j < positions.length; j++) {
-      let v = percentages[j][r],
-        percent = v === null ? -1 : Math.round(v * 100);
-      svg += `<text x="${positionX[j]}" y="${tableTop + r * rowHeight + 17}" font-size="12" text-anchor="middle" fill="#183329">${v === null ? "–" : percent + "%"}</text>`;
-    }
-  }
-  svg += `<text x="${(plotLeft + plotRight) / 2}" y="724" font-size="12" text-anchor="middle" fill="#52645b">% of historical seasons at this position with more, equal or fewer points than the target season's team</text>`;
-  return svg;
-}
-
-function renderOverview({ positions, target, historical }, matches) {
+  const left = 64,
+    right = 978,
+    top = 28,
+    bottom = 492;
   const minPosition = positions[0],
-    maxPosition = positions.at(-1),
-    m = matches;
-  let allPoints = historical.map((d) => d.p).concat(target.map((d) => d.p)),
-    minPoints = Math.max(-1, Math.min(...allPoints) - 4),
-    maxPoints = Math.max(...allPoints) + 1,
-    plotLeft = 66,
-    plotRight = 970,
-    plotTop = 45,
-    plotBottom = 560,
-    horizontalPadding = 40,
-    round = Math.round,
-    x = (v) =>
-      minPosition === maxPosition
-        ? round((plotLeft + plotRight) / 2)
-        : round(
-            plotLeft +
-              horizontalPadding +
-              ((v - (minPosition - 0.35)) / (maxPosition - minPosition + 0.7)) *
-                (plotRight -
-                  horizontalPadding -
-                  (plotLeft + horizontalPadding)),
-          ),
-    y = (v) =>
-      round(
-        plotBottom -
-          ((v - minPoints) / (maxPoints - minPoints)) * (plotBottom - plotTop),
-      ),
-    svg = "";
-  let span = maxPoints - minPoints,
-    gridStep = span <= 8 ? 1 : 2,
-    labelStep = span <= 8 ? 1 : span <= 16 ? 2 : 4;
-  for (
-    let v = Math.ceil(minPoints / gridStep) * gridStep;
-    v <= maxPoints;
-    v += gridStep
-  ) {
-    let gridY = y(v);
-    svg +=
-      `<line x1="${plotLeft}" x2="${plotRight}" y1="${gridY}" y2="${gridY}" stroke="#e6e8e6"/>` +
-      (v % labelStep === 0
-        ? `<text x="${plotLeft - 20}" y="${gridY + 4}" font-size="13" text-anchor="end">${v}</text>`
-        : "");
+    maxPosition = positions.at(-1);
+  const values = [...historical, ...target].map((club) => club.p);
+  if (scheduleMode) values.push(...target.map((club) => club.raw));
+  const minPoints = scheduleMode
+    ? Math.min(...values) - 2
+    : Math.max(0, Math.min(...values) - 2);
+  const maxPoints = Math.max(...values) + 3;
+  const x = (position) =>
+    minPosition === maxPosition
+      ? (left + right) / 2
+      : left +
+        30 +
+        ((position - minPosition) / (maxPosition - minPosition)) *
+          (right - left - 60);
+  const y = (points) =>
+    bottom - ((points - minPoints) / (maxPoints - minPoints)) * (bottom - top);
+  let svg = "";
+  for (let index = 0; index <= 5; index++) {
+    const tick = minPoints + ((maxPoints - minPoints) * index) / 5;
+    const value = scheduleMode ? tick : Math.round(tick);
+    svg += `<line x1="${left}" x2="${right}" y1="${y(value)}" y2="${y(value)}" class="chart-grid"/><text x="${left - 14}" y="${y(value) + 4}" font-size="14" text-anchor="end">${number(value, scheduleMode ? 1 : 0)}</text>`;
   }
-  for (let p of positions) {
-    let gridX = x(p);
-    svg += `<line x1="${gridX}" x2="${gridX}" y1="${plotBottom}" y2="${plotBottom + 6}" stroke="#999"/><text x="${gridX}" y="${plotBottom + 20}" font-size="11" text-anchor="middle">${p}</text>`;
+  for (const position of positions)
+    svg += `<text x="${x(position)}" y="${bottom + 25}" text-anchor="middle" font-size="14">${position}</text>`;
+  svg += `<text x="${(left + right) / 2}" y="${bottom + 58}" text-anchor="middle" font-size="14">${t(scheduleMode ? "Raw-table position" : "League position")}</text><text x="${left}" y="16" font-size="13">${t(scheduleMode ? "Adjusted points" : "Points after {matches} matches", { matches })}</text>`;
+  const groups = new Map();
+  for (const club of historical) {
+    const key = club.pos + "|" + club.p;
+    const group = groups.get(key) || [];
+    group.push(club);
+    groups.set(key, group);
   }
-  svg += `<line x1="${plotLeft}" x2="${plotRight}" y1="${plotBottom}" y2="${plotBottom}" stroke="#183329"/>`;
-  svg += `<text x="${(plotLeft + plotRight) / 2}" y="${plotBottom + 42}" font-size="14" text-anchor="middle">League position</text><text x="16" y="${(plotTop + plotBottom) / 2}" font-size="14" text-anchor="middle" transform="rotate(-90 16 ${(plotTop + plotBottom) / 2})">Points after ${m} matches</text>`;
-  let separators = [minPosition - 0.5];
-  for (let j = 0; j < positions.length - 1; j++)
-    separators.push((positions[j] + positions[j + 1]) / 2);
-  separators.push(maxPosition + 0.5);
-  for (let v of separators) {
-    let separatorX = x(v);
-    svg += `<line x1="${separatorX}" x2="${separatorX}" y1="${plotTop}" y2="${plotBottom}" stroke="#183329" stroke-opacity="0.25" stroke-dasharray="4 5"/>`;
-  }
-  let pixelsPerPosition =
-      (plotRight - horizontalPadding - (plotLeft + horizontalPadding)) /
-      (maxPosition - minPosition + 0.7),
-    pointGroups = new Map(),
-    positionCounts = new Map();
-  for (let d of historical) {
-    let k = d.pos + "|" + d.p,
-      q = pointGroups.get(k) || [];
-    q.push(d);
-    pointGroups.set(k, q);
-    positionCounts.set(d.pos, (positionCounts.get(d.pos) || 0) + 1);
-  }
-  for (let q of pointGroups.values()) q.sort((a, b) => a.year - b.year);
-  let jitteredX = new Map();
-  for (let q of pointGroups.values()) {
-    let pos = +q[0].pos,
-      k = q.length,
-      r = k / (positionCounts.get(pos) || 1),
-      h = r > 0.95 ? 0.45 : 0.5,
-      w = 2 * h * r;
-    q.forEach((d, i) => {
-      let jitteredPosition = pos - h * r + (w * (i + 1)) / (k + 1);
-      jitteredX.set(d, x(pos) + (jitteredPosition - pos) * pixelsPerPosition);
+  const columnWidth =
+    minPosition === maxPosition
+      ? 100
+      : (right - left - 60) / (maxPosition - minPosition);
+  for (const group of groups.values()) {
+    group.sort((a, b) => a.year - b.year);
+    group.forEach((club, index) => {
+      const jitter =
+        group.length === 1
+          ? 0
+          : (index - (group.length - 1) / 2) *
+            Math.min(7, (columnWidth * 0.65) / group.length);
+      const tip = t("{club} ({season}; {points} {unit})", {
+        club: club.name,
+        season: label(club.year),
+        points: number(club.p, scheduleMode ? 1 : 0),
+        unit: t(scheduleMode ? "adjusted points" : "points"),
+      });
+      svg += `<circle cx="${x(club.pos) + jitter}" cy="${y(club.p)}" r="4.3" class="plot-historical" fill-opacity="0.36" data-tip="${escapeHTML(tip)}"/>`;
     });
   }
-  for (let d of historical)
-    svg += `<circle cx="${jitteredX.get(d)}" cy="${y(d.p)}" r="5" fill="#237c60" fill-opacity="0.22" stroke="#237c60" stroke-opacity="0.22" data-tip="${escapeHTML(d.name)} (${label(d.year)}; ${d.p} points)"></circle>`;
-  for (let d of target)
-    svg += `<circle cx="${x(d.pos)}" cy="${y(d.p)}" r="6" fill="#c0392b" stroke="#7f1d1a" stroke-width="1" data-tip="${escapeHTML(d.name)} (${label(d.year)}; ${d.p} points)"></circle>`;
-  svg += renderPercentageTable(
-    positions,
-    target,
-    historical,
-    x,
-    plotLeft,
-    plotRight,
-  );
+  for (const club of target) {
+    if (scheduleMode) {
+      const tip = t("{club}: {points} unadjusted points", {
+        club: club.name,
+        points: number(club.raw),
+      });
+      svg += `<line x1="${x(club.pos)}" x2="${x(club.pos)}" y1="${y(club.raw)}" y2="${y(club.p)}" stroke="var(--raw)" stroke-opacity="0.65"/><circle cx="${x(club.pos)}" cy="${y(club.raw)}" r="4" class="plot-raw" stroke-width="1.5" data-tip="${escapeHTML(tip)}"/>`;
+    }
+    const tip = t("{club} ({season}; {points} {unit})", {
+      club: club.name,
+      season: label(club.year),
+      points: number(club.p, scheduleMode ? 1 : 0),
+      unit: t(scheduleMode ? "adjusted points" : "points"),
+    });
+    svg += `<circle cx="${x(club.pos)}" cy="${y(club.p)}" r="5.7" class="plot-target" stroke="var(--surface)" stroke-width="1.2" data-tip="${escapeHTML(tip)}"/>`;
+  }
   $("chart").innerHTML = svg;
   wireTips($("chart"));
   $("chart").style.display = "";
   $("chart-error").hidden = true;
+  $("raw-legend").hidden = !scheduleMode;
 }
-
+function renderOverviewTable(model, scheduleMode) {
+  const { positions, target, historical } = model;
+  const headings = [
+    "Position",
+    "Club",
+    "Unadjusted points",
+    ...(scheduleMode ? ["Correction", "Adjusted points"] : []),
+    "More points",
+    "Same points",
+    "Fewer points",
+  ];
+  $("overview-head").innerHTML =
+    "<tr>" +
+    headings
+      .map(
+        (heading, index) =>
+          `<th${index === 1 ? ' class="club"' : ""}>${t(heading)}</th>`,
+      )
+      .join("") +
+    "</tr>";
+  const percentages = calculatePercentages(
+    positions,
+    target,
+    historical,
+    scheduleMode,
+  );
+  $("overview-rows").innerHTML = positions
+    .map((position, index) => {
+      const club = target.find((club) => club.pos === position);
+      const shares = percentages[index].map((value) =>
+        value === null ? "—" : number(value * 100) + "%",
+      );
+      return `<tr><td class="rank">${position}</td><td class="club">${club ? escapeHTML(club.name) : "—"}</td><td>${club ? number(club.raw) : "—"}</td>${scheduleMode ? `<td>${club ? signedPoints(club.correction) : "—"}</td><td class="points">${club ? number(club.p, 1) : "—"}</td>` : ""}${shares.map((value) => `<td>${value}</td>`).join("")}</tr>`;
+    })
+    .join("");
+}
 function draw() {
-  $("chart").innerHTML = "";
   const matches = Number($("m").value),
-    year = Number($("season").value);
-  if (!Number.isInteger(matches) || matches < 1 || matches > 42) {
+    year = Number($("season").value),
+    scheduleMode = Number($("sch").value);
+  $("chart").innerHTML = "";
+  if (
+    !Number.isInteger(matches) ||
+    matches < 1 ||
+    matches > 42 ||
+    ![0, 1, 2].includes(scheduleMode)
+  ) {
     showError();
     return;
   }
-  let selectedPositions;
+  let positions;
   try {
-    selectedPositions = parsePositions($("pos").value);
-  } catch (error) {
+    positions = parsePositions($("pos").value);
+  } catch {
     showError();
     return;
   }
-  const model = calculateOverview(matches, year, selectedPositions);
+  let model;
+  try {
+    model = calculateOverview(matches, year, positions, scheduleMode);
+  } catch {
+    showError(
+      t(
+        "The schedule estimate could not be calculated. Choose no adjustment or try another season.",
+      ),
+    );
+    return;
+  }
   if (!model) {
-    showError();
+    showError(
+      t(
+        "No comparison is available for these filters. Try fewer matches or a broader historical period.",
+      ),
+    );
     return;
   }
-  renderOverview(model, matches);
-  $("results-title").textContent =
-    `Points by league position after ${matches} matches — ${label(year)} in red`;
+  renderOverview(model, matches, scheduleMode);
+  renderOverviewTable(model, scheduleMode);
+  $("status").textContent = t("{season} · after {matches} matches per club", {
+    season: label(year),
+    matches,
+  });
+  $("results-title").textContent = t("Points by league position");
+  $("mode-label").textContent = scheduleModeName(scheduleMode);
+  $("export").disabled = false;
+  lastOverview = { model, matches, year, scheduleMode };
 }
-
-for (const id of ["m", "pos", "season", "era", "size"]) {
+function exportOverview() {
+  if (!lastOverview) return;
+  const { model, year, matches, scheduleMode } = lastOverview;
+  const shares = calculatePercentages(
+    model.positions,
+    model.target,
+    model.historical,
+    scheduleMode,
+  );
+  const rows = [
+    [
+      "season",
+      "matches",
+      "raw_table_position",
+      "club",
+      "raw_points",
+      "schedule_correction_points",
+      "displayed_points",
+      "historical_count",
+      "higher_share",
+      "equal_share",
+      "lower_share",
+      "schedule_mode",
+    ],
+  ];
+  model.positions.forEach((position, index) => {
+    const club = model.target.find((club) => club.pos === position);
+    rows.push([
+      label(year),
+      matches,
+      position,
+      club?.name || "",
+      club?.raw ?? "",
+      club?.correction ?? "",
+      club?.p ?? "",
+      model.historical.filter((club) => club.pos === position).length,
+      ...shares[index].map((value) => value ?? ""),
+      scheduleMode,
+    ]);
+  });
+  downloadCSV(rows, "serie-a-league-overview.csv");
+}
+for (const id of ["m", "pos", "season", "era", "size", "sch"])
   $(id).addEventListener("input", () => {
     draw();
-    try {
-      window.umami?.track("filter", {
-        tool: "overview",
-        m: $("m").value,
-        pos: $("pos").value,
-        season: $("season").value,
-        era: $("era").value,
-        size: $("size").value,
-      });
-    } catch (error) {
-      /* Analytics must not interrupt the tool. */
-    }
+    trackFilter("overview");
   });
-}
+$("export").onclick = exportOverview;
 initializePage();

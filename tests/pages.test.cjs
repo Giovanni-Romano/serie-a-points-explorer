@@ -5,7 +5,7 @@ const { loadPage } = require("./helpers.cjs");
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const settle = () => new Promise(setImmediate);
 
-for (const filename of ["index.html", "analysis.html"]) {
+for (const filename of ["overview.html", "analysis.html"]) {
   test(`${filename}: refresh rejects fewer completed results despite unplayed rows`, async () => {
     const page = loadPage(filename);
     await settle();
@@ -25,7 +25,7 @@ for (const filename of ["index.html", "analysis.html"]) {
     );
     assert.match(
       page.element("importstatus").textContent,
-      /Update unavailable/,
+      /Updates unavailable/,
     );
     assert.equal(page.element("refresh").disabled, false);
   });
@@ -57,8 +57,7 @@ for (const filename of ["index.html", "analysis.html"]) {
     assert.equal(page.element("season").value, "2025");
     assert.equal(page.element("m").value, "19");
     assert.equal(page.element("p").value, "0");
-    assert.match(page.element("importstatus").textContent, /Checked/);
-    assert.match(page.element("snapshot-coverage").textContent, /2026-11-29/);
+    assert.match(page.element("importstatus").textContent, /checked/);
   });
 
   test(`${filename}: CSV validation rejects bad dates, scores, fixtures and aliases`, () => {
@@ -83,7 +82,7 @@ for (const filename of ["index.html", "analysis.html"]) {
 }
 
 test("defaults use minimum club games, rather than average fixture count", () => {
-  const page = loadPage("index.html");
+  const page = loadPage("overview.html");
   assert.equal(
     page.run(
       'defaultMatches({teams:["A","B","C"], matches:[["2026-11-01",0,1,1,0],["2026-11-02",0,1,1,0]]})',
@@ -104,7 +103,7 @@ test("defaults use minimum club games, rather than average fixture count", () =>
 });
 
 test("overview rejects malformed ranges and shows unavailable comparisons for missing positions", () => {
-  const page = loadPage("index.html");
+  const page = loadPage("overview.html");
   for (const value of ["1-2-3", "1,,2", "1,", "0", "21", "4-2", "-1", "1.5"]) {
     page.context.positions = value;
     assert.throws(() => page.run("parsePositions(positions)"));
@@ -134,8 +133,8 @@ test("overview rejects malformed ranges and shows unavailable comparisons for mi
   page.element("pos").value = "17-20";
   page.run("draw()");
   assert.equal(
-    (page.element("chart").innerHTML.match(/>–<\/text>/g) || []).length,
-    12,
+    (page.element("overview-rows").innerHTML.match(/<tr>/g) || []).length,
+    4,
   );
 });
 
@@ -167,10 +166,10 @@ test("hypothetical points do not move or relabel the observed target dot", () =>
     assert.equal(model.points, 0);
     assert.ok(model.observedPoints > model.benchmark);
     page.run("draw()");
-    assert.match(page.element("result").innerHTML, /hypothetical/);
-    assert.match(page.element("result").innerHTML, /observed raw points/);
+    assert.match(page.element("result").innerHTML, /Hypothetical/);
+    assert.match(page.element("result").innerHTML, /Observed club/);
     assert.match(page.element("chart").innerHTML, /observed target season/);
-    assert.match(page.element("trend-legend").textContent, /hypothetical test/);
+    assert.match(page.element("status").textContent, /hypothetical benchmark/);
   }
   page.element("m").value = "43";
   page.run("draw()");
@@ -214,12 +213,9 @@ test("adjusted charts include an in-range raw team points line, independently of
     );
     const svg = page.element("chart").innerHTML;
     assert.match(svg, /id="raw-points-line"/);
-    assert.ok(svg.includes(`${target.name}: ${target.p} raw points`));
-    assert.match(page.element("trend-legend").textContent, /Dashed blue line:/);
-    assert.match(
-      page.element("trend-legend").textContent,
-      /adjusted hypothetical test/,
-    );
+    assert.ok(svg.includes(`${target.name}: ${target.p} unadjusted points`));
+    assert.match(page.element("trend-legend").textContent, /dashed blue line:/);
+    assert.match(page.element("trend-legend").textContent, /benchmark/);
   }
   page.run(
     'renderTrend({target:{name:"Club",p:100},benchmark:1,observedPoints:2,seasons:[{name:"Other",p:3,year:2025}]},2026,1)',
@@ -246,15 +242,12 @@ test("adjusted results flag model limits and require an archived schedule", () =
   page.element("sch").value = "2";
   page.run("draw()");
   assert.equal(page.element("schedule-note").hidden, false);
-  assert.match(page.element("schedule-note").textContent, /earlier dates/);
   assert.match(
     page.element("schedule-note").textContent,
-    /not confidence levels/,
+    /Model-based estimate/,
   );
-  assert.match(
-    page.element("result").innerHTML,
-    /Schedule correction \(points\)/,
-  );
+  assert.ok(page.html.includes('href="./methodology.html#adjustment"'));
+  assert.match(page.element("result").innerHTML, /Correction/);
   assert.doesNotMatch(
     page.element("result").innerHTML,
     /Mode \(adj\.\)|Schedule \(z/,
@@ -264,7 +257,7 @@ test("adjusted results flag model limits and require an archived schedule", () =
   page.run("draw()");
   assert.match(
     page.element("result").textContent,
-    /archived team's first M fixtures/,
+    /archived club’s first M fixtures/,
   );
   assert.equal(page.element("export").disabled, true);
   page.element("sch").value = "0";
