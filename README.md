@@ -7,6 +7,7 @@ A bilingual, theme-aware static website for historical Serie A analysis. Compare
 - `index.html` — home page and entry point to the sections.
 - `overview.html` — **Historical points → League overview**: all positions, historical distributions, optional schedule adjustment, a position-by-position comparison table and CSV export. This contains the analysis previously at `index.html`.
 - `analysis.html` — **Historical points → Position comparison**: one raw-table position, historical evidence, an optional points benchmark and CSV export. Its original URL is preserved.
+- `early-season.html` — **Historical points → Early-season signals**: pooled Pearson correlations for raw/pre-match-adjusted points and pooled Spearman correlations for standings, with final-season and remaining-match outcomes and optional individual-season curves.
 - `methodology.html` — **Methods**: reconstructed tables, schedule adjustment, the probability model, historical priors, validation and limitations. Results pages link here rather than repeating these descriptions.
 - `data.html` — **Data & sources**: archive coverage, current snapshot, source credits and excluded seasons.
 
@@ -27,7 +28,10 @@ All generated pages are standalone HTML files. No runtime framework, package ins
 - `src/common.js` — raw table reconstruction, CSV validation, refresh handling, tooltips and CSV downloads.
 - `src/schedule.js` — the shared schedule model used by **both** analyses.
 - `src/prior-calibration.js` — generated historical candidate scores for rolling selection of prior settings.
-- `src/overview.js`, `src/analysis.js`, `src/data.js` — page-specific presentation and interactions.
+- `src/early-season-math.js` — pooled correlation, tied-rank and historical-input calculations.
+- `src/early-season-data.js` — generated historical pre-match inputs, fingerprinted against the model, priors, canonical names, calculation source and completed archive.
+- `scripts/build-early-season.cjs` — rebuilds those inputs offline so visitors do not replay all model fits.
+- `src/overview.js`, `src/analysis.js`, `src/data.js`, `src/early-season.js` — page-specific presentation and interactions.
 - `scripts/build-pages.py` — builds all pages from the shared sources, preserving the embedded dataset exactly.
 
 Edit the source files, then regenerate:
@@ -46,6 +50,7 @@ If the schedule model, canonical club-name map or historical data changes, rebui
 
 ```bash
 node scripts/calibrate-priors.cjs
+node scripts/build-early-season.cjs
 python3 scripts/build-pages.py
 ```
 
@@ -77,6 +82,10 @@ Raw points use `3W + D` in every era. Deductions, title awards and official head
 Both views retain positions from the raw reconstructed table. They use the same regularized Bradley–Terry–Davidson model for wins, draws and home advantage. Corrections compare expected points on a balanced opponent/venue mix against the club's actual first-M fixtures.
 
 **With hindsight** reassesses earlier fixtures using all available season results. **Before each match** fits strictly earlier dates with fixed starting priors informed by previous seasons when available. Historical priors and rolling settings use completed earlier seasons only. Corrections are estimates in points, not causal effects or confidence levels. The overview's outlined blue markers and the comparison chart's dashed blue line preserve the selected clubs' unadjusted points.
+
+The early-season subsection includes only completed 20-club seasons from 2004–05 onward, using the same cohort at each match count. It pools club-season observations rather than averaging per-season coefficients. Remaining-match curves stop at match 37; undefined correlations stay missing. Both predictors share the same raw outcome, and schedule adjustments use only earlier-date information. Individual-season curves show heterogeneity; no confidence bands or significance tests are estimated. CSV exports include pooled and individual coefficients.
+
+After changing `src/early-season-math.js`, rebuild with `node scripts/build-early-season.cjs` before running the page builder. Live-season snapshot updates do not change these completed-season inputs.
 
 The public explanation is `methodology.html`. The detailed technical specification and literature review remain in [docs/schedule-adjustment.md](docs/schedule-adjustment.md).
 

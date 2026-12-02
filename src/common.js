@@ -1,5 +1,5 @@
 // Shared source for both standalone pages. Run python3 scripts/build-pages.py after editing.
-const DATA = JSON.parse(document.getElementById("embedded-data").textContent);
+const DATA = JSON.parse(document.getElementById("embedded-data")?.textContent || "{}");
 const CURRENT_YEAR = 2026;
 const SOURCE_URLS = [
   "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv",
@@ -303,6 +303,7 @@ function coverage(
   });
 }
 function updateCoverage() {
+  if (!DATA.seasons) return;
   if ($("archive-coverage"))
     $("archive-coverage").textContent = t(
       "Archive includes {seasons} seasons and {matches} results.",
@@ -322,7 +323,7 @@ let updating = false,
   lastRefreshTime = null,
   refreshFailed = false;
 function updateFeedStatus() {
-  if (!$("importstatus")) return;
+  if (!DATA.seasons || !$("importstatus")) return;
   let status = coverage();
   if (updating) status += " · " + t("Checking for updates…");
   else if (refreshFailed)

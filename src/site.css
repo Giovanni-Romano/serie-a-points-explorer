@@ -985,7 +985,7 @@ circle[data-tip]:focus {
 }
 .explore-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 .explore-card {
@@ -1440,3 +1440,21 @@ circle[data-tip]:focus {
     padding-left: 10px;
   }
 }
+
+/* Early-season associations use the same paired cohort in both panels. */
+.subnav { flex-wrap: wrap; }
+.early-controls { grid-template-columns: 1fr 1fr 1.4fr; align-items: center; }
+.curve-toggle { display: flex !important; align-items: center; gap: 12px; font-size: 13px; }
+.curve-toggle input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--accent); }
+.outcome-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.early-outcome .result-summary { margin: 0; }
+.legend .correlation-line { width: 22px; height: 3px; border-radius: 0; vertical-align: middle; }
+.legend .raw-points-key { background: var(--historical); }
+.legend .adjusted-points-key { background: var(--accent); }
+.legend .standing-key { background: var(--raw); }
+.legend .season-line-key { height: 1px; background: var(--muted); }
+@media (max-width: 600px) {
+  .early-controls { grid-template-columns: 1fr 1fr; }
+  .early-controls .curve-toggle { grid-column: 1 / -1; }
+}
+body[data-page="early-season"] .chart-scroll > svg { min-width: 640px; min-height: 0; }

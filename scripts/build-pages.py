@@ -16,6 +16,7 @@ PAGES = {
     "index": {"title": "Football, in perspective", "section": "home", "scripts": [], "data": False},
     "overview": {"title": "League overview", "section": "points", "scripts": ["common.js", "prior-calibration.js", "schedule.js", "overview.js"], "data": True},
     "analysis": {"title": "Position comparison", "section": "points", "scripts": ["common.js", "prior-calibration.js", "schedule.js", "analysis.js"], "data": True},
+    "early-season": {"title": "Early-season signals", "section": "points", "scripts": ["common.js", "early-season-data.js", "early-season-math.js", "early-season.js"], "data": False},
     "methodology": {"title": "Methods", "section": "methods", "scripts": [], "data": False},
     "data": {"title": "Data & sources", "section": "data", "scripts": ["common.js", "data.js"], "data": True},
 }
@@ -42,12 +43,26 @@ def build(check=False):
     authoritative = (ROOT / "analysis.html").read_text(encoding="utf-8")
     raw_data = re.search(r'<script id="embedded-data" type="application/json">(.*?)</script>', authoritative, re.S)[1]
     data = json.loads(raw_data)
+    early_file = ROOT / "src/early-season-data.js"
+    if not early_file.exists():
+        raise SystemExit("Run node scripts/build-early-season.cjs before building the pages.")
+    early = json.loads(re.search(r"const EARLY_SEASON_DATA = (\{.*\});", early_file.read_text(), re.S)[1])
+    inputs = {
+        "modelSha256": (ROOT / "src/schedule.js").read_text(),
+        "priorSha256": (ROOT / "src/prior-calibration.js").read_text(),
+        "mathSha256": (ROOT / "src/early-season-math.js").read_text(),
+        "canonicalSha256": common[common.index("const CANON"):common.index("function pointsForScore")],
+        "tableSha256": common[common.index("function buildTable"):common.index("const $")],
+        "dataSha256": json.dumps([s for s in data["seasons"] if s["y"] < max(s["y"] for s in data["seasons"])], ensure_ascii=False, separators=(",", ":")),
+    }
+    if any(early.get(key) != hashlib.sha256(value.encode()).hexdigest() for key, value in inputs.items()):
+        raise SystemExit("Early-season data are stale. Run node scripts/build-early-season.cjs, then rebuild the pages.")
     base = (ROOT / "src/templates/base.html").read_text(encoding="utf-8")
     controls_template = (ROOT / "src/templates/controls.html").read_text(encoding="utf-8")
     schedule_controls = (ROOT / "src/templates/schedule-controls.html").read_text(encoding="utf-8")
     css = (ROOT / "src/site.css").read_text(encoding="utf-8")
     site = (ROOT / "src/site.js").read_text(encoding="utf-8")
-    subnav = '<nav class="subnav" aria-label="Historical points" data-i18n-label="Historical points"><a href="./overview.html" {{current:overview}} data-i18n="League overview">League overview</a><a href="./analysis.html" {{current:analysis}} data-i18n="Position comparison">Position comparison</a></nav>'
+    subnav = '<nav class="subnav" aria-label="Historical points" data-i18n-label="Historical points"><a href="./overview.html" {{current:overview}} data-i18n="League overview">League overview</a><a href="./analysis.html" {{current:analysis}} data-i18n="Position comparison">Position comparison</a><a href="./early-season.html" {{current:early-season}} data-i18n="Early-season signals">Early-season signals</a></nav>'
     stale = []
     for page, config in PAGES.items():
         body = (ROOT / "src/pages" / (page + ".html")).read_text(encoding="utf-8")

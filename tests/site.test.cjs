@@ -72,7 +72,7 @@ test("language changes rerender numeric results without changing inputs and pers
 test("every static interface translation key has an Italian translation", () => {
   const page = loadPage("index.html");
   const keys = new Set();
-  for (const name of ["index", "overview", "analysis", "methodology", "data"]) {
+  for (const name of ["index", "overview", "analysis", "methodology", "data", "early-season"]) {
     const html = fs
       .readFileSync(path.join(root, name + ".html"), "utf8")
       .split('<script id="app-code">')[0];

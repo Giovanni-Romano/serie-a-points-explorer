@@ -993,7 +993,7 @@ circle[data-tip]:focus {
 }
 .explore-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 .explore-card {
@@ -1448,6 +1448,24 @@ circle[data-tip]:focus {
     padding-left: 10px;
   }
 }
+
+/* Early-season associations use the same paired cohort in both panels. */
+.subnav { flex-wrap: wrap; }
+.early-controls { grid-template-columns: 1fr 1fr 1.4fr; align-items: center; }
+.curve-toggle { display: flex !important; align-items: center; gap: 12px; font-size: 13px; }
+.curve-toggle input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--accent); }
+.outcome-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.early-outcome .result-summary { margin: 0; }
+.legend .correlation-line { width: 22px; height: 3px; border-radius: 0; vertical-align: middle; }
+.legend .raw-points-key { background: var(--historical); }
+.legend .adjusted-points-key { background: var(--accent); }
+.legend .standing-key { background: var(--raw); }
+.legend .season-line-key { height: 1px; background: var(--muted); }
+@media (max-width: 600px) {
+  .early-controls { grid-template-columns: 1fr 1fr; }
+  .early-controls .curve-toggle { grid-column: 1 / -1; }
+}
+body[data-page="early-season"] .chart-scroll > svg { min-width: 640px; min-height: 0; }
 </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="ec38019c-db76-4855-bbcd-3fe21e89bf9f"></script>
 </head>
@@ -1458,15 +1476,15 @@ circle[data-tip]:focus {
       <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">a</span><span class="brand-name"><span data-i18n="Serie A Observatory">Serie A Observatory</span><span class="brand-subtitle" data-i18n="Football, in perspective">Football, in perspective</span></span></a>
       <button class="mobile-toggle" id="mobile-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation" data-i18n-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <nav class="site-nav" id="main-nav" aria-label="Main navigation" data-i18n-label="Main navigation">
-        <details class="nav-group" data-current="false"><summary><span data-i18n="Historical points">Historical points</span></summary><div class="dropdown"><a href="./overview.html"  data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a></div></details>
-        <details class="nav-group" data-current="false"><summary><span data-i18n="Methods">Methods</span></summary><div class="dropdown"><a href="./methodology.html#tables" data-i18n="Equal-games tables">Equal-games tables</a><a href="./methodology.html#adjustment" data-i18n="Schedule adjustment">Schedule adjustment</a><a href="./methodology.html#priors" data-i18n="Historical priors">Historical priors</a><a href="./methodology.html#validation" data-i18n="Validation">Validation</a></div></details>
+        <details class="nav-group" data-current="false"><summary><span data-i18n="Historical points">Historical points</span></summary><div class="dropdown"><a href="./overview.html"  data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a><a href="./early-season.html"  data-i18n="Early-season signals">Early-season signals</a></div></details>
+        <details class="nav-group" data-current="false"><summary><span data-i18n="Methods">Methods</span></summary><div class="dropdown"><a href="./methodology.html#tables" data-i18n="Equal-games tables">Equal-games tables</a><a href="./methodology.html#adjustment" data-i18n="Schedule adjustment">Schedule adjustment</a><a href="./methodology.html#priors" data-i18n="Historical priors">Historical priors</a><a href="./methodology.html#early-signals" data-i18n="Early-season signals">Early-season signals</a><a href="./methodology.html#validation" data-i18n="Validation">Validation</a></div></details>
         <details class="nav-group" data-current="false"><summary><span data-i18n="Data & sources">Data & sources</span></summary><div class="dropdown"><a href="./data.html#coverage" data-i18n="Archive coverage">Archive coverage</a><a href="./data.html#sources" data-i18n="Sources & credits">Sources & credits</a></div></details>
       </nav>
       <div class="preferences"><div class="language-switch" role="group" aria-label="Language" data-i18n-label="Language"><button data-language="en" lang="en" aria-pressed="true" aria-label="English">EN</button><button data-language="it" lang="it" aria-pressed="false" aria-label="Italiano">IT</button></div><button class="theme-switch" id="theme-toggle" aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.3A8.4 8.4 0 0 1 9.7 4 8.5 8.5 0 1 0 20 14.3Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
     </div>
   </header>
   <main id="main" class="container"><section class="home-hero"><div><p class="eyebrow" data-i18n="Independent football analysis">Independent football analysis</p><h1 data-language-block="en">Italian football,<br><em>in perspective.</em></h1><h1 data-language-block="it" hidden>Il calcio italiano,<br><em>in prospettiva.</em></h1><p class="intro" data-language-block="en">A league table tells a story. Put it in context with almost a century of Serie A results, comparable points and a closer look at the fixtures behind them.</p><p class="intro" data-language-block="it" hidden>Una classifica racconta una storia. Leggila nel suo contesto con quasi un secolo di risultati di Serie A, punti confrontabili e uno sguardo al calendario affrontato.</p><a class="primary-link" href="./overview.html"><span data-i18n="Explore the archive">Explore the archive</span><span aria-hidden="true">↗</span></a></div><div class="archive-art" aria-label="Archive summary" data-i18n-label="Archive summary"><div class="archive-range"><span>1929—30</span><span>2026–27</span></div><div class="archive-number">87</div><p class="archive-caption" data-i18n="Included seasons">Included seasons</p><div class="archive-line"></div><p class="archive-caption" data-i18n="Three points for every win, across every era.">Three points for every win, across every era.</p></div></section>
-<section class="home-section"><div class="section-bar"><div><p class="eyebrow" data-i18n="Historical points">Historical points</p><h2 data-i18n="Choose your perspective">Choose your perspective</h2></div><p data-i18n="Two ways to put a league table in context.">Two ways to put a league table in context.</p></div><div class="explore-grid"><a class="panel explore-card" href="./overview.html"><span class="card-index">01 /</span><h3 data-i18n="All positions, one view.">All positions, one view.</h3><p data-i18n="Compare every place in the table with past seasons, with or without a schedule adjustment.">Compare every place in the table with past seasons, with or without a schedule adjustment.</p><span class="card-link"><span data-i18n="Open league overview">Open league overview</span><span aria-hidden="true">↗</span></span></a><a class="panel explore-card" href="./analysis.html"><span class="card-index">02 /</span><h3 data-i18n="One position, a closer look.">One position, a closer look.</h3><p data-i18n="Explore the distribution, the historical evidence and a points benchmark of your own.">Explore the distribution, the historical evidence and a points benchmark of your own.</p><span class="card-link"><span data-i18n="Open position comparison">Open position comparison</span><span aria-hidden="true">↗</span></span></a></div></section>
+<section class="home-section"><div class="section-bar"><div><p class="eyebrow" data-i18n="Historical points">Historical points</p><h2 data-i18n="Choose your perspective">Choose your perspective</h2></div><p data-i18n="Three ways to put a league table in context.">Three ways to put a league table in context.</p></div><div class="explore-grid"><a class="panel explore-card" href="./overview.html"><span class="card-index">01 /</span><h3 data-i18n="All positions, one view.">All positions, one view.</h3><p data-i18n="Compare every place in the table with past seasons, with or without a schedule adjustment.">Compare every place in the table with past seasons, with or without a schedule adjustment.</p><span class="card-link"><span data-i18n="Open league overview">Open league overview</span><span aria-hidden="true">↗</span></span></a><a class="panel explore-card" href="./analysis.html"><span class="card-index">02 /</span><h3 data-i18n="One position, a closer look.">One position, a closer look.</h3><p data-i18n="Explore the distribution, the historical evidence and a points benchmark of your own.">Explore the distribution, the historical evidence and a points benchmark of your own.</p><span class="card-link"><span data-i18n="Open position comparison">Open position comparison</span><span aria-hidden="true">↗</span></span></a><a class="panel explore-card" href="./early-season.html"><span class="card-index">03 /</span><h3 data-i18n="When does the table tell us more?">When does the table tell us more?</h3><p data-i18n="Explore how early results relate to the final season and to the matches still to come.">Explore how early results relate to the final season and to the matches still to come.</p><span class="card-link"><span data-i18n="Explore early-season signals">Explore early-season signals</span><span aria-hidden="true">↗</span></span></a></div></section>
 <section class="home-section home-methods"><div><p class="eyebrow" data-i18n="Methods">Methods</p><h2 data-i18n="A transparent view of the game.">A transparent view of the game.</h2></div><div><p data-i18n="Every result starts with a question. Every comparison comes with its assumptions. Explore how the tables are reconstructed, how schedules are adjusted, and what the numbers can—and cannot—tell us.">Every result starts with a question. Every comparison comes with its assumptions. Explore how the tables are reconstructed, how schedules are adjusted, and what the numbers can—and cannot—tell us.</p><a class="text-link" href="./methodology.html" data-i18n="Read the methods">Read the methods</a></div></section>
 </main>
   <footer class="site-footer"><div class="container footer-inner"><div><p data-i18n="Independent project. Reconstructed points, not official sanction-adjusted standings.">Independent project. Reconstructed points, not official sanction-adjusted standings.</p><p data-i18n="Built for exploration. Read the assumptions before drawing conclusions.">Built for exploration. Read the assumptions before drawing conclusions.</p></div><div class="footer-links"><a href="./methodology.html" data-i18n="Methods">Methods</a><a href="./data.html" data-i18n="Data & sources">Data & sources</a></div></div></footer>
@@ -1475,6 +1493,46 @@ circle[data-tip]:focus {
   <script id="app-code">
 // Shared presentation, translation and preference handling. Calculations live separately.
 const ITALIAN = {
+  "{seasons} season · {clubs} club-seasons · {first} to {last}": "{seasons} stagione · {clubs} squadre-stagioni · da {first} a {last}",
+  "Early-season signals": "Segnali di inizio stagione",
+  "How informative is the early table?": "Quanto ci dice la classifica iniziale?",
+  "Follow how early points and standings relate to the final outcome or to performance in the remaining matches.": "Scopri come punti e posizioni iniziali sono associati al risultato finale o al rendimento nelle partite rimanenti.",
+  "First season": "Prima stagione",
+  "Last season": "Ultima stagione",
+  "Show individual-season curves": "Mostra le curve delle singole stagioni",
+  "Completed seasons only · 20 clubs · 38 matches per club": "Solo stagioni concluse · 20 squadre · 38 partite per squadra",
+  "Comparison outcome": "Risultato da confrontare",
+  "Final-season outcome": "Risultato di fine stagione",
+  "Remaining matches": "Partite rimanenti",
+  "Pearson correlation": "Correlazione di Pearson",
+  "Spearman correlation": "Correlazione di Spearman",
+  "Points correlation by matches played": "Correlazione dei punti per numero di partite giocate",
+  "Standing correlation by matches played": "Correlazione delle posizioni per numero di partite giocate",
+  "Adjusted points · Before each match": "Punti corretti · Prima di ogni partita",
+  "Individual seasons": "Singole stagioni",
+  "Standing position": "Posizione in classifica",
+  "Correlation by matches played": "Correlazione per numero di partite giocate",
+  "Pooled across all selected club-seasons. Individual-season curves describe variation, not uncertainty bands.": "Calcolata congiuntamente su tutte le squadre-stagioni selezionate. Le curve delle singole stagioni mostrano la variabilità, non bande di incertezza.",
+  "Unadjusted points · r": "Punti non corretti · r",
+  "Adjusted points · r": "Punti corretti · r",
+  "Standing · ρ": "Posizione · ρ",
+  "Club-seasons": "Squadre-stagioni",
+  "Descriptive associations, not probabilities or a threshold at which a statistic becomes reliable. Confidence bands are not estimated.": "Associazioni descrittive, non probabilità né soglie oltre cui una statistica diventa affidabile. Non stimiamo bande di confidenza.",
+  "Matches played per club": "Partite giocate per squadra",
+  "{metric} · {matches} matches: {value}": "{metric} · {matches} partite: {value}",
+  "How closely do early results relate to the final season? The final total includes the matches already played.": "Quanto sono associati i risultati iniziali al risultato finale? Il totale finale include le partite già giocate.",
+  "How closely do early results relate to performance in the remaining matches? For each club, the two sets of matches do not overlap.": "Quanto sono associati i risultati iniziali al rendimento nelle partite rimanenti? Per ciascuna squadra, i due insiemi di partite non si sovrappongono.",
+  "Choose a first season no later than the last season.": "La prima stagione non deve essere successiva all’ultima.",
+  "{seasons} seasons · {clubs} club-seasons · {first} to {last}": "{seasons} stagioni · {clubs} squadre-stagioni · da {first} a {last}",
+  "Early points and final points": "Punti iniziali e punti finali",
+  "Early points and remaining-match points per game": "Punti iniziali e media punti nelle partite rimanenti",
+  "Early standing and final standing": "Posizione iniziale e posizione finale",
+  "Early standing and remaining-match ranking": "Posizione iniziale e graduatoria delle partite rimanenti",
+  "Three ways to put a league table in context.": "Tre modi per leggere una classifica nel suo contesto.",
+  "When does the table tell us more?": "Quando ci dice di più la classifica?",
+  "Explore how early results relate to the final season and to the matches still to come.": "Esplora come i risultati iniziali sono associati al risultato finale e alle partite ancora da giocare.",
+  "Explore early-season signals": "Esplora i segnali di inizio stagione",
+
   "Points from match results, without a schedule correction.": "Punti ottenuti dai risultati delle partite, senza correzione per il calendario.",
   "Assess opponents using all available season results, including later matches. The live season uses results so far.": "Valuta gli avversari con tutti i risultati disponibili della stagione, anche quelli successivi. Per la stagione in corso usa i risultati finora disponibili.",
   "Assess opponents using only information available before each match, including estimates based on previous seasons.": "Valuta gli avversari con le sole informazioni disponibili prima di ogni partita, comprese le stime basate sulle stagioni precedenti.",
