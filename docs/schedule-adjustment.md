@@ -38,7 +38,7 @@ All parameters are fitted jointly by minimizing negative log likelihood plus `0.
 
 The quadratic penalty makes the objective strictly convex, fixes the common strength offset, and keeps estimates finite with separated or disconnected early fixtures. Newton steps use the analytic gradient and Hessian, a Cholesky solve, and backtracking. Fits must converge; a failure displays an unavailable-adjustment message instead of silently assigning a correction. With no matches the fit recovers the prior means exactly.
 
-### Informative preseason priors
+### Informative priors from previous seasons
 
 Earlier results can inform starting strength rather than forcing every club to start equal. Dynamic strength models motivate borrowing information through time ([Cattelan, Varin & Firth, 2013](https://doi.org/10.1111/j.1467-9876.2012.01046.x)); a football case study explicitly uses previous-season posteriors to construct next-season priors ([Ribeiro et al., 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11949986/)). The following is this application's empirical-Bayes approximation, not an implementation of either paper's full model.
 
@@ -87,11 +87,11 @@ This balanced-schedule standardization is this application's explicit use of the
 
 The selected club is still the club at position n in the **raw reconstructed table**. Clubs are not re-ranked after adjustment. Tied raw-point clubs can have different adjusted values, so the existing goal-difference/goal-scored/name tie-break can affect which club is analysed.
 
-### Using latest results (ex-post)
+### With hindsight (ex-post)
 
 Fit one model using **all available results in that season**, then use it for every fixture's actual and reference expectations. Complete historical seasons use their final results. The live season uses its available snapshot and is explicitly provisional. Later results can change earlier retrospective adjustments. On a completed balanced double round robin, every club's correction is zero to numerical precision, whatever the fitted abilities and home effect.
 
-### Using results before each match (in-season)
+### Before each match (in-season)
 
 Before each match date, fit using only results on **strictly earlier dates** in the same season. Freeze this fit for all fixtures on that date, then make that day's results available for the next date. No intraday ordering is invented from date-only data. Both actual and reference expectations for a fixture use that same pre-match fit. This is a sequence of expanding-window static fits, not a fully dynamic latent-strength model or a recent-form estimator. As ratings evolve, a complete season's in-season correction need not be zero.
 
@@ -115,7 +115,7 @@ node scripts/validate-priors.cjs
 
 The tests check analytic derivatives against finite differences, stable probabilities, finite fits with empty/separated/disconnected data, opponent and venue correction signs, zero ex-post correction on balanced schedules, team-index invariance, cache consistency, no future/same-date leakage, cohort-independent corrections, historical-prior eligibility and alias matching, neutral fallbacks, nonzero-prior derivatives, rolling-window cutoffs, stale calibration rejection, insufficient-history fallback, raw-method preservation, and page/export behaviour.
 
-The reproducible predictive diagnostic uses all 22 embedded seasons from 2004–05 through 2025–26, with 8,360 matches. Each forecast uses historical preseason priors and only earlier dates in that season; the baseline is add-one-smoothed earlier-date home-win/draw/away-win frequencies. The fitted model uses the same fixed penalty as the application. No ex-post predictions are presented as forecasts. The complete results, data fingerprint, and model-source fingerprint are in [schedule-validation.json](schedule-validation.json).
+The reproducible predictive diagnostic uses all 22 embedded seasons from 2004–05 through 2025–26, with 8,360 matches. Each forecast uses priors informed by previous seasons and only earlier dates in that season; the baseline is add-one-smoothed earlier-date home-win/draw/away-win frequencies. The fitted model uses the same fixed penalty as the application. No ex-post predictions are presented as forecasts. The complete results, data fingerprint, and model-source fingerprint are in [schedule-validation.json](schedule-validation.json).
 
 | Period | Matches | Davidson log loss | Frequency baseline log loss | Davidson multiclass Brier | Frequency baseline Brier |
 | --- | ---: | ---: | ---: | ---: | ---: |

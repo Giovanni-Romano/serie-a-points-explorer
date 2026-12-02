@@ -394,14 +394,26 @@ function initializePage() {
   refresh();
   setInterval(refresh, 3600000);
 }
-function scheduleModeName(mode) {
-  return t(
-    [
-      "No adjustment",
-      "Using latest results",
-      "Using results before each match",
-    ][mode],
-  );
+function syncScheduleButtons() {
+  const selectedMode = Number($("sch").value);
+  for (const mode of [0, 1, 2])
+    $("schedule-mode-" + mode).setAttribute(
+      "aria-pressed",
+      String(selectedMode === mode),
+    );
+  $("schedule-mode-description").textContent = t([
+    "Points from match results, without a schedule correction.",
+    "Assess opponents using all available season results, including later matches. The live season uses results so far.",
+    "Assess opponents using only information available before each match, including estimates based on previous seasons.",
+  ][selectedMode] || "");
+}
+function initializeScheduleControls(tool) {
+  for (const mode of [0, 1, 2])
+    $("schedule-mode-" + mode).addEventListener("click", () => {
+      $("sch").value = String(mode);
+      draw();
+      trackFilter(tool);
+    });
 }
 function signedPoints(value) {
   const rounded = Number(value.toFixed(2));

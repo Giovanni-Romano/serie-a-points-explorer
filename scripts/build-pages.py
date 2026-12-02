@@ -44,6 +44,7 @@ def build(check=False):
     data = json.loads(raw_data)
     base = (ROOT / "src/templates/base.html").read_text(encoding="utf-8")
     controls_template = (ROOT / "src/templates/controls.html").read_text(encoding="utf-8")
+    schedule_controls = (ROOT / "src/templates/schedule-controls.html").read_text(encoding="utf-8")
     css = (ROOT / "src/site.css").read_text(encoding="utf-8")
     site = (ROOT / "src/site.js").read_text(encoding="utf-8")
     subnav = '<nav class="subnav" aria-label="Historical points" data-i18n-label="Historical points"><a href="./overview.html" {{current:overview}} data-i18n="League overview">League overview</a><a href="./analysis.html" {{current:analysis}} data-i18n="Position comparison">Position comparison</a></nav>'
@@ -54,7 +55,7 @@ def build(check=False):
         position = '<label><span class="field-label" data-i18n="League position">League position</span><input id="n" type="number" min="1" max="20" value="1"></label>' if page == "analysis" else ''
         extra = '<label><span class="field-label" data-i18n="Positions">Positions</span><input id="pos" type="text" placeholder="1–20"><span class="field-help" data-i18n="Example: 1, 4–6, 20">Example: 1, 4–6, 20</span></label>' if page == "overview" else '<label><span class="field-label" data-i18n="Benchmark points">Benchmark points</span><input id="p" type="number" min="0" placeholder="Automatic" data-i18n-placeholder="Automatic"><span class="field-help" data-i18n="Optional; leave empty for the selected club">Optional; leave empty for the selected club</span></label>'
         controls = controls.replace("{{position-field}}", position).replace("{{extra-field}}", extra)
-        body = body.replace("{{controls}}", controls).replace("{{subnav}}", subnav)
+        body = body.replace("{{controls}}", controls).replace("{{subnav}}", subnav).replace("{{schedule-controls}}", schedule_controls)
         latest = max(season["y"] for season in data["seasons"])
         body = body.replace("{{seasons-count}}", str(len(data["seasons"]))).replace("{{latest-season}}", str(latest) + "–" + str(latest + 1)[-2:])
         data_script = '<script id="embedded-data" type="application/json">' + raw_data + '</script>' if config["data"] else ''

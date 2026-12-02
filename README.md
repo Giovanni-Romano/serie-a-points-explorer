@@ -10,6 +10,8 @@ A bilingual, theme-aware static website for historical Serie A analysis. Compare
 - `methodology.html` — **Methods**: reconstructed tables, schedule adjustment, the probability model, historical priors, validation and limitations. Results pages link here rather than repeating these descriptions.
 - `data.html` — **Data & sources**: archive coverage, current snapshot, source credits and excluded seasons.
 
+Each plot has a three-way schedule-adjustment control; switching modes preserves comparison filters and the overview’s highlighted season. The overview supports highlighting a historical season by clicking a point or choosing a season, with a clear button beside the dropdown.
+
 The header provides section/subsection navigation, English/Italian buttons, and a light/dark toggle. Preferences are stored locally and persist across pages. With no saved choice, the site uses the browser language (Italian or English) and system colour scheme. The layout supports small screens, keyboard navigation, accessible chart tooltips and horizontal scrolling of wide charts/tables.
 
 All generated pages are standalone HTML files. No runtime framework, package installation or server is required for hosting. Existing Umami analytics are retained. For GitHub Pages, deploy `main` / root; do not omit `overview.html`, `methodology.html` or `data.html`.
@@ -17,7 +19,8 @@ All generated pages are standalone HTML files. No runtime framework, package ins
 ## Source structure and editing
 
 - `src/templates/base.html` — shared header, dropdown navigation, preferences, footer and document shell.
-- `src/templates/controls.html` — shared analysis controls.
+- `src/templates/controls.html` — shared comparison settings.
+- `src/templates/schedule-controls.html` — shared three-way adjustment buttons beside each plot.
 - `src/pages/*.html` — page-specific content; long prose has separate English and Italian blocks.
 - `src/site.css` — shared design system, light/dark colours and responsive layout.
 - `src/site.js` — interface translations, number/date formatting, navigation and preference persistence.
@@ -73,7 +76,7 @@ Raw points use `3W + D` in every era. Deductions, title awards and official head
 
 Both views retain positions from the raw reconstructed table. They use the same regularized Bradley–Terry–Davidson model for wins, draws and home advantage. Corrections compare expected points on a balanced opponent/venue mix against the club's actual first-M fixtures.
 
-**Using latest results** reassesses earlier fixtures using all available season results. **Using results before each match** fits strictly earlier dates with a fixed preseason prior. Historical priors and rolling settings use completed earlier seasons only. Corrections are estimates in points, not causal effects or confidence levels. The overview's outlined blue markers and the comparison chart's dashed blue line preserve the selected clubs' unadjusted points.
+**With hindsight** reassesses earlier fixtures using all available season results. **Before each match** fits strictly earlier dates with fixed starting priors informed by previous seasons when available. Historical priors and rolling settings use completed earlier seasons only. Corrections are estimates in points, not causal effects or confidence levels. The overview's outlined blue markers and the comparison chart's dashed blue line preserve the selected clubs' unadjusted points.
 
 The public explanation is `methodology.html`. The detailed technical specification and literature review remain in [docs/schedule-adjustment.md](docs/schedule-adjustment.md).
 

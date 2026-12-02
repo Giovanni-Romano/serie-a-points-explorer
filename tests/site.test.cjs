@@ -122,3 +122,74 @@ test("overview CSV contains corrected and raw points and matching historical sha
     Math.abs(Number(row[8]) + Number(row[9]) + Number(row[10]) - 1) < 1e-10,
   );
 });
+
+test("overview season highlighting toggles every matching point and supports the keyboard", () => {
+  const page = loadPage("overview.html");
+  const points = [2024, 2025, 2024].map((year) => {
+    const point = page.element(Symbol());
+    point.dataset.season = String(year);
+    point.classList.toggle = (name, enabled) => { point[name] = enabled; };
+    return point;
+  });
+  page.element("chart").querySelectorAll = () => points;
+  page.run("wireSeasonHighlights()");
+  points[0].listeners.click[0]();
+  assert.deepEqual(points.map(point => point["is-highlighted"]), [true, false, true]);
+  assert.deepEqual(points.map(point => point.getAttribute("aria-pressed")), ["true", "false", "true"]);
+  assert.match(page.element("highlight-status").textContent, /2024–25/);
+  assert.equal(page.element("highlight-season").value, "2024");
+  assert.match(page.element("highlight-season").innerHTML, /value="2025"/);
+  assert.equal(page.element("clear-highlight").hidden, false);
+  points[2].listeners.click[0]();
+  assert.ok(points.every(point => !point["is-highlighted"]));
+  assert.equal(page.element("clear-highlight").hidden, true);
+  assert.equal(page.element("highlight-season").value, "");
+  page.element("highlight-season").value = "2025";
+  page.element("highlight-season").listeners.change[0]();
+  assert.deepEqual(points.map(point => point["is-highlighted"]), [false, true, false]);
+  page.element("clear-highlight").onclick();
+  assert.equal(page.element("highlight-season").value, "");
+  let prevented = false;
+  points[1].listeners.keydown[0]({key: " ", preventDefault() { prevented = true; }});
+  assert.equal(prevented, true);
+  assert.equal(points[1]["is-highlighted"], true);
+  page.run('setLanguage("it");highlightSeason(2025)');
+  assert.match(page.element("highlight-status").textContent, /Stagione evidenziata/);
+  page.run("highlightSeason(1929)");
+  assert.equal(page.element("clear-highlight").hidden, true);
+  points[0].listeners.click[0]();
+  points[0].listeners.keydown[0]({key: "Escape"});
+  assert.equal(page.element("clear-highlight").hidden, true);
+});
+
+test("plot controls switch schedule modes without changing comparison settings", () => {
+  for (const filename of ["overview.html", "analysis.html"]) {
+    const page = loadPage(filename);
+    page.element("m").value = "12";
+    page.element("season").value = "2026";
+    page.element("era").value = "2004";
+    page.element("pos").value = "1,4";
+    page.element("p").value = "20";
+    for (const mode of [1, 2, 0]) {
+      page.element("schedule-mode-" + mode).listeners.click[0]();
+      assert.equal(page.element("sch").value, String(mode));
+      assert.match(page.element("schedule-mode-description").textContent, [
+        /without a schedule correction/,
+        /including later matches.*results so far/,
+        /only information available before each match/,
+      ][mode]);
+      for (const other of [0, 1, 2])
+        assert.equal(page.element("schedule-mode-" + other).getAttribute("aria-pressed"), String(mode === other));
+      assert.equal(page.element("m").value, "12");
+      assert.equal(page.element("season").value, "2026");
+      assert.equal(page.element("pos").value, "1,4");
+      assert.equal(page.element("p").value, "20");
+      assert.match(page.element("chart").innerHTML, mode ? /Adjusted points/ : /Points/);
+    }
+    page.element("schedule-mode-2").listeners.click[0]();
+    page.run('setLanguage("it")');
+    assert.equal(page.element("schedule-mode-2").getAttribute("aria-pressed"), "true");
+    assert.match(page.element("schedule-mode-description").textContent, /prima di ogni partita/);
+    assert.match(page.element("chart").innerHTML, /Punti corretti/);
+  }
+});

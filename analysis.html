@@ -476,6 +476,47 @@ input::-webkit-outer-spin-button {
   padding: 26px;
   margin-bottom: 28px;
 }
+.schedule-control {
+  margin: 0 0 22px;
+}
+.schedule-description {
+  margin: 10px 0 0;
+  min-height: 3.2em;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.schedule-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-soft);
+}
+.schedule-buttons button {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.schedule-buttons button:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.schedule-buttons button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+  font-weight: 600;
+}
 .chart-panel > svg {
   width: 100%;
   height: auto;
@@ -536,6 +577,22 @@ svg text {
   background: var(--accent);
   vertical-align: middle;
 }
+.legend .raw-line-key {
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed var(--raw);
+  border-radius: 0;
+  background: none;
+  vertical-align: middle;
+}
+.legend .correction-key {
+  width: 0;
+  height: 14px;
+  border-left: 1px solid var(--raw);
+  border-radius: 0;
+  background: none;
+  vertical-align: middle;
+}
 .chart-caption {
   display: flex;
   align-items: center;
@@ -557,25 +614,7 @@ svg text {
   color: var(--muted);
   margin: 0 0 8px;
 }
-.mode-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--surface-soft);
-  padding: 5px 10px;
-  border-radius: 3px;
-  font-size: 10px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--muted);
-}
-.mode-badge:before {
-  content: "";
-  height: 5px;
-  width: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
+
 .error,
 .evidence-error {
   color: var(--accent);
@@ -788,6 +827,45 @@ td.points {
 circle[data-tip]:focus {
   stroke: var(--ink);
   stroke-width: 3px;
+}
+.overview-chart-heading {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.season-highlight-panel {
+  flex: 0 1 380px;
+  max-width: 100%;
+  margin-left: auto;
+  text-align: right;
+}
+.season-highlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+.season-highlight-actions label { display: grid; gap: 6px; }
+.season-highlight-actions select { max-width: 100%; }
+.season-highlight-actions #clear-highlight[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+.season-highlight-panel .highlight-help,
+.season-highlight-panel .highlight-status {
+  margin: 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.highlight-status:empty { display: none; }
+#chart circle[data-season] { cursor: pointer; }
+#chart.has-season-highlight .plot-historical { fill-opacity: 0.07; }
+#chart.has-season-highlight .plot-historical.is-highlighted {
+  fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 0.75px;
 }
 .site-footer {
   margin-top: 60px;
@@ -1100,10 +1178,10 @@ circle[data-tip]:focus {
 }
 @media (min-width: 1100px) {
   .overview-controls {
-    grid-template-columns: 100px 160px 1.2fr 1fr 130px 1.5fr;
+    grid-template-columns: 100px 160px 1.2fr 1fr 160px;
   }
   .position-controls {
-    grid-template-columns: 90px 100px 150px 120px 1fr 120px 1.5fr;
+    grid-template-columns: 90px 100px 150px 120px 1fr 160px;
   }
 }
 @media (max-width: 1050px) {
@@ -1227,11 +1305,7 @@ circle[data-tip]:focus {
   .section-bar h2 {
     font-size: 20px;
   }
-  .mode-badge {
-    max-width: 160px;
-    white-space: normal;
-    line-height: 1.5;
-  }
+
   .analysis-layout {
     grid-template-columns: 1fr;
   }
@@ -1400,13 +1474,22 @@ circle[data-tip]:focus {
     <label><span class="field-label" data-i18n="Benchmark points">Benchmark points</span><input id="p" type="number" min="0" placeholder="Automatic" data-i18n-placeholder="Automatic"><span class="field-help" data-i18n="Optional; leave empty for the selected club">Optional; leave empty for the selected club</span></label>
     <label><span class="field-label" data-i18n="Historical period">Historical period</span><select id="era"><option value="1929" data-i18n="All available seasons">All available seasons</option><option value="1994" data-i18n="Since 1994–95">Since 1994–95</option><option value="2004" selected data-i18n="Since 2004–05">Since 2004–05</option></select></label>
     <label><span class="field-label" data-i18n="League format">League format</span><select id="size"><option value="0" data-i18n="All formats">All formats</option><option value="20" data-i18n="20 clubs">20 clubs</option><option value="18" data-i18n="18 clubs">18 clubs</option><option value="16" data-i18n="16 clubs">16 clubs</option></select></label>
-    <label><span class="field-label" data-i18n="Schedule adjustment">Schedule adjustment</span><select id="sch"><option value="0" selected data-i18n="No adjustment">No adjustment</option><option value="1" data-i18n="Using latest results">Using latest results</option><option value="2" data-i18n="Using results before each match">Using results before each match</option></select></label>
   </div>
   <div class="control-bottom"><p class="data-status" id="importstatus" role="status" data-i18n="Checking for updates…">Checking for updates…</p><button class="quiet-button" id="refresh" type="button" data-i18n="Check for updates">Check for updates</button><a class="text-link" href="./methodology.html#adjustment" data-i18n="About these comparisons">About these comparisons</a></div>
 </section>
 
-<div class="section-bar"><div><p id="status" class="result-summary"></p><h2 id="results-title" data-i18n="Points through time">Points through time</h2></div><span class="mode-badge" id="mode-label"></span></div>
-<section class="analysis-layout" aria-live="polite"><div id="result" class="panel metrics-panel"></div><div class="panel chart-panel"><div><p class="eyebrow" data-i18n="Distribution across seasons">Distribution across seasons</p><div class="chart-scroll"><svg id="chart" viewBox="0 0 1000 560" role="img" aria-label="Historical points by season" data-i18n-label="Historical points by season"></svg></div></div><div class="chart-caption"><div class="legend"><span><i class="target-key"></i><span data-i18n="Observed club">Observed club</span></span><span><i></i><span data-i18n="Historical seasons">Historical seasons</span></span></div><p id="trend-legend"></p></div></div></section>
+<div class="section-bar"><div><p id="status" class="result-summary"></p><h2 id="results-title" data-i18n="Points through time">Points through time</h2></div></div>
+<section class="analysis-layout" aria-live="polite"><div id="result" class="panel metrics-panel"></div><div class="panel chart-panel"><div><p class="eyebrow" data-i18n="Distribution across seasons">Distribution across seasons</p><div class="schedule-control" role="group" aria-labelledby="schedule-control-label" aria-describedby="schedule-mode-description">
+  <span class="field-label" id="schedule-control-label" data-i18n="Schedule adjustment">Schedule adjustment</span>
+  <input id="sch" type="hidden" value="0">
+  <div class="schedule-buttons">
+    <button id="schedule-mode-0" type="button" aria-pressed="true" data-i18n="Unadjusted points">Unadjusted points</button>
+    <button id="schedule-mode-1" type="button" aria-pressed="false" data-i18n="With hindsight">With hindsight</button>
+    <button id="schedule-mode-2" type="button" aria-pressed="false" data-i18n="Before each match">Before each match</button>
+  </div>
+  <p id="schedule-mode-description" class="schedule-description" role="status"></p>
+</div>
+<div class="chart-scroll"><svg id="chart" viewBox="0 0 1000 560" role="img" aria-label="Historical points by season" data-i18n-label="Historical points by season"></svg></div></div><div class="chart-caption"><div class="legend"><span><i class="target-key"></i><span data-i18n="Observed club">Observed club</span></span><span><i></i><span data-i18n="Historical seasons">Historical seasons</span></span><span><i class="benchmark-key" aria-hidden="true"></i><span data-i18n="Benchmark">Benchmark</span></span><span id="raw-line-legend" hidden><i class="raw-line-key" aria-hidden="true"></i><span data-i18n="Unadjusted points">Unadjusted points</span></span></div></div></div></section>
 <div class="method-link-row"><p id="schedule-note" hidden></p><a class="text-link" href="./methodology.html#adjustment" data-i18n="Method & assumptions">Method & assumptions</a></div>
 <section class="panel table-panel" aria-labelledby="evidence-title"><div class="table-toolbar evidence-heading"><div><h2 id="evidence-title" data-i18n="Historical evidence">Historical evidence</h2><p id="evidence-description"></p></div><button id="export" class="quiet-button" data-i18n="Download CSV">Download CSV</button></div><p id="evidence-error" class="evidence-error" role="alert" hidden></p><div id="evidenceTable" class="table-scroll"><table><thead><tr><th data-i18n="Season">Season</th><th id="clubHead" class="club" data-i18n="Club">Club</th><th id="pointsHead" data-i18n="Points">Points</th><th id="scheduleHead" hidden data-i18n="Correction (pts)">Correction (pts)</th><th data-i18n="W–D–L">W–D–L</th><th data-i18n="Clubs">Clubs</th></tr></thead><tbody id="rows"></tbody></table></div><p class="table-footnote" data-i18n="Historical shares at the same raw-table position; they are descriptive comparisons, not probabilities of future results.">Historical shares at the same raw-table position; they are descriptive comparisons, not probabilities of future results.</p></section>
 </main>
@@ -1418,6 +1501,15 @@ circle[data-tip]:focus {
   <script id="app-code">
 // Shared presentation, translation and preference handling. Calculations live separately.
 const ITALIAN = {
+  "Points from match results, without a schedule correction.": "Punti ottenuti dai risultati delle partite, senza correzione per il calendario.",
+  "Assess opponents using all available season results, including later matches. The live season uses results so far.": "Valuta gli avversari con tutti i risultati disponibili della stagione, anche quelli successivi. Per la stagione in corso usa i risultati finora disponibili.",
+  "Assess opponents using only information available before each match, including estimates based on previous seasons.": "Valuta gli avversari con le sole informazioni disponibili prima di ogni partita, comprese le stime basate sulle stagioni precedenti.",
+  "Choose a season or click a historical point to highlight it.": "Scegli una stagione o fai clic su un punto storico per evidenziarla.",
+  "Highlight a season": "Evidenzia una stagione",
+  "No highlight": "Nessuna evidenziazione",
+  "Highlighted season: {season}": "Stagione evidenziata: {season}",
+  "Clear highlight": "Rimuovi evidenziazione",
+  "Schedule correction": "Correzione per il calendario",
   "Main navigation": "Navigazione principale",
   "Comparison settings": "Impostazioni del confronto",
   Contents: "Indice",
@@ -1489,9 +1581,8 @@ const ITALIAN = {
   "20 clubs": "20 squadre",
   "18 clubs": "18 squadre",
   "16 clubs": "16 squadre",
-  "No adjustment": "Nessuna correzione",
-  "Using latest results": "Con i risultati più recenti",
-  "Using results before each match": "Con i risultati precedenti alla partita",
+  "With hindsight": "Con il senno di poi",
+  "Before each match": "Prima di ogni partita",
   "Check for updates": "Controlla aggiornamenti",
   "About these comparisons": "Come leggere i confronti",
   "Historical seasons": "Stagioni storiche",
@@ -1574,9 +1665,6 @@ const ITALIAN = {
   Benchmark: "Soglia",
   "{club}: {points} unadjusted points": "{club}: {points} punti non corretti",
   "{club} ({season}; {points} {unit})": "{club} ({season}; {points} {unit})",
-  "Orange line: benchmark; dashed blue line: the selected club’s unadjusted points.":
-    "Linea arancione: soglia; linea blu tratteggiata: punti non corretti della squadra in esame.",
-  "Orange line: selected benchmark.": "Linea arancione: soglia selezionata.",
   "The benchmark and the observed club are shown separately.":
     "La soglia e i punti della squadra sono mostrati separatamente.",
   "Enter a whole number of matches between 1 and 42 and valid positions between 1 and 20.":
@@ -1585,10 +1673,10 @@ const ITALIAN = {
     "Nessun confronto disponibile con questi filtri. Prova con meno partite o un periodo storico più ampio.",
   "Check the position, matches played and benchmark points. The benchmark must be between 0 and three times the matches played.":
     "Controlla posizione, partite e soglia di punti. La soglia deve essere compresa tra zero e tre volte le partite giocate.",
-  "Schedule adjustment needs the archived club’s first M fixtures. Choose no adjustment to test points without an archived schedule.":
-    "La correzione richiede le prime M partite della squadra in archivio. Scegli nessuna correzione per provare una soglia senza un calendario disponibile.",
-  "The schedule estimate could not be calculated. Choose no adjustment or try another season.":
-    "Non è stato possibile calcolare la correzione. Scegli nessuna correzione o un’altra stagione.",
+  "Schedule adjustment needs the archived club’s first M fixtures. Choose Unadjusted points to test points without an archived schedule.":
+    "La correzione richiede le prime M partite della squadra in archivio. Scegli Punti non corretti per provare una soglia senza un calendario disponibile.",
+  "The schedule estimate could not be calculated. Choose Unadjusted points or try another season.":
+    "Non è stato possibile calcolare la correzione. Scegli Punti non corretti o un’altra stagione.",
   "Missing wartime seasons are not filled. Excluded seasons are listed below.":
     "Le stagioni di guerra mancanti non sono ricostruite. Le stagioni escluse sono elencate sotto.",
   "Excluded seasons": "Stagioni escluse",
@@ -2138,14 +2226,26 @@ function initializePage() {
   refresh();
   setInterval(refresh, 3600000);
 }
-function scheduleModeName(mode) {
-  return t(
-    [
-      "No adjustment",
-      "Using latest results",
-      "Using results before each match",
-    ][mode],
-  );
+function syncScheduleButtons() {
+  const selectedMode = Number($("sch").value);
+  for (const mode of [0, 1, 2])
+    $("schedule-mode-" + mode).setAttribute(
+      "aria-pressed",
+      String(selectedMode === mode),
+    );
+  $("schedule-mode-description").textContent = t([
+    "Points from match results, without a schedule correction.",
+    "Assess opponents using all available season results, including later matches. The live season uses results so far.",
+    "Assess opponents using only information available before each match, including estimates based on previous seasons.",
+  ][selectedMode] || "");
+}
+function initializeScheduleControls(tool) {
+  for (const mode of [0, 1, 2])
+    $("schedule-mode-" + mode).addEventListener("click", () => {
+      $("sch").value = String(mode);
+      draw();
+      trackFilter(tool);
+    });
 }
 function signedPoints(value) {
   const rounded = Number(value.toFixed(2));
@@ -2882,8 +2982,8 @@ function calculateComparison(
     seasons,
     scheduleName: [
       "",
-      "Using latest results",
-      "Using results before each match",
+      "With hindsight",
+      "Before each match",
     ][scheduleMode],
     statistics: {
       count,
@@ -2962,6 +3062,7 @@ function renderEvidence(seasons, scheduleMode, position, matches) {
 }
 function renderTrend(result, year, scheduleMode) {
   const { target, benchmark, observedPoints, seasons } = result;
+  $("raw-line-legend").hidden = !(scheduleMode && target);
   const trend = seasons.slice();
   if (target) trend.push({ ...target, p: observedPoints, year });
   const minYear = Math.min(year, ...trend.map((club) => club.year));
@@ -3015,6 +3116,7 @@ function renderTrend(result, year, scheduleMode) {
   wireTips($("chart"));
 }
 function draw() {
+  syncScheduleButtons();
   const position = Number($("n").value),
     matches = Number($("m").value),
     year = Number($("season").value),
@@ -3047,7 +3149,7 @@ function draw() {
   } catch {
     showAnalysisError(
       t(
-        "The schedule estimate could not be calculated. Choose no adjustment or try another season.",
+        "The schedule estimate could not be calculated. Choose Unadjusted points or try another season.",
       ),
     );
     return;
@@ -3060,7 +3162,7 @@ function draw() {
     showAnalysisError(
       scheduleMode && !raw?.[position - 1]
         ? t(
-            "Schedule adjustment needs the archived club’s first M fixtures. Choose no adjustment to test points without an archived schedule.",
+            "Schedule adjustment needs the archived club’s first M fixtures. Choose Unadjusted points to test points without an archived schedule.",
           )
         : undefined,
     );
@@ -3075,7 +3177,6 @@ function draw() {
     "Position {position} after {matches} matches",
     { position, matches },
   );
-  $("mode-label").textContent = scheduleModeName(scheduleMode);
   $("status").textContent = result.target
     ? t("{club} · {points} unadjusted points after {matches} matches", {
         club: result.target.name,
@@ -3089,11 +3190,6 @@ function draw() {
       t("Testing a hypothetical benchmark of {points} points.", {
         points: number(result.points),
       });
-  $("trend-legend").textContent = t(
-    scheduleMode && result.target
-      ? "Orange line: benchmark; dashed blue line: the selected club’s unadjusted points."
-      : "Orange line: selected benchmark.",
-  );
   $("schedule-note").hidden = !scheduleMode;
   $("schedule-note").textContent = scheduleMode
     ? t("Model-based estimate")
@@ -3140,6 +3236,7 @@ for (const id of ["n", "m", "season", "p", "sch", "era", "size"])
     trackFilter("analysis");
   });
 $("export").onclick = exportComparison;
+initializeScheduleControls("analysis");
 initializePage();
 
   </script>

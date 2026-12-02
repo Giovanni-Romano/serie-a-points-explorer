@@ -1,5 +1,14 @@
 // Shared presentation, translation and preference handling. Calculations live separately.
 const ITALIAN = {
+  "Points from match results, without a schedule correction.": "Punti ottenuti dai risultati delle partite, senza correzione per il calendario.",
+  "Assess opponents using all available season results, including later matches. The live season uses results so far.": "Valuta gli avversari con tutti i risultati disponibili della stagione, anche quelli successivi. Per la stagione in corso usa i risultati finora disponibili.",
+  "Assess opponents using only information available before each match, including estimates based on previous seasons.": "Valuta gli avversari con le sole informazioni disponibili prima di ogni partita, comprese le stime basate sulle stagioni precedenti.",
+  "Choose a season or click a historical point to highlight it.": "Scegli una stagione o fai clic su un punto storico per evidenziarla.",
+  "Highlight a season": "Evidenzia una stagione",
+  "No highlight": "Nessuna evidenziazione",
+  "Highlighted season: {season}": "Stagione evidenziata: {season}",
+  "Clear highlight": "Rimuovi evidenziazione",
+  "Schedule correction": "Correzione per il calendario",
   "Main navigation": "Navigazione principale",
   "Comparison settings": "Impostazioni del confronto",
   Contents: "Indice",
@@ -71,9 +80,8 @@ const ITALIAN = {
   "20 clubs": "20 squadre",
   "18 clubs": "18 squadre",
   "16 clubs": "16 squadre",
-  "No adjustment": "Nessuna correzione",
-  "Using latest results": "Con i risultati più recenti",
-  "Using results before each match": "Con i risultati precedenti alla partita",
+  "With hindsight": "Con il senno di poi",
+  "Before each match": "Prima di ogni partita",
   "Check for updates": "Controlla aggiornamenti",
   "About these comparisons": "Come leggere i confronti",
   "Historical seasons": "Stagioni storiche",
@@ -156,9 +164,6 @@ const ITALIAN = {
   Benchmark: "Soglia",
   "{club}: {points} unadjusted points": "{club}: {points} punti non corretti",
   "{club} ({season}; {points} {unit})": "{club} ({season}; {points} {unit})",
-  "Orange line: benchmark; dashed blue line: the selected club’s unadjusted points.":
-    "Linea arancione: soglia; linea blu tratteggiata: punti non corretti della squadra in esame.",
-  "Orange line: selected benchmark.": "Linea arancione: soglia selezionata.",
   "The benchmark and the observed club are shown separately.":
     "La soglia e i punti della squadra sono mostrati separatamente.",
   "Enter a whole number of matches between 1 and 42 and valid positions between 1 and 20.":
@@ -167,10 +172,10 @@ const ITALIAN = {
     "Nessun confronto disponibile con questi filtri. Prova con meno partite o un periodo storico più ampio.",
   "Check the position, matches played and benchmark points. The benchmark must be between 0 and three times the matches played.":
     "Controlla posizione, partite e soglia di punti. La soglia deve essere compresa tra zero e tre volte le partite giocate.",
-  "Schedule adjustment needs the archived club’s first M fixtures. Choose no adjustment to test points without an archived schedule.":
-    "La correzione richiede le prime M partite della squadra in archivio. Scegli nessuna correzione per provare una soglia senza un calendario disponibile.",
-  "The schedule estimate could not be calculated. Choose no adjustment or try another season.":
-    "Non è stato possibile calcolare la correzione. Scegli nessuna correzione o un’altra stagione.",
+  "Schedule adjustment needs the archived club’s first M fixtures. Choose Unadjusted points to test points without an archived schedule.":
+    "La correzione richiede le prime M partite della squadra in archivio. Scegli Punti non corretti per provare una soglia senza un calendario disponibile.",
+  "The schedule estimate could not be calculated. Choose Unadjusted points or try another season.":
+    "Non è stato possibile calcolare la correzione. Scegli Punti non corretti o un’altra stagione.",
   "Missing wartime seasons are not filled. Excluded seasons are listed below.":
     "Le stagioni di guerra mancanti non sono ricostruite. Le stagioni escluse sono elencate sotto.",
   "Excluded seasons": "Stagioni escluse",

@@ -214,8 +214,7 @@ test("adjusted charts include an in-range raw team points line, independently of
     const svg = page.element("chart").innerHTML;
     assert.match(svg, /id="raw-points-line"/);
     assert.ok(svg.includes(`${target.name}: ${target.p} unadjusted points`));
-    assert.match(page.element("trend-legend").textContent, /dashed blue line:/);
-    assert.match(page.element("trend-legend").textContent, /benchmark/);
+    assert.equal(page.element("raw-line-legend").hidden, false);
   }
   page.run(
     'renderTrend({target:{name:"Club",p:100},benchmark:1,observedPoints:2,seasons:[{name:"Other",p:3,year:2025}]},2026,1)',
@@ -227,14 +226,12 @@ test("adjusted charts include an in-range raw team points line, independently of
   page.element("sch").value = "0";
   page.run("draw()");
   assert.doesNotMatch(page.element("chart").innerHTML, /raw-points-line/);
-  assert.doesNotMatch(
-    page.element("trend-legend").textContent,
-    /Dashed blue line/,
-  );
+  assert.equal(page.element("raw-line-legend").hidden, true);
   page.element("sch").value = "1";
   page.element("m").value = "19";
   page.run("draw()");
   assert.doesNotMatch(page.element("chart").innerHTML, /raw-points-line/);
+  assert.equal(page.element("raw-line-legend").hidden, true);
 });
 
 test("adjusted results flag model limits and require an archived schedule", () => {

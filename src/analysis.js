@@ -92,8 +92,8 @@ function calculateComparison(
     seasons,
     scheduleName: [
       "",
-      "Using latest results",
-      "Using results before each match",
+      "With hindsight",
+      "Before each match",
     ][scheduleMode],
     statistics: {
       count,
@@ -172,6 +172,7 @@ function renderEvidence(seasons, scheduleMode, position, matches) {
 }
 function renderTrend(result, year, scheduleMode) {
   const { target, benchmark, observedPoints, seasons } = result;
+  $("raw-line-legend").hidden = !(scheduleMode && target);
   const trend = seasons.slice();
   if (target) trend.push({ ...target, p: observedPoints, year });
   const minYear = Math.min(year, ...trend.map((club) => club.year));
@@ -225,6 +226,7 @@ function renderTrend(result, year, scheduleMode) {
   wireTips($("chart"));
 }
 function draw() {
+  syncScheduleButtons();
   const position = Number($("n").value),
     matches = Number($("m").value),
     year = Number($("season").value),
@@ -257,7 +259,7 @@ function draw() {
   } catch {
     showAnalysisError(
       t(
-        "The schedule estimate could not be calculated. Choose no adjustment or try another season.",
+        "The schedule estimate could not be calculated. Choose Unadjusted points or try another season.",
       ),
     );
     return;
@@ -270,7 +272,7 @@ function draw() {
     showAnalysisError(
       scheduleMode && !raw?.[position - 1]
         ? t(
-            "Schedule adjustment needs the archived club’s first M fixtures. Choose no adjustment to test points without an archived schedule.",
+            "Schedule adjustment needs the archived club’s first M fixtures. Choose Unadjusted points to test points without an archived schedule.",
           )
         : undefined,
     );
@@ -285,7 +287,6 @@ function draw() {
     "Position {position} after {matches} matches",
     { position, matches },
   );
-  $("mode-label").textContent = scheduleModeName(scheduleMode);
   $("status").textContent = result.target
     ? t("{club} · {points} unadjusted points after {matches} matches", {
         club: result.target.name,
@@ -299,11 +300,6 @@ function draw() {
       t("Testing a hypothetical benchmark of {points} points.", {
         points: number(result.points),
       });
-  $("trend-legend").textContent = t(
-    scheduleMode && result.target
-      ? "Orange line: benchmark; dashed blue line: the selected club’s unadjusted points."
-      : "Orange line: selected benchmark.",
-  );
   $("schedule-note").hidden = !scheduleMode;
   $("schedule-note").textContent = scheduleMode
     ? t("Model-based estimate")
@@ -350,4 +346,5 @@ for (const id of ["n", "m", "season", "p", "sch", "era", "size"])
     trackFilter("analysis");
   });
 $("export").onclick = exportComparison;
+initializeScheduleControls("analysis");
 initializePage();

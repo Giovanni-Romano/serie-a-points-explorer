@@ -1,4 +1,49 @@
 let lastOverview = null;
+let highlightedSeason = null;
+
+function highlightSeason(year) {
+  const chart = $("chart");
+  const points = [...chart.querySelectorAll("circle[data-season]")];
+  highlightedSeason = points.some((point) => Number(point.dataset.season) === year)
+    ? year
+    : null;
+  chart.classList.toggle("has-season-highlight", highlightedSeason !== null);
+  for (const point of points) {
+    const selected = Number(point.dataset.season) === highlightedSeason;
+    point.classList.toggle("is-highlighted", selected);
+    point.setAttribute("aria-pressed", String(selected));
+  }
+  $("highlight-status").textContent = highlightedSeason === null
+    ? ""
+    : t("Highlighted season: {season}", { season: label(highlightedSeason) });
+  $("highlight-season").value = highlightedSeason === null ? "" : String(highlightedSeason);
+  $("clear-highlight").hidden = highlightedSeason === null;
+}
+
+function wireSeasonHighlights() {
+  const points = [...$("chart").querySelectorAll("circle[data-season]")];
+  const years = [...new Set(points.map((point) => Number(point.dataset.season)))].sort((a, b) => b - a);
+  $("highlight-season").innerHTML = `<option value="">${t("No highlight")}</option>` +
+    years.map((year) => `<option value="${year}">${label(year)}</option>`).join("");
+  $("highlight-season").disabled = !years.length;
+  for (const point of points) {
+    point.setAttribute("role", "button");
+    const toggle = () => highlightSeason(
+      highlightedSeason === Number(point.dataset.season)
+        ? null
+        : Number(point.dataset.season),
+    );
+    point.addEventListener("click", toggle);
+    point.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggle();
+      }
+      if (event.key === "Escape") highlightSeason(null);
+    });
+  }
+  highlightSeason(highlightedSeason);
+}
 function showError(
   message = t(
     "Enter a whole number of matches between 1 and 42 and valid positions between 1 and 20.",
@@ -10,6 +55,9 @@ function showError(
   $("results-title").textContent = t("Points by league position");
   $("overview-rows").innerHTML = "";
   $("export").disabled = true;
+  $("highlight-season").innerHTML = `<option value="">${t("No highlight")}</option>`;
+  $("highlight-season").disabled = true;
+  highlightSeason(null);
   lastOverview = null;
 }
 function parsePositions(text) {
@@ -140,7 +188,7 @@ function renderOverview(
         points: number(club.p, scheduleMode ? 1 : 0),
         unit: t(scheduleMode ? "adjusted points" : "points"),
       });
-      svg += `<circle cx="${x(club.pos) + jitter}" cy="${y(club.p)}" r="4.3" class="plot-historical" fill-opacity="0.36" data-tip="${escapeHTML(tip)}"/>`;
+      svg += `<circle cx="${x(club.pos) + jitter}" cy="${y(club.p)}" r="4.3" class="plot-historical" fill-opacity="0.36" data-season="${club.year}" data-tip="${escapeHTML(tip)}"/>`;
     });
   }
   for (const club of target) {
@@ -161,9 +209,11 @@ function renderOverview(
   }
   $("chart").innerHTML = svg;
   wireTips($("chart"));
+  wireSeasonHighlights();
   $("chart").style.display = "";
   $("chart-error").hidden = true;
   $("raw-legend").hidden = !scheduleMode;
+  $("correction-legend").hidden = !scheduleMode;
 }
 function renderOverviewTable(model, scheduleMode) {
   const { positions, target, historical } = model;
@@ -202,6 +252,7 @@ function renderOverviewTable(model, scheduleMode) {
     .join("");
 }
 function draw() {
+  syncScheduleButtons();
   const matches = Number($("m").value),
     year = Number($("season").value),
     scheduleMode = Number($("sch").value);
@@ -228,7 +279,7 @@ function draw() {
   } catch {
     showError(
       t(
-        "The schedule estimate could not be calculated. Choose no adjustment or try another season.",
+        "The schedule estimate could not be calculated. Choose Unadjusted points or try another season.",
       ),
     );
     return;
@@ -248,7 +299,6 @@ function draw() {
     matches,
   });
   $("results-title").textContent = t("Points by league position");
-  $("mode-label").textContent = scheduleModeName(scheduleMode);
   $("export").disabled = false;
   lastOverview = { model, matches, year, scheduleMode };
 }
@@ -300,4 +350,10 @@ for (const id of ["m", "pos", "season", "era", "size", "sch"])
     trackFilter("overview");
   });
 $("export").onclick = exportOverview;
+$("clear-highlight").onclick = () => highlightSeason(null);
+$("highlight-season").addEventListener("change", () => {
+  const value = $("highlight-season").value;
+  highlightSeason(value === "" ? null : Number(value));
+});
+initializeScheduleControls("overview");
 initializePage();
