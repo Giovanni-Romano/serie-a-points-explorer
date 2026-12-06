@@ -245,6 +245,94 @@ const ITALIAN = {
     "Pensato per esplorare. Leggi le ipotesi prima di trarre conclusioni.",
   "JavaScript is required for the interactive analyses and preference controls.":
     "JavaScript è necessario per le analisi interattive e i controlli delle preferenze.",
+
+  // Historical boundaries / Soglie storiche
+  "Historical boundaries": "Soglie storiche",
+  "Compare a team's points trajectory with historical boundaries for achieving a season objective.":
+    "Confronta la traiettoria dei punti di una squadra con le soglie storiche per il raggiungimento di un obiettivo stagionale.",
+  "Analysis settings": "Impostazioni dell'analisi",
+  "Team in focus": "Squadra in esame",
+  "Select a team": "Seleziona una squadra",
+  "Season objective": "Obiettivo di stagione",
+  "Select an objective": "Seleziona un obiettivo",
+  "Custom final position": "Posizione finale personalizzata",
+  "Select a position": "Seleziona una posizione",
+  "Previous 5 seasons": "Ultime 5 stagioni",
+  "Previous 10 seasons": "Ultime 10 stagioni",
+  "Previous 15 seasons": "Ultime 15 stagioni",
+  "Previous 20 seasons": "Ultime 20 stagioni",
+  "Show lower boundary": "Mostra la soglia inferiore",
+  "Show upper boundary": "Mostra la soglia superiore",
+  "Cumulative points and historical boundaries": "Punti cumulati e soglie storiche",
+  "Cumulative points of the focus team and historical boundaries by matches played":
+    "Punti cumulati della squadra in esame e soglie storiche per partite giocate",
+  "Cumulative points": "Punti cumulati",
+  "Historical lower boundary": "Soglia storica inferiore",
+  "Historical upper boundary": "Soglia storica superiore",
+  "Latest match summary": "Riepilogo dell'ultima partita",
+  "Measure": "Misura",
+  "Value": "Valore",
+  "Points minus lower boundary": "Punti meno soglia inferiore",
+  "Upper boundary minus points": "Soglia superiore meno punti",
+  "Eligible historical seasons": "Stagioni storiche idonee",
+  "Eligible team-season observations": "Osservazioni squadra-stagione idonee",
+  "Historical boundaries are empirical extrema of the selected reference sample. Crossing one makes a future outcome neither certain nor impossible. Reconstructed ranks may differ from official standings.":
+    "Le soglie storiche sono estremi empirici del campione di riferimento selezionato. Superarle non rende un risultato futuro né certo né impossibile. Le posizioni ricostruite possono differire da quelle ufficiali.",
+  "Championship": "Scudetto",
+  "Champions League (Top 4)": "Champions League (Top 4)",
+  "Europa League (Top 5)": "Europa League (Top 5)",
+  "Conference League (Top 6)": "Conference League (Top 6)",
+  "Avoid relegation": "Evitare la retrocessione",
+  "Custom top-k": "Top-k personalizzato",
+  "Custom top-{k}": "Top-{k} personalizzato",
+  "choose these to compare cumulative points with the historical boundaries.":
+    "scegli questi elementi per confrontare i punti cumulati con le soglie storiche.",
+  "No eligible completed historical season precedes {season}, so no historical boundary can be drawn. The team's cumulative points are shown without boundaries.":
+    "Nessuna stagione storica conclusa e idonea precede il {season}, quindi non si possono tracciare soglie storiche. I punti cumulati della squadra sono mostrati senza soglie.",
+  "The analysis could not be calculated for these settings. Try another selection.":
+    "Non è stato possibile calcolare l'analisi con queste impostazioni. Prova un'altra selezione.",
+  "The selected team does not play in the selected season.":
+    "La squadra selezionata non partecipa alla stagione selezionata.",
+  "{season} · {team} · {objective} · Reference: {seasons} eligible seasons ({period}), {observations} team-season observations":
+    "{season} · {team} · {objective} · Riferimento: {seasons} stagioni idonee ({period}), {observations} osservazioni squadra-stagione",
+  "{seasons} seasons, {observations} team-season observations":
+    "{seasons} stagioni, {observations} osservazioni squadra-stagione",
+  "No eligible completed historical season precedes {season}, so no historical boundary exists for {team}.":
+    "Nessuna stagione storica conclusa e idonea precede il {season}, quindi non esiste una soglia storica per {team}.",
+  "No historical observation with at least {matches} matches is available in the reference sample ({sample}).":
+    "Nel campione di riferimento ({sample}) non è disponibile alcuna osservazione storica con almeno {matches} partite.",
+  "In the reference sample ({sample}), no team has ever achieved {objective} with {points} or fewer points after {matches} matches. {team} is at or below the historical lower boundary.":
+    "Nel campione di riferimento ({sample}) nessuna squadra ha mai raggiunto {objective} con {points} o meno punti dopo {matches} partite. {team} è sulla soglia storica inferiore o sotto.",
+  "In the reference sample ({sample}), every team with at least {points} points after {matches} matches achieved {objective}. {team} is at or above the historical upper boundary.":
+    "Nel campione di riferimento ({sample}) ogni squadra con almeno {points} punti dopo {matches} partite ha raggiunto {objective}. {team} è sulla soglia storica superiore o sopra.",
+  "{team}'s {points} points after {matches} matches lie in a gap between historical successes and failures: in the reference sample ({sample}) no team achieved {objective} with at most {points} points, and no team with at least {points} points failed to achieve it.":
+    "I {points} punti di {team} dopo {matches} partite cadono in un intervallo tra successi e insuccessi storici: nel campione di riferimento ({sample}) nessuna squadra ha raggiunto {objective} con al massimo {points} punti e nessuna squadra con almeno {points} punti non lo ha raggiunto.",
+  "{points} points after {matches} matches has both historical precedents: in the reference sample ({sample}) some team achieved {objective} with at most {points} points, and some team with at least {points} points did not.":
+    "{points} punti dopo {matches} partite hanno entrambi i precedenti storici: nel campione di riferimento ({sample}) qualche squadra ha raggiunto {objective} con al massimo {points} punti e qualche squadra con almeno {points} punti non lo ha raggiunto.",
+  "In the reference sample ({sample}) no team with at least {matches} matches failed to achieve {objective}, so only the lower boundary is defined and {team} is above it.":
+    "Nel campione di riferimento ({sample}) nessuna squadra con almeno {matches} partite non ha raggiunto {objective}, quindi è definita solo la soglia inferiore e {team} sta sopra.",
+  "In the reference sample ({sample}) no team with at least {matches} matches achieved {objective}, so only the upper boundary is defined and {team} is below it.":
+    "Nel campione di riferimento ({sample}) nessuna squadra con almeno {matches} partite ha raggiunto {objective}, quindi è definita solo la soglia superiore e {team} sta sotto.",
+  "{matches} matches · {side} boundary {value} points · extreme total {raw} ({determinants}) · {eligible} historical observations":
+    "{matches} partite · soglia {side} {value} punti · totale estremo {raw} ({determinants}) · {eligible} osservazioni storiche",
+  "Lower": "Inferiore",
+  "Upper": "Superiore",
+  "{count} more": "altri {count}",
+  "{team} · {matches} matches: {points} points — {region}":
+    "{team} · {matches} partite: {points} punti — {region}",
+  "at or below the lower boundary: never historically achieved":
+    "sulla soglia inferiore o sotto: mai raggiunto storicamente",
+  "at or above the upper boundary: never historically failed":
+    "sulla soglia superiore o sopra: mai mancato storicamente",
+  "in the historical gap between successes and failures":
+    "nell'intervallo storico tra successi e insuccessi",
+  "between the historical boundaries": "tra le soglie storiche",
+  "only a lower boundary exists (no historical failure)":
+    "esiste solo la soglia inferiore (nessun insuccesso storico)",
+  "only an upper boundary exists (no historical success)":
+    "esiste solo la soglia superiore (nessun successo storico)",
+  "no historical boundary at this stage": "nessuna soglia storica a questo stadio",
+  "no eligible historical reference sample": "nessun campione storico di riferimento idoneo",
 };
 let siteLanguage = document.documentElement.lang === "it" ? "it" : "en";
 function t(text, values = {}) {

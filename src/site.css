@@ -10,6 +10,8 @@
   --accent-soft: #f5e8df;
   --historical: #4b8187;
   --raw: #447dba;
+  --boundary-lower: #7d3f98;
+  --boundary-upper: #1f7a3d;
   --grid: #dce1dc;
   --header: #102a35;
   --on-header: #f7f5ed;
@@ -29,6 +31,8 @@
   --accent-soft: #352f2d;
   --historical: #8ebfc0;
   --raw: #8fb7eb;
+  --boundary-lower: #c9a2ea;
+  --boundary-upper: #86d9a3;
   --grid: #30444e;
   --header: #0b171d;
   --on-header: #edf0e9;
@@ -1473,3 +1477,46 @@ body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto;
 .current-comparison-line { fill: none; stroke: var(--accent); stroke-width: 1.8px; pointer-events: none; }
 .legend .current-curve-key { width: 20px; height: 2px; border-radius: 0; position: relative; vertical-align: middle; }
 .legend .current-curve-key:after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); left: 6.5px; top: -2.5px; }
+
+/* Historical boundaries */
+.boundaries-controls .curve-toggle { display: flex; align-items: center; gap: 8px; }
+.boundaries-controls .curve-toggle input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--accent); }
+/* The two visibility checkboxes form one logical group: stacked vertically,
+   left-aligned, vertically centred against the dropdown row. The group is a
+   single grid item at every width, so the checkboxes never separate. */
+.boundaries-controls .boundary-toggles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+.focus-line { fill: none; stroke: var(--accent); stroke-width: 1.8px; pointer-events: none; }
+.focus-marker { fill: var(--accent); stroke: var(--surface); stroke-width: 1.2; }
+.boundary-line { fill: none; stroke-width: 1.7px; pointer-events: none; }
+.boundary-line.lower { stroke: var(--boundary-lower); stroke-dasharray: 7 4; }
+.boundary-line.upper { stroke: var(--boundary-upper); stroke-dasharray: 2 4; }
+.boundary-marker { stroke: var(--surface); stroke-width: 1; }
+.boundary-marker.lower { fill: var(--boundary-lower); }
+.boundary-marker.upper { fill: var(--boundary-upper); }
+.boundary-shade { pointer-events: none; }
+.boundary-shade.lower { fill: var(--boundary-lower); fill-opacity: 0.09; }
+.boundary-shade.upper { fill: var(--boundary-upper); fill-opacity: 0.09; }
+.boundary-shade.gap { fill: var(--muted); fill-opacity: 0.12; }
+.legend .focus-team-key { background: var(--accent); }
+.legend .boundary-line-key { width: 22px; height: 0; border-radius: 0; background: none; vertical-align: middle; }
+.legend .lower-key { border-top: 2px dashed var(--boundary-lower); }
+.legend .upper-key { border-top: 2px dashed var(--boundary-upper); }
+@media (min-width: 1100px) {
+  /* Content-sized columns (same principle as the early-season controls): the
+     four dropdowns plus the checkbox group on one row. While the custom top-k
+     selector is visible it takes a second-row slot, so every dropdown keeps
+     enough width for its longest option text in English and Italian.
+     minmax(0, auto) keeps columns content-sized while letting them shrink
+     when needed. */
+  .boundaries-controls { grid-template-columns: repeat(4, minmax(0, auto)) minmax(0, auto); column-gap: 16px; }
+  .boundaries-controls.with-k #custom-k-label { grid-row: 2; grid-column: 1; }
+  .boundaries-controls select { max-width: 100%; padding: 9px 24px 9px 10px; text-overflow: ellipsis; }
+  .boundaries-controls .curve-toggle span { white-space: nowrap; }
+}

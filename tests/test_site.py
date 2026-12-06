@@ -6,7 +6,7 @@ import unittest
 from urllib.parse import unquote, urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
-PAGES=['index.html','overview.html','analysis.html','methodology.html','data.html','early-season.html']
+PAGES=['index.html','overview.html','analysis.html','methodology.html','data.html','early-season.html','boundaries.html']
 
 class PageParser(HTMLParser):
     def __init__(self,text):

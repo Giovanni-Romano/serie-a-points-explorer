@@ -9,7 +9,7 @@ are rewritten.
 
 Usage:
     python3 scripts/update-embed.py --fetch
-        Download the latest results and update overview.html, analysis.html, data.html and early-season.html.
+        Download the latest results and update overview.html, analysis.html, data.html, early-season.html and boundaries.html.
 
     python3 scripts/update-embed.py path/to/results.csv
         Use a local results CSV you downloaded yourself.
@@ -36,7 +36,7 @@ SOURCE_URLS = [
     "https://cdn.jsdelivr.net/gh/oladeeayo/open-matchday@master/data/ITA_1_serie-a/results_2627.csv",
 ]
 ROOT = Path(__file__).resolve().parents[1]
-TARGET_FILES = [ROOT / "overview.html", ROOT / "analysis.html", ROOT / "data.html", ROOT / "early-season.html"]
+TARGET_FILES = [ROOT / "overview.html", ROOT / "analysis.html", ROOT / "data.html", ROOT / "early-season.html", ROOT / "boundaries.html"]
 
 # Canonical club names, so the live feed's spellings (e.g. "Internazionale")
 # match the historical data. Mirrors the CANON map in each page's script.

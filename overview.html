@@ -18,6 +18,8 @@
   --accent-soft: #f5e8df;
   --historical: #4b8187;
   --raw: #447dba;
+  --boundary-lower: #7d3f98;
+  --boundary-upper: #1f7a3d;
   --grid: #dce1dc;
   --header: #102a35;
   --on-header: #f7f5ed;
@@ -37,6 +39,8 @@
   --accent-soft: #352f2d;
   --historical: #8ebfc0;
   --raw: #8fb7eb;
+  --boundary-lower: #c9a2ea;
+  --boundary-upper: #86d9a3;
   --grid: #30444e;
   --header: #0b171d;
   --on-header: #edf0e9;
@@ -1481,6 +1485,49 @@ body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto;
 .current-comparison-line { fill: none; stroke: var(--accent); stroke-width: 1.8px; pointer-events: none; }
 .legend .current-curve-key { width: 20px; height: 2px; border-radius: 0; position: relative; vertical-align: middle; }
 .legend .current-curve-key:after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); left: 6.5px; top: -2.5px; }
+
+/* Historical boundaries */
+.boundaries-controls .curve-toggle { display: flex; align-items: center; gap: 8px; }
+.boundaries-controls .curve-toggle input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--accent); }
+/* The two visibility checkboxes form one logical group: stacked vertically,
+   left-aligned, vertically centred against the dropdown row. The group is a
+   single grid item at every width, so the checkboxes never separate. */
+.boundaries-controls .boundary-toggles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+.focus-line { fill: none; stroke: var(--accent); stroke-width: 1.8px; pointer-events: none; }
+.focus-marker { fill: var(--accent); stroke: var(--surface); stroke-width: 1.2; }
+.boundary-line { fill: none; stroke-width: 1.7px; pointer-events: none; }
+.boundary-line.lower { stroke: var(--boundary-lower); stroke-dasharray: 7 4; }
+.boundary-line.upper { stroke: var(--boundary-upper); stroke-dasharray: 2 4; }
+.boundary-marker { stroke: var(--surface); stroke-width: 1; }
+.boundary-marker.lower { fill: var(--boundary-lower); }
+.boundary-marker.upper { fill: var(--boundary-upper); }
+.boundary-shade { pointer-events: none; }
+.boundary-shade.lower { fill: var(--boundary-lower); fill-opacity: 0.09; }
+.boundary-shade.upper { fill: var(--boundary-upper); fill-opacity: 0.09; }
+.boundary-shade.gap { fill: var(--muted); fill-opacity: 0.12; }
+.legend .focus-team-key { background: var(--accent); }
+.legend .boundary-line-key { width: 22px; height: 0; border-radius: 0; background: none; vertical-align: middle; }
+.legend .lower-key { border-top: 2px dashed var(--boundary-lower); }
+.legend .upper-key { border-top: 2px dashed var(--boundary-upper); }
+@media (min-width: 1100px) {
+  /* Content-sized columns (same principle as the early-season controls): the
+     four dropdowns plus the checkbox group on one row. While the custom top-k
+     selector is visible it takes a second-row slot, so every dropdown keeps
+     enough width for its longest option text in English and Italian.
+     minmax(0, auto) keeps columns content-sized while letting them shrink
+     when needed. */
+  .boundaries-controls { grid-template-columns: repeat(4, minmax(0, auto)) minmax(0, auto); column-gap: 16px; }
+  .boundaries-controls.with-k #custom-k-label { grid-row: 2; grid-column: 1; }
+  .boundaries-controls select { max-width: 100%; padding: 9px 24px 9px 10px; text-overflow: ellipsis; }
+  .boundaries-controls .curve-toggle span { white-space: nowrap; }
+}
 </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="ec38019c-db76-4855-bbcd-3fe21e89bf9f"></script>
 </head>
@@ -1491,14 +1538,14 @@ body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto;
       <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">a</span><span class="brand-name"><span data-i18n="Serie A Observatory">Serie A Observatory</span><span class="brand-subtitle" data-i18n="Football, in perspective">Football, in perspective</span></span></a>
       <button class="mobile-toggle" id="mobile-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation" data-i18n-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <nav class="site-nav" id="main-nav" aria-label="Main navigation" data-i18n-label="Main navigation">
-        <details class="nav-group" data-current="true"><summary><span data-i18n="Historical points">Historical points</span></summary><div class="dropdown"><a href="./overview.html" aria-current="page" data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a><a href="./early-season.html"  data-i18n="Early-season signals">Early-season signals</a></div></details>
+        <details class="nav-group" data-current="true"><summary><span data-i18n="Historical points">Historical points</span></summary><div class="dropdown"><a href="./overview.html" aria-current="page" data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a><a href="./early-season.html"  data-i18n="Early-season signals">Early-season signals</a><a href="./boundaries.html"  data-i18n="Historical boundaries">Historical boundaries</a></div></details>
         <details class="nav-group" data-current="false"><summary><span data-i18n="Methods">Methods</span></summary><div class="dropdown"><a href="./methodology.html#tables" data-i18n="Equal-games tables">Equal-games tables</a><a href="./methodology.html#adjustment" data-i18n="Schedule adjustment">Schedule adjustment</a><a href="./methodology.html#priors" data-i18n="Historical priors">Historical priors</a><a href="./methodology.html#early-signals" data-i18n="Early-season signals">Early-season signals</a><a href="./methodology.html#validation" data-i18n="Validation">Validation</a></div></details>
         <details class="nav-group" data-current="false"><summary><span data-i18n="Data & sources">Data & sources</span></summary><div class="dropdown"><a href="./data.html#coverage" data-i18n="Archive coverage">Archive coverage</a><a href="./data.html#sources" data-i18n="Sources & credits">Sources & credits</a></div></details>
       </nav>
       <div class="preferences"><div class="language-switch" role="group" aria-label="Language" data-i18n-label="Language"><button data-language="en" lang="en" aria-pressed="true" aria-label="English">EN</button><button data-language="it" lang="it" aria-pressed="false" aria-label="Italiano">IT</button></div><button class="theme-switch" id="theme-toggle" aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.3A8.4 8.4 0 0 1 9.7 4 8.5 8.5 0 1 0 20 14.3Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
     </div>
   </header>
-  <main id="main" class="container"><header class="page-heading"><p class="breadcrumb"><a href="./index.html" data-i18n="Explore">Explore</a><span>/</span><span data-i18n="Historical points">Historical points</span></p><h1 data-i18n="League overview">League overview</h1><p class="intro" data-i18n="See every club’s points in the context of earlier seasons, after the same number of matches.">See every club’s points in the context of earlier seasons, after the same number of matches.</p><nav class="subnav" aria-label="Historical points" data-i18n-label="Historical points"><a href="./overview.html" aria-current="page" data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a><a href="./early-season.html"  data-i18n="Early-season signals">Early-season signals</a></nav></header>
+  <main id="main" class="container"><header class="page-heading"><p class="breadcrumb"><a href="./index.html" data-i18n="Explore">Explore</a><span>/</span><span data-i18n="Historical points">Historical points</span></p><h1 data-i18n="League overview">League overview</h1><p class="intro" data-i18n="See every club’s points in the context of earlier seasons, after the same number of matches.">See every club’s points in the context of earlier seasons, after the same number of matches.</p><nav class="subnav" aria-label="Historical points" data-i18n-label="Historical points"><a href="./overview.html" aria-current="page" data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a><a href="./early-season.html"  data-i18n="Early-season signals">Early-season signals</a><a href="./boundaries.html"  data-i18n="Historical boundaries">Historical boundaries</a></nav></header>
 <section class="panel control-panel" aria-label="Comparison settings" data-i18n-label="Comparison settings">
   <div class="control-grid overview-controls">
     
@@ -1777,6 +1824,94 @@ const ITALIAN = {
     "Pensato per esplorare. Leggi le ipotesi prima di trarre conclusioni.",
   "JavaScript is required for the interactive analyses and preference controls.":
     "JavaScript è necessario per le analisi interattive e i controlli delle preferenze.",
+
+  // Historical boundaries / Soglie storiche
+  "Historical boundaries": "Soglie storiche",
+  "Compare a team's points trajectory with historical boundaries for achieving a season objective.":
+    "Confronta la traiettoria dei punti di una squadra con le soglie storiche per il raggiungimento di un obiettivo stagionale.",
+  "Analysis settings": "Impostazioni dell'analisi",
+  "Team in focus": "Squadra in esame",
+  "Select a team": "Seleziona una squadra",
+  "Season objective": "Obiettivo di stagione",
+  "Select an objective": "Seleziona un obiettivo",
+  "Custom final position": "Posizione finale personalizzata",
+  "Select a position": "Seleziona una posizione",
+  "Previous 5 seasons": "Ultime 5 stagioni",
+  "Previous 10 seasons": "Ultime 10 stagioni",
+  "Previous 15 seasons": "Ultime 15 stagioni",
+  "Previous 20 seasons": "Ultime 20 stagioni",
+  "Show lower boundary": "Mostra la soglia inferiore",
+  "Show upper boundary": "Mostra la soglia superiore",
+  "Cumulative points and historical boundaries": "Punti cumulati e soglie storiche",
+  "Cumulative points of the focus team and historical boundaries by matches played":
+    "Punti cumulati della squadra in esame e soglie storiche per partite giocate",
+  "Cumulative points": "Punti cumulati",
+  "Historical lower boundary": "Soglia storica inferiore",
+  "Historical upper boundary": "Soglia storica superiore",
+  "Latest match summary": "Riepilogo dell'ultima partita",
+  "Measure": "Misura",
+  "Value": "Valore",
+  "Points minus lower boundary": "Punti meno soglia inferiore",
+  "Upper boundary minus points": "Soglia superiore meno punti",
+  "Eligible historical seasons": "Stagioni storiche idonee",
+  "Eligible team-season observations": "Osservazioni squadra-stagione idonee",
+  "Historical boundaries are empirical extrema of the selected reference sample. Crossing one makes a future outcome neither certain nor impossible. Reconstructed ranks may differ from official standings.":
+    "Le soglie storiche sono estremi empirici del campione di riferimento selezionato. Superarle non rende un risultato futuro né certo né impossibile. Le posizioni ricostruite possono differire da quelle ufficiali.",
+  "Championship": "Scudetto",
+  "Champions League (Top 4)": "Champions League (Top 4)",
+  "Europa League (Top 5)": "Europa League (Top 5)",
+  "Conference League (Top 6)": "Conference League (Top 6)",
+  "Avoid relegation": "Evitare la retrocessione",
+  "Custom top-k": "Top-k personalizzato",
+  "Custom top-{k}": "Top-{k} personalizzato",
+  "choose these to compare cumulative points with the historical boundaries.":
+    "scegli questi elementi per confrontare i punti cumulati con le soglie storiche.",
+  "No eligible completed historical season precedes {season}, so no historical boundary can be drawn. The team's cumulative points are shown without boundaries.":
+    "Nessuna stagione storica conclusa e idonea precede il {season}, quindi non si possono tracciare soglie storiche. I punti cumulati della squadra sono mostrati senza soglie.",
+  "The analysis could not be calculated for these settings. Try another selection.":
+    "Non è stato possibile calcolare l'analisi con queste impostazioni. Prova un'altra selezione.",
+  "The selected team does not play in the selected season.":
+    "La squadra selezionata non partecipa alla stagione selezionata.",
+  "{season} · {team} · {objective} · Reference: {seasons} eligible seasons ({period}), {observations} team-season observations":
+    "{season} · {team} · {objective} · Riferimento: {seasons} stagioni idonee ({period}), {observations} osservazioni squadra-stagione",
+  "{seasons} seasons, {observations} team-season observations":
+    "{seasons} stagioni, {observations} osservazioni squadra-stagione",
+  "No eligible completed historical season precedes {season}, so no historical boundary exists for {team}.":
+    "Nessuna stagione storica conclusa e idonea precede il {season}, quindi non esiste una soglia storica per {team}.",
+  "No historical observation with at least {matches} matches is available in the reference sample ({sample}).":
+    "Nel campione di riferimento ({sample}) non è disponibile alcuna osservazione storica con almeno {matches} partite.",
+  "In the reference sample ({sample}), no team has ever achieved {objective} with {points} or fewer points after {matches} matches. {team} is at or below the historical lower boundary.":
+    "Nel campione di riferimento ({sample}) nessuna squadra ha mai raggiunto {objective} con {points} o meno punti dopo {matches} partite. {team} è sulla soglia storica inferiore o sotto.",
+  "In the reference sample ({sample}), every team with at least {points} points after {matches} matches achieved {objective}. {team} is at or above the historical upper boundary.":
+    "Nel campione di riferimento ({sample}) ogni squadra con almeno {points} punti dopo {matches} partite ha raggiunto {objective}. {team} è sulla soglia storica superiore o sopra.",
+  "{team}'s {points} points after {matches} matches lie in a gap between historical successes and failures: in the reference sample ({sample}) no team achieved {objective} with at most {points} points, and no team with at least {points} points failed to achieve it.":
+    "I {points} punti di {team} dopo {matches} partite cadono in un intervallo tra successi e insuccessi storici: nel campione di riferimento ({sample}) nessuna squadra ha raggiunto {objective} con al massimo {points} punti e nessuna squadra con almeno {points} punti non lo ha raggiunto.",
+  "{points} points after {matches} matches has both historical precedents: in the reference sample ({sample}) some team achieved {objective} with at most {points} points, and some team with at least {points} points did not.":
+    "{points} punti dopo {matches} partite hanno entrambi i precedenti storici: nel campione di riferimento ({sample}) qualche squadra ha raggiunto {objective} con al massimo {points} punti e qualche squadra con almeno {points} punti non lo ha raggiunto.",
+  "In the reference sample ({sample}) no team with at least {matches} matches failed to achieve {objective}, so only the lower boundary is defined and {team} is above it.":
+    "Nel campione di riferimento ({sample}) nessuna squadra con almeno {matches} partite non ha raggiunto {objective}, quindi è definita solo la soglia inferiore e {team} sta sopra.",
+  "In the reference sample ({sample}) no team with at least {matches} matches achieved {objective}, so only the upper boundary is defined and {team} is below it.":
+    "Nel campione di riferimento ({sample}) nessuna squadra con almeno {matches} partite ha raggiunto {objective}, quindi è definita solo la soglia superiore e {team} sta sotto.",
+  "{matches} matches · {side} boundary {value} points · extreme total {raw} ({determinants}) · {eligible} historical observations":
+    "{matches} partite · soglia {side} {value} punti · totale estremo {raw} ({determinants}) · {eligible} osservazioni storiche",
+  "Lower": "Inferiore",
+  "Upper": "Superiore",
+  "{count} more": "altri {count}",
+  "{team} · {matches} matches: {points} points — {region}":
+    "{team} · {matches} partite: {points} punti — {region}",
+  "at or below the lower boundary: never historically achieved":
+    "sulla soglia inferiore o sotto: mai raggiunto storicamente",
+  "at or above the upper boundary: never historically failed":
+    "sulla soglia superiore o sopra: mai mancato storicamente",
+  "in the historical gap between successes and failures":
+    "nell'intervallo storico tra successi e insuccessi",
+  "between the historical boundaries": "tra le soglie storiche",
+  "only a lower boundary exists (no historical failure)":
+    "esiste solo la soglia inferiore (nessun insuccesso storico)",
+  "only an upper boundary exists (no historical success)":
+    "esiste solo la soglia superiore (nessun successo storico)",
+  "no historical boundary at this stage": "nessuna soglia storica a questo stadio",
+  "no eligible historical reference sample": "nessun campione storico di riferimento idoneo",
 };
 let siteLanguage = document.documentElement.lang === "it" ? "it" : "en";
 function t(text, values = {}) {

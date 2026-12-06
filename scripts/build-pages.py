@@ -17,6 +17,7 @@ PAGES = {
     "overview": {"title": "League overview", "section": "points", "scripts": ["common.js", "prior-calibration.js", "schedule.js", "overview.js"], "data": True},
     "analysis": {"title": "Position comparison", "section": "points", "scripts": ["common.js", "prior-calibration.js", "schedule.js", "analysis.js"], "data": True},
     "early-season": {"title": "Early-season signals", "section": "points", "scripts": ["common.js", "early-season-data.js", "early-season-math.js", "early-season.js"], "data": "current"},
+    "boundaries": {"title": "Historical boundaries", "section": "points", "scripts": ["common.js", "boundaries-math.js", "boundaries.js"], "data": True},
     "methodology": {"title": "Methods", "section": "methods", "scripts": [], "data": False},
     "data": {"title": "Data & sources", "section": "data", "scripts": ["common.js", "data.js"], "data": True},
 }
@@ -62,7 +63,7 @@ def build(check=False):
     schedule_controls = (ROOT / "src/templates/schedule-controls.html").read_text(encoding="utf-8")
     css = (ROOT / "src/site.css").read_text(encoding="utf-8")
     site = (ROOT / "src/site.js").read_text(encoding="utf-8")
-    subnav = '<nav class="subnav" aria-label="Historical points" data-i18n-label="Historical points"><a href="./overview.html" {{current:overview}} data-i18n="League overview">League overview</a><a href="./analysis.html" {{current:analysis}} data-i18n="Position comparison">Position comparison</a><a href="./early-season.html" {{current:early-season}} data-i18n="Early-season signals">Early-season signals</a></nav>'
+    subnav = '<nav class="subnav" aria-label="Historical points" data-i18n-label="Historical points"><a href="./overview.html" {{current:overview}} data-i18n="League overview">League overview</a><a href="./analysis.html" {{current:analysis}} data-i18n="Position comparison">Position comparison</a><a href="./early-season.html" {{current:early-season}} data-i18n="Early-season signals">Early-season signals</a><a href="./boundaries.html" {{current:boundaries}} data-i18n="Historical boundaries">Historical boundaries</a></nav>'
     stale = []
     for page, config in PAGES.items():
         body = (ROOT / "src/pages" / (page + ".html")).read_text(encoding="utf-8")

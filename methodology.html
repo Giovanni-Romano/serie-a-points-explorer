@@ -18,6 +18,8 @@
   --accent-soft: #f5e8df;
   --historical: #4b8187;
   --raw: #447dba;
+  --boundary-lower: #7d3f98;
+  --boundary-upper: #1f7a3d;
   --grid: #dce1dc;
   --header: #102a35;
   --on-header: #f7f5ed;
@@ -37,6 +39,8 @@
   --accent-soft: #352f2d;
   --historical: #8ebfc0;
   --raw: #8fb7eb;
+  --boundary-lower: #c9a2ea;
+  --boundary-upper: #86d9a3;
   --grid: #30444e;
   --header: #0b171d;
   --on-header: #edf0e9;
@@ -1481,6 +1485,49 @@ body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto;
 .current-comparison-line { fill: none; stroke: var(--accent); stroke-width: 1.8px; pointer-events: none; }
 .legend .current-curve-key { width: 20px; height: 2px; border-radius: 0; position: relative; vertical-align: middle; }
 .legend .current-curve-key:after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); left: 6.5px; top: -2.5px; }
+
+/* Historical boundaries */
+.boundaries-controls .curve-toggle { display: flex; align-items: center; gap: 8px; }
+.boundaries-controls .curve-toggle input { width: 18px; min-height: 18px; height: 18px; accent-color: var(--accent); }
+/* The two visibility checkboxes form one logical group: stacked vertically,
+   left-aligned, vertically centred against the dropdown row. The group is a
+   single grid item at every width, so the checkboxes never separate. */
+.boundaries-controls .boundary-toggles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+.focus-line { fill: none; stroke: var(--accent); stroke-width: 1.8px; pointer-events: none; }
+.focus-marker { fill: var(--accent); stroke: var(--surface); stroke-width: 1.2; }
+.boundary-line { fill: none; stroke-width: 1.7px; pointer-events: none; }
+.boundary-line.lower { stroke: var(--boundary-lower); stroke-dasharray: 7 4; }
+.boundary-line.upper { stroke: var(--boundary-upper); stroke-dasharray: 2 4; }
+.boundary-marker { stroke: var(--surface); stroke-width: 1; }
+.boundary-marker.lower { fill: var(--boundary-lower); }
+.boundary-marker.upper { fill: var(--boundary-upper); }
+.boundary-shade { pointer-events: none; }
+.boundary-shade.lower { fill: var(--boundary-lower); fill-opacity: 0.09; }
+.boundary-shade.upper { fill: var(--boundary-upper); fill-opacity: 0.09; }
+.boundary-shade.gap { fill: var(--muted); fill-opacity: 0.12; }
+.legend .focus-team-key { background: var(--accent); }
+.legend .boundary-line-key { width: 22px; height: 0; border-radius: 0; background: none; vertical-align: middle; }
+.legend .lower-key { border-top: 2px dashed var(--boundary-lower); }
+.legend .upper-key { border-top: 2px dashed var(--boundary-upper); }
+@media (min-width: 1100px) {
+  /* Content-sized columns (same principle as the early-season controls): the
+     four dropdowns plus the checkbox group on one row. While the custom top-k
+     selector is visible it takes a second-row slot, so every dropdown keeps
+     enough width for its longest option text in English and Italian.
+     minmax(0, auto) keeps columns content-sized while letting them shrink
+     when needed. */
+  .boundaries-controls { grid-template-columns: repeat(4, minmax(0, auto)) minmax(0, auto); column-gap: 16px; }
+  .boundaries-controls.with-k #custom-k-label { grid-row: 2; grid-column: 1; }
+  .boundaries-controls select { max-width: 100%; padding: 9px 24px 9px 10px; text-overflow: ellipsis; }
+  .boundaries-controls .curve-toggle span { white-space: nowrap; }
+}
 </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="ec38019c-db76-4855-bbcd-3fe21e89bf9f"></script>
 </head>
@@ -1491,7 +1538,7 @@ body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto;
       <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">a</span><span class="brand-name"><span data-i18n="Serie A Observatory">Serie A Observatory</span><span class="brand-subtitle" data-i18n="Football, in perspective">Football, in perspective</span></span></a>
       <button class="mobile-toggle" id="mobile-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation" data-i18n-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <nav class="site-nav" id="main-nav" aria-label="Main navigation" data-i18n-label="Main navigation">
-        <details class="nav-group" data-current="false"><summary><span data-i18n="Historical points">Historical points</span></summary><div class="dropdown"><a href="./overview.html"  data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a><a href="./early-season.html"  data-i18n="Early-season signals">Early-season signals</a></div></details>
+        <details class="nav-group" data-current="false"><summary><span data-i18n="Historical points">Historical points</span></summary><div class="dropdown"><a href="./overview.html"  data-i18n="League overview">League overview</a><a href="./analysis.html"  data-i18n="Position comparison">Position comparison</a><a href="./early-season.html"  data-i18n="Early-season signals">Early-season signals</a><a href="./boundaries.html"  data-i18n="Historical boundaries">Historical boundaries</a></div></details>
         <details class="nav-group" data-current="true"><summary><span data-i18n="Methods">Methods</span></summary><div class="dropdown"><a href="./methodology.html#tables" data-i18n="Equal-games tables">Equal-games tables</a><a href="./methodology.html#adjustment" data-i18n="Schedule adjustment">Schedule adjustment</a><a href="./methodology.html#priors" data-i18n="Historical priors">Historical priors</a><a href="./methodology.html#early-signals" data-i18n="Early-season signals">Early-season signals</a><a href="./methodology.html#validation" data-i18n="Validation">Validation</a></div></details>
         <details class="nav-group" data-current="false"><summary><span data-i18n="Data & sources">Data & sources</span></summary><div class="dropdown"><a href="./data.html#coverage" data-i18n="Archive coverage">Archive coverage</a><a href="./data.html#sources" data-i18n="Sources & credits">Sources & credits</a></div></details>
       </nav>
@@ -1499,7 +1546,7 @@ body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto;
     </div>
   </header>
   <main id="main" class="container"><header class="page-heading"><p class="breadcrumb"><a href="./index.html" data-i18n="Explore">Explore</a><span>/</span><span data-i18n="Methods">Methods</span></p><h1 data-i18n="Understand the comparison.">Understand the comparison.</h1><p class="intro" data-i18n="The definitions, assumptions and checks behind every chart.">The definitions, assumptions and checks behind every chart.</p></header>
-<div class="content-layout"><aside class="contents" aria-label="Contents" data-i18n-label="Contents"><a href="#tables" data-i18n="Equal-games tables">Equal-games tables</a><a href="#adjustment" data-i18n="Schedule adjustment">Schedule adjustment</a><a href="#model" data-language-block="en">The probability model</a><a href="#model" data-language-block="it" hidden>Il modello probabilistico</a><a href="#priors" data-i18n="Historical priors">Historical priors</a><a href="#early-signals" data-i18n="Early-season signals">Early-season signals</a><a href="#validation" data-i18n="Validation">Validation</a></aside><article class="prose">
+<div class="content-layout"><aside class="contents" aria-label="Contents" data-i18n-label="Contents"><a href="#tables" data-i18n="Equal-games tables">Equal-games tables</a><a href="#adjustment" data-i18n="Schedule adjustment">Schedule adjustment</a><a href="#model" data-language-block="en">The probability model</a><a href="#model" data-language-block="it" hidden>Il modello probabilistico</a><a href="#priors" data-i18n="Historical priors">Historical priors</a><a href="#early-signals" data-i18n="Early-season signals">Early-season signals</a><a href="#boundaries" data-i18n="Historical boundaries">Historical boundaries</a><a href="#validation" data-i18n="Validation">Validation</a></aside><article class="prose">
 <section id="tables"><p class="eyebrow">01 /</p><h2 data-i18n="Equal-games tables">Equal-games tables</h2><div data-language-block="en"><p>For each season, every club is truncated to its <strong>first M completed matches</strong>, in date order. Points are reconstructed as <strong>three for a win and one for a draw</strong>, including seasons originally played under two-point scoring.</p><p>Clubs are ordered by points, goal difference, goals scored, then name. A season is included only when every club has played at least M matches. These equal-games tables may never have existed on a single calendar date. Missing seasons and results are not filled.</p><p>Disciplinary deductions and official head-to-head tie-breaks are not reconstructed. Results may include awarded scores. These are on-field comparisons, not official sanction-adjusted standings.</p></div><div data-language-block="it" hidden><p>Per ogni stagione consideriamo le <strong>prime M partite completate di ciascuna squadra</strong>, in ordine di data. I punti sono ricostruiti assegnando <strong>tre punti per vittoria e uno per pareggio</strong>, anche nelle stagioni in cui una vittoria valeva due punti.</p><p>L’ordine dipende da punti, differenza reti, gol segnati e infine nome. Una stagione è inclusa solo se tutte le squadre hanno almeno M partite. Queste classifiche a parità di partite potrebbero non essere mai esistite in una singola data. I dati mancanti non sono ricostruiti.</p><p>Non ricostruiamo penalizzazioni disciplinari o criteri ufficiali degli scontri diretti. I risultati possono includere punteggi assegnati a tavolino. Sono confronti sul campo, non classifiche ufficiali con penalizzazioni.</p></div></section>
 <section id="adjustment"><p class="eyebrow">02 /</p><h2 data-i18n="Schedule adjustment">Schedule adjustment</h2><div data-language-block="en"><p>Two clubs can earn the same points against very different opponents. We estimate the difference between the fixtures a club actually played and a balanced schedule: <strong>every other club equally often, half at home and half away</strong>. The club’s own estimated strength is held fixed in this comparison.</p><div class="formula">Adjusted points = raw points + expected points on a balanced schedule − expected points on the actual schedule</div><p>A positive correction indicates a harder opponent-and-venue mix. A negative correction indicates an easier mix. Points are not clipped to the usual 0–3M range. <strong>Positions always follow the unadjusted table</strong>; we do not re-rank clubs after correction. The club selected by a tie-break can therefore matter.</p></div><div data-language-block="it" hidden><p>Due squadre possono ottenere gli stessi punti contro avversari molto diversi. Stimiamo la differenza tra il calendario affrontato e un calendario equilibrato: <strong>tutti gli altri avversari con la stessa frequenza, metà in casa e metà in trasferta</strong>. In questo confronto la forza stimata della squadra resta invariata.</p><div class="formula">Punti corretti = punti non corretti + punti attesi con calendario equilibrato − punti attesi con calendario affrontato</div><p>Una correzione positiva indica un insieme di avversari e sedi più difficile; una negativa indica un calendario più facile. I punti non sono limitati all’intervallo 0–3M. <strong>Le posizioni seguono sempre la classifica non corretta</strong>: non riordiniamo le squadre dopo la correzione. La squadra selezionata in caso di parità può quindi influire.</p></div><div class="method-cards"><div class="method-card"><h3 data-i18n="Unadjusted points">Unadjusted points</h3><p data-language-block="en">Points from match results, with no schedule correction. Wins count for three points and draws for one in every era.</p><p data-language-block="it" hidden>Punti ottenuti dai risultati delle partite, senza correzione per il calendario. Ogni vittoria vale tre punti e ogni pareggio un punto, in tutte le epoche.</p></div><div class="method-card"><h3 data-i18n="With hindsight">With hindsight</h3><p data-language-block="en">Reassess earlier opponents using all results available in that season. Finished seasons use final results; the live season changes as new results arrive. This is a retrospective assessment.</p><p data-language-block="it" hidden>Rivaluta gli avversari passati usando tutti i risultati disponibili di quella stagione. Per le stagioni concluse usa i risultati finali; la stagione in corso cambia con i nuovi risultati. È una valutazione retrospettiva.</p></div><div class="method-card"><h3 data-i18n="Before each match">Before each match</h3><p data-language-block="en">Assess each fixture using only results from earlier dates, plus initial estimates based on previous seasons when usable history is available. All games on a date share the same information. Later results do not revise that fixture’s correction.</p><p data-language-block="it" hidden>Valuta ogni partita usando solo i risultati delle date precedenti e le stime iniziali basate sulle stagioni precedenti, quando sono disponibili dati storici utilizzabili. Tutte le partite della stessa data condividono le stesse informazioni. I risultati successivi non modificano quella correzione.</p></div></div></section>
 <section id="model"><p class="eyebrow">03 /</p><h2 data-language-block="en">The probability model</h2><h2 data-language-block="it" hidden>Il modello probabilistico</h2><p data-language-block="en">A regularized <strong>Bradley–Terry–Davidson model</strong> estimates club strengths jointly, with a common home advantage and draw propensity. It uses wins, draws and losses, not goal margins. For a home club i against away club j:</p><p data-language-block="it" hidden>Un modello <strong>Bradley–Terry–Davidson regolarizzato</strong> stima congiuntamente la forza delle squadre, con un vantaggio casalingo e una propensione al pareggio comuni. Usa vittorie, pareggi e sconfitte, non i margini di gol. Per la squadra i in casa contro j in trasferta:</p><div class="formula">d = r<sub>i</sub> − r<sub>j</sub> + h<br>Z = e<sup>d/2</sup> + e<sup>τ</sup> + e<sup>−d/2</sup><br>P(H) = e<sup>d/2</sup> / Z &nbsp; · &nbsp; P(D) = e<sup>τ</sup> / Z &nbsp; · &nbsp; P(A) = e<sup>−d/2</sup> / Z</div><p data-language-block="en">Here r is log strength, h is home advantage and τ controls draws; H/D/A mean home win, draw and away win. Expected points are 3 × P(win) + P(draw). We fit maximum-a-posteriori estimates under Gaussian priors. Finite priors stabilize early-season fits, even when some clubs are unbeaten or have not yet played.</p><p data-language-block="it" hidden>r è la forza su scala logaritmica, h il vantaggio casalingo e τ controlla i pareggi; H/D/A indicano vittoria in casa, pareggio e vittoria in trasferta. I punti attesi sono 3 × P(vittoria) + P(pareggio). Stimiamo il massimo a posteriori con priori gaussiane. Priori finite stabilizzano le stime iniziali, anche con squadre imbattute o senza partite.</p></section>
@@ -1535,6 +1582,22 @@ body[data-page="early-season"] .section-bar > .quiet-button { margin-left: auto;
 <p>Apri <a href="./early-season.html">l’analisi interattiva</a>. Ispirazione: <a href="https://fansided.com/2017/12/21/nylon-calculus-team-stats-noise-stabilization-thunder/">Narsu, When can we trust a team’s stats?</a> Per la distinzione tra stabilizzazione e rendimento predittivo: <a href="https://www.darko.app/research/stabilization-rates-and-the-padding-approach">la discussione di DARKO</a>.</p>
 </div></section>
 
+<section id="boundaries"><p class="eyebrow">07 /</p><h2 data-i18n="Historical boundaries">Historical boundaries</h2>
+<div data-language-block="en">
+<p>This analysis asks how a team’s cumulative points compare with <strong>historical points of no return</strong> for a season objective: at each number of matches m, the lower boundary L(m) sits one point below the lowest cumulative total of any team in the reference sample that achieved the objective, and the upper boundary U(m) sits one point above the highest total of any team that did not. Cumulative points are integers, so the one-point offsets make the regions exact: <strong>at or below L(m)</strong> the objective has never been achieved in the sample; <strong>at or above U(m)</strong> no team with that many points has ever failed to achieve it. A total can satisfy both conditions when historical successes and failures are separated by a gap; such totals are reported as a historical gap, not assigned a contradictory interpretation.</p>
+<p>The reference sample contains <strong>eligible completed seasons strictly before the season in focus</strong>: 20 clubs playing a balanced double round-robin, original 3-1-0 scoring, from 2004–05 onward. The rolling historical period (previous 5/10/15/20 seasons) is applied relative to the focus season and is intersected with the available seasons; missing seasons reduce the sample and are not compensated. The focus season never contributes to its own boundaries. Horizontal positions follow each club’s matches actually played, in date order, not nominal matchweeks.</p>
+<p>Objectives are <strong>final positions in the reconstructed on-field standings</strong> (champion; top 4, top 5 or top 6; outside the bottom three; custom top-k). They are convenient league-position targets, <strong>not</strong> historical European qualification outcomes: Coppa Italia effects, changing UEFA rules and places, performance-based places and competitions that did not exist throughout the period are ignored. A top-5 or top-6 finish means achieving at least that position. Sanctions, official title awards and relegation playoffs are not incorporated: the reconstructed champion need not be the officially awarded Scudetto, and finishing outside the bottom three need not match actual Serie A survival. Points are 3W + D in every season.</p>
+<p><strong>Limits:</strong> the boundaries are empirical extrema of the selected sample, not model-based forecasts or guarantees; sample size varies with m and with the historical period, and is always displayed. Undefined boundaries (no historical success or no historical failure at m) are shown as absent, never as zero; a lower boundary of −1 means no attainable total lies in that region. The chart plots only attainable totals, so a −1 boundary is omitted from the drawing while remaining in the summary and CSV export. Reconstructed ranks use points, goal difference, goals scored and name, so they can differ from official standings decided by other tie-breaking rules.</p>
+<p>Inspiration: <a href="https://x.com/mixedknuts/status/2128397289257353319">Ted Knutson’s post</a>, crediting <a href="https://x.com/HVanBrewer">@HVanBrewer</a> for the original analysis.</p>
+</div>
+<div data-language-block="it" hidden>
+<p>Quest’analisi confronta i punti cumulati di una squadra con le <strong>soglie storiche di non ritorno</strong> per un obiettivo di stagione: a ogni numero di partite m, la soglia inferiore L(m) sta un punto sotto il totale cumulato più basso di qualsiasi squadra del campione di riferimento che ha raggiunto l’obiettivo, e la soglia superiore U(m) un punto sopra il totale più alto di qualsiasi squadra che non lo ha raggiunto. I punti cumulati sono interi, quindi gli scarti di un punto rendono le regioni esatte: <strong>a L(m) o sotto</strong> l’obiettivo non è mai stato raggiunto nel campione; <strong>a U(m) o sopra</strong> nessuna squadra con tanti punti non lo ha mai raggiunto. Un totale può soddisfare entrambe le condizioni quando successi e insuccessi storici sono separati da un intervallo: questi totali sono indicati come intervallo storico, senza interpretazioni contraddittorie.</p>
+<p>Il campione di riferimento contiene <strong>le stagioni concluse e idonee che precedono strettamente la stagione in esame</strong>: 20 squadre con girone di andata e ritorno equilibrato, punteggio originale 3-1-0, dal 2004–05. Il periodo storico progressivo (ultime 5/10/15/20 stagioni) è applicato rispetto alla stagione in esame e intersecato con le stagioni disponibili; le stagioni mancanti riducono il campione senza compensazioni. La stagione in esame non contribuisce mai alle proprie soglie. L’asse orizzontale segue le partite effettivamente giocate da ciascuna squadra, in ordine di data, non le giornate nominali.</p>
+<p>Gli obiettivi sono <strong>posizioni finali nella classifica ricostruita sul campo</strong> (titolo; top 4, top 5 o top 6; fuori dagli ultimi tre; top-k personalizzato). Sono obiettivi di posizione comodi, <strong>non</strong> risultati storici di qualificazione europea: si ignorano gli effetti della Coppa Italia, i cambiamenti di regole e posti UEFA, i posti legati al ranking e le competizioni nate dopo. Un quinto o sesto posto significa almeno quella posizione. Sanzioni, assegnazioni ufficiali del titolo e spareggi non sono incorporati: il campione ricostruito non è necessariamente lo Scudetto assegnato, e chi termina fuori dagli ultimi tre non è necessariamente salvo in Serie A. I punti sono 3W + D in ogni stagione.</p>
+<p><strong>Limiti:</strong> le soglie sono estremi empirici del campione selezionato, non previsioni di modello né garanzie; la numerosità varia con m e con il periodo storico ed è sempre mostrata. Le soglie non definite (nessun successo o nessun insuccesso storico a m) sono mostrate come assenti, mai come zero; una soglia inferiore di −1 significa che nessun totale raggiungibile cade in quella regione. Il grafico mostra solo i totali raggiungibili, quindi una soglia di −1 è omessa dal disegno pur restando nel riepilogo e nell’esportazione CSV. Le posizioni ricostruite usano punti, differenza reti, gol e nome, quindi possono differire dalle classifiche ufficiali decise con altri criteri.</p>
+<p>Ispirazione: <a href="https://x.com/mixedknuts/status/2128397289257353319">il post di Ted Knutson</a>, che attribuisce l’analisi originale a <a href="https://x.com/HVanBrewer">@HVanBrewer</a>.</p>
+</div>
+</section>
 <section id="references"><h2 data-language-block="en">Further reading</h2><h2 data-language-block="it" hidden>Per approfondire</h2><ul class="source-list"><li><a href="https://doi.org/10.1080/01621459.1970.10481082">Davidson (1970) — Paired comparisons with ties</a></li><li><a href="https://leoegidi.github.io/footBayes/articles/bradley-terry-davidson.html">footBayes — Bradley–Terry–Davidson models in football</a></li><li><a href="https://arxiv.org/abs/2005.02280">Csató (2021) — Schedule imbalance and fair rankings</a></li><li><a href="https://otexts.com/fpp3/toolbox.html#time-series-cross-validation">Hyndman & Athanasopoulos — Time-series cross-validation</a></li></ul></section>
 </article></div>
 </main>
@@ -1789,6 +1852,94 @@ const ITALIAN = {
     "Pensato per esplorare. Leggi le ipotesi prima di trarre conclusioni.",
   "JavaScript is required for the interactive analyses and preference controls.":
     "JavaScript è necessario per le analisi interattive e i controlli delle preferenze.",
+
+  // Historical boundaries / Soglie storiche
+  "Historical boundaries": "Soglie storiche",
+  "Compare a team's points trajectory with historical boundaries for achieving a season objective.":
+    "Confronta la traiettoria dei punti di una squadra con le soglie storiche per il raggiungimento di un obiettivo stagionale.",
+  "Analysis settings": "Impostazioni dell'analisi",
+  "Team in focus": "Squadra in esame",
+  "Select a team": "Seleziona una squadra",
+  "Season objective": "Obiettivo di stagione",
+  "Select an objective": "Seleziona un obiettivo",
+  "Custom final position": "Posizione finale personalizzata",
+  "Select a position": "Seleziona una posizione",
+  "Previous 5 seasons": "Ultime 5 stagioni",
+  "Previous 10 seasons": "Ultime 10 stagioni",
+  "Previous 15 seasons": "Ultime 15 stagioni",
+  "Previous 20 seasons": "Ultime 20 stagioni",
+  "Show lower boundary": "Mostra la soglia inferiore",
+  "Show upper boundary": "Mostra la soglia superiore",
+  "Cumulative points and historical boundaries": "Punti cumulati e soglie storiche",
+  "Cumulative points of the focus team and historical boundaries by matches played":
+    "Punti cumulati della squadra in esame e soglie storiche per partite giocate",
+  "Cumulative points": "Punti cumulati",
+  "Historical lower boundary": "Soglia storica inferiore",
+  "Historical upper boundary": "Soglia storica superiore",
+  "Latest match summary": "Riepilogo dell'ultima partita",
+  "Measure": "Misura",
+  "Value": "Valore",
+  "Points minus lower boundary": "Punti meno soglia inferiore",
+  "Upper boundary minus points": "Soglia superiore meno punti",
+  "Eligible historical seasons": "Stagioni storiche idonee",
+  "Eligible team-season observations": "Osservazioni squadra-stagione idonee",
+  "Historical boundaries are empirical extrema of the selected reference sample. Crossing one makes a future outcome neither certain nor impossible. Reconstructed ranks may differ from official standings.":
+    "Le soglie storiche sono estremi empirici del campione di riferimento selezionato. Superarle non rende un risultato futuro né certo né impossibile. Le posizioni ricostruite possono differire da quelle ufficiali.",
+  "Championship": "Scudetto",
+  "Champions League (Top 4)": "Champions League (Top 4)",
+  "Europa League (Top 5)": "Europa League (Top 5)",
+  "Conference League (Top 6)": "Conference League (Top 6)",
+  "Avoid relegation": "Evitare la retrocessione",
+  "Custom top-k": "Top-k personalizzato",
+  "Custom top-{k}": "Top-{k} personalizzato",
+  "choose these to compare cumulative points with the historical boundaries.":
+    "scegli questi elementi per confrontare i punti cumulati con le soglie storiche.",
+  "No eligible completed historical season precedes {season}, so no historical boundary can be drawn. The team's cumulative points are shown without boundaries.":
+    "Nessuna stagione storica conclusa e idonea precede il {season}, quindi non si possono tracciare soglie storiche. I punti cumulati della squadra sono mostrati senza soglie.",
+  "The analysis could not be calculated for these settings. Try another selection.":
+    "Non è stato possibile calcolare l'analisi con queste impostazioni. Prova un'altra selezione.",
+  "The selected team does not play in the selected season.":
+    "La squadra selezionata non partecipa alla stagione selezionata.",
+  "{season} · {team} · {objective} · Reference: {seasons} eligible seasons ({period}), {observations} team-season observations":
+    "{season} · {team} · {objective} · Riferimento: {seasons} stagioni idonee ({period}), {observations} osservazioni squadra-stagione",
+  "{seasons} seasons, {observations} team-season observations":
+    "{seasons} stagioni, {observations} osservazioni squadra-stagione",
+  "No eligible completed historical season precedes {season}, so no historical boundary exists for {team}.":
+    "Nessuna stagione storica conclusa e idonea precede il {season}, quindi non esiste una soglia storica per {team}.",
+  "No historical observation with at least {matches} matches is available in the reference sample ({sample}).":
+    "Nel campione di riferimento ({sample}) non è disponibile alcuna osservazione storica con almeno {matches} partite.",
+  "In the reference sample ({sample}), no team has ever achieved {objective} with {points} or fewer points after {matches} matches. {team} is at or below the historical lower boundary.":
+    "Nel campione di riferimento ({sample}) nessuna squadra ha mai raggiunto {objective} con {points} o meno punti dopo {matches} partite. {team} è sulla soglia storica inferiore o sotto.",
+  "In the reference sample ({sample}), every team with at least {points} points after {matches} matches achieved {objective}. {team} is at or above the historical upper boundary.":
+    "Nel campione di riferimento ({sample}) ogni squadra con almeno {points} punti dopo {matches} partite ha raggiunto {objective}. {team} è sulla soglia storica superiore o sopra.",
+  "{team}'s {points} points after {matches} matches lie in a gap between historical successes and failures: in the reference sample ({sample}) no team achieved {objective} with at most {points} points, and no team with at least {points} points failed to achieve it.":
+    "I {points} punti di {team} dopo {matches} partite cadono in un intervallo tra successi e insuccessi storici: nel campione di riferimento ({sample}) nessuna squadra ha raggiunto {objective} con al massimo {points} punti e nessuna squadra con almeno {points} punti non lo ha raggiunto.",
+  "{points} points after {matches} matches has both historical precedents: in the reference sample ({sample}) some team achieved {objective} with at most {points} points, and some team with at least {points} points did not.":
+    "{points} punti dopo {matches} partite hanno entrambi i precedenti storici: nel campione di riferimento ({sample}) qualche squadra ha raggiunto {objective} con al massimo {points} punti e qualche squadra con almeno {points} punti non lo ha raggiunto.",
+  "In the reference sample ({sample}) no team with at least {matches} matches failed to achieve {objective}, so only the lower boundary is defined and {team} is above it.":
+    "Nel campione di riferimento ({sample}) nessuna squadra con almeno {matches} partite non ha raggiunto {objective}, quindi è definita solo la soglia inferiore e {team} sta sopra.",
+  "In the reference sample ({sample}) no team with at least {matches} matches achieved {objective}, so only the upper boundary is defined and {team} is below it.":
+    "Nel campione di riferimento ({sample}) nessuna squadra con almeno {matches} partite ha raggiunto {objective}, quindi è definita solo la soglia superiore e {team} sta sotto.",
+  "{matches} matches · {side} boundary {value} points · extreme total {raw} ({determinants}) · {eligible} historical observations":
+    "{matches} partite · soglia {side} {value} punti · totale estremo {raw} ({determinants}) · {eligible} osservazioni storiche",
+  "Lower": "Inferiore",
+  "Upper": "Superiore",
+  "{count} more": "altri {count}",
+  "{team} · {matches} matches: {points} points — {region}":
+    "{team} · {matches} partite: {points} punti — {region}",
+  "at or below the lower boundary: never historically achieved":
+    "sulla soglia inferiore o sotto: mai raggiunto storicamente",
+  "at or above the upper boundary: never historically failed":
+    "sulla soglia superiore o sopra: mai mancato storicamente",
+  "in the historical gap between successes and failures":
+    "nell'intervallo storico tra successi e insuccessi",
+  "between the historical boundaries": "tra le soglie storiche",
+  "only a lower boundary exists (no historical failure)":
+    "esiste solo la soglia inferiore (nessun insuccesso storico)",
+  "only an upper boundary exists (no historical success)":
+    "esiste solo la soglia superiore (nessun successo storico)",
+  "no historical boundary at this stage": "nessuna soglia storica a questo stadio",
+  "no eligible historical reference sample": "nessun campione storico di riferimento idoneo",
 };
 let siteLanguage = document.documentElement.lang === "it" ? "it" : "en";
 function t(text, values = {}) {

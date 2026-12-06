@@ -8,6 +8,7 @@ A bilingual, theme-aware static website for historical Serie A analysis. Compare
 - `overview.html` — **Historical points → League overview**: all positions, historical distributions, optional schedule adjustment, a position-by-position comparison table and CSV export. This contains the analysis previously at `index.html`.
 - `analysis.html` — **Historical points → Position comparison**: one raw-table position, historical evidence, an optional points benchmark and CSV export. Its original URL is preserved.
 - `early-season.html` — **Historical points → Early-season signals**: pooled Pearson correlations for raw/pre-match-adjusted points and pooled Spearman correlations for standings, with final-season and remaining-match outcomes and optional individual-season curves.
+- `boundaries.html` — **Historical points → Historical boundaries**: a team's cumulative points against the empirical historical lower/upper point boundaries for a season objective (championship, top-4/5/6, custom final position or avoiding relegation), with rolling reference windows, CSV export and a latest-match summary. Based on Ted Knutson's post crediting @HVanBrewer; see `methodology.html#boundaries`.
 - `methodology.html` — **Methods**: reconstructed tables, schedule adjustment, the probability model, historical priors, validation and limitations. Results pages link here rather than repeating these descriptions.
 - `data.html` — **Data & sources**: archive coverage, current snapshot, source credits and excluded seasons.
 
@@ -69,7 +70,7 @@ python3 scripts/update-embed.py results.csv
 python3 scripts/build-pages.py --check
 ```
 
-The updater validates dates, scores, canonical team identities, fixture uniqueness, roster consistency and snapshot completeness before writing. It updates **overview.html, analysis.html, data.html and early-season.html**, preserving historical seasons, source metadata, exclusions and other page content. All files validate before any replacement; recoverable replacement errors restore the originals. A power/process interruption between file replacements may require rerunning the updater. Commit all four updated pages together.
+The updater validates dates, scores, canonical team identities, fixture uniqueness, roster consistency and snapshot completeness before writing. It updates **overview.html, analysis.html, data.html, early-season.html and boundaries.html**, preserving historical seasons, source metadata, exclusions and other page content. All files validate before any replacement; recoverable replacement errors restore the originals. A power/process interruption between file replacements may require rerunning the updater. Commit all five updated pages together.
 
 ## Data provenance
 

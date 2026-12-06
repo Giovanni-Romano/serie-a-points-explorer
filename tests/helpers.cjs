@@ -35,7 +35,25 @@ function loadPage(filename, options = {}) {
       textContent: "",
       _html: "",
       offsetHeight: 400,
-      classList: { add() {}, remove() {}, toggle() {} },
+      classList: {
+        _classes: new Set(),
+        add(...names) {
+          for (const name of names) this._classes.add(name);
+        },
+        remove(...names) {
+          for (const name of names) this._classes.delete(name);
+        },
+        toggle(name, force) {
+          const has = this._classes.has(name);
+          const next = force === undefined ? !has : Boolean(force);
+          if (next) this._classes.add(name);
+          else this._classes.delete(name);
+          return next;
+        },
+        contains(name) {
+          return this._classes.has(name);
+        },
+      },
       listeners,
       addEventListener(event, callback) {
         (listeners[event] ??= []).push(callback);

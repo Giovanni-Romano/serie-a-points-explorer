@@ -72,7 +72,7 @@ test("language changes rerender numeric results without changing inputs and pers
 test("every static interface translation key has an Italian translation", () => {
   const page = loadPage("index.html");
   const keys = new Set();
-  for (const name of ["index", "overview", "analysis", "methodology", "data", "early-season"]) {
+  for (const name of ["index", "overview", "analysis", "methodology", "data", "early-season", "boundaries"]) {
     const html = fs
       .readFileSync(path.join(root, name + ".html"), "utf8")
       .split('<script id="app-code">')[0];
@@ -252,4 +252,49 @@ test('current-season line follows displayed target points in every adjustment mo
   }
   page.element('pos').value='1';page.run('draw()');
   assert.match(page.element('chart').innerHTML,/<path id="current-season-line"[^>]* d=""/);
+});
+
+test("methodology contents sidebar is well formed and its fragments exist", () => {
+  for (const file of [
+    path.join(root, "methodology.html"),
+    path.join(root, "src", "pages", "methodology.html"),
+  ]) {
+    const html = fs.readFileSync(file, "utf8");
+    const aside = html.match(/<aside class="contents"[^>]*>([\s\S]*?)<\/aside>/);
+    assert.ok(aside, `contents sidebar missing in ${file}`);
+    const links = [...aside[1].matchAll(/<a href="(#[^"]+)"[^>]*>/g)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(links, [
+      "#tables",
+      "#adjustment",
+      "#model",
+      "#model",
+      "#priors",
+      "#early-signals",
+      "#boundaries",
+      "#validation",
+    ]);
+    for (const href of new Set(links))
+      assert.match(
+        html,
+        new RegExp(`id="${href.slice(1)}"`),
+        `missing section ${href} in ${file}`,
+      );
+    // Regression: an inserted link must not swallow the next anchor's opening
+    // tag (the aside only ever contains back-to-back <a> elements).
+    assert.doesNotMatch(aside[1], /<\/a>[^<]*href="/);
+  }
+  // The sidebar entries translate in both languages: every data-i18n key of
+  // the contents links has an Italian translation.
+  const page = loadPage("methodology.html");
+  const keys = [...page.html.matchAll(/<a href="#[^"]+" data-i18n="([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  assert.ok(keys.includes("Historical boundaries"));
+  page.context.keys = keys;
+  assert.deepEqual(
+    plain(page.run("keys.filter(key=>!Object.hasOwn(ITALIAN,key))")),
+    [],
+  );
 });
