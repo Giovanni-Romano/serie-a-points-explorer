@@ -73,5 +73,55 @@
     "playingDates": "NOT every historical playing date has been independently established. Fixture-RESULT agreement with RSSSF is 2,504/2,504; DATE-verification coverage is narrower: re-dated fixtures were verified against RSSSF round records and corroborating archives, and a documented set of fixtures carries recorded date uncertainty where sources disagree (recorded on the affected entries in the corrections manifest; see docs/historical-data-audit-m3-proposals.json and the manifest seasonNotes).",
     "distinction": "Fixture-result agreement (scores/outcomes) and date-verification coverage are distinct claims and are reported separately here and in the M0–M5 reports."
   },
+  "delivery": {
+    "commit": {
+      "hash": "2b1d56a",
+      "message": "Recover eight historical Serie A seasons and add reproducible data audit pipeline",
+      "parent": "0db670d (previous origin/main HEAD)",
+      "filesChanged": 46,
+      "insertions": 16502,
+      "deletions": 184,
+      "stagingMethod": "explicit file staging (46 paths via `git add <path>`); README.md staged selectively via a filtered patch (55 historical-rebuilding lines only) — the unrelated schedule-model paragraph remains an uncommitted working-tree change",
+      "excludedAsInstructed": ["PLAN.md", "docs/schedule-model-comparison.json", "docs/schedule-model-comparison.md", "docs/schedule-stage-comparison.json", "scripts/compare-schedule-models.cjs", "scripts/summarize-schedule-stages.cjs", "src/schedule-alternatives.js", "tests/schedule-alternatives.test.cjs", "tests/schedule-comparison.test.cjs", "the unrelated schedule-model README paragraph", "data/raw/ (pinned raw CSV stays untracked)", "everything under build/", "temporary artifacts and Python bytecode"],
+      "dataPageLinksVerified": "every file linked from the Data page (data/history-corrections.json, docs/historical-data-audit-m0.json, -m3-proposals.json, historical-validation-m3.json, -m4.json) is present in the committed tree"
+    },
+    "isolatedCommitValidation": {
+      "method": "the exact staged tree was committed to a throwaway object (git write-tree + commit-tree), fetched into a fresh temporary clone (`git clone --no-hardlinks` + checkout of the candidate commit) and validated WITHOUT the unrelated schedule-model work; the pinned raw CSV was copied into the isolated copy locally (untracked, not redistributed) and the local RSSSF page cache under build/cache/ was provided so no network fetch was required",
+      "nodeSuite": "142/142 pass (12 fewer than the 154 of the full working tree — exactly the excluded schedule-alternatives and schedule-comparison tests)",
+      "pythonSuite": "OK",
+      "baselineVerification": "build-history.cjs --verify checks A/B/C: all OK (the isolated clone carries the full history, so the pinned 0db670d reference resolves)",
+      "manifestValidation": "check-corrections.cjs exit 0",
+      "integrationCheck": "95 entries / 94 completed / 29,024 fixtures / 8 recovered, APPLIED",
+      "pageGeneration": "build-pages.py --check exit 0",
+      "regressionDrivers": "boundaries 2,760/2,760 (0 mismatches); impact grids both grids run; priors/early-season datasets distinct; 1947-48 benchmarks failures: []; corrected rebuild reproduces sha256 1a8b2f76…",
+      "rsssfValidation": "2,504/2,504 (using the local page cache; the live fetch attempt in the isolated environment failed on TLS verification, which is why the cache was supplied — same artifacts)",
+      "noOmittedFiles": "all historical-audit scripts, tests, fixtures, docs and generated pages required for the committed website to work are present; no unrelated schedule-model dependency is required"
+    },
+    "push": {
+      "result": "success — normal fast-forward push",
+      "range": "0db670d..2b1d56a main -> main",
+      "remote": "https://github.com/Giovanni-Romano/serie-a-points-explorer.git",
+      "remoteStateChecked": "origin/main was at 0db670d before the push (merge-base confirmed fast-forward; no force-push, reset or clean performed)",
+      "unrelatedWorkPreserved": "verified after the push: README schedule-model paragraph (unstaged modification) and the nine excluded untracked files remain in the working tree untouched"
+    },
+    "deploymentVerification": {
+      "url": "https://giovanni-romano.github.io/serie-a-points-explorer/",
+      "method": "each page fetched via curl and sha256-compared against the committed generated file; first sweep (immediately after push) still served the previous deployment (old-commit hashes, 0db670d); after the GitHub Pages build completed (~90s), a second sweep confirmed the new deployment",
+      "allSevenPagesAccessible": true,
+      "byteIdenticalToCommit": ["index.html", "overview.html", "analysis.html", "boundaries.html", "early-season.html", "data.html", "methodology.html"],
+      "deployedSiteChecks": {
+        "recoveredSeasonsInOverviewAndAnalysis": "all eight recovered seasons present in the deployed embedded datasets (1934, 1946, 1947, 1952, 1965, 1982, 1991, 2001)",
+        "archiveScope": "95 season entries / 29,024 fixtures / current season 128 matches (embedded, retrieved 2026-12-01) on overview, analysis, data and boundaries",
+        "currentSeasonMayGrow": "the deployed pages' live updater may legitimately increase the current-season count in a user's browser; the deployed EMBEDDED state is the reviewed 128-match snapshot",
+        "filter21clubs": "present in Overview and Analysis",
+        "torinoBenchmarks": "88/91/94 standardized (3W) points after 38/39/40 matches reproduced from the DEPLOYED embedded dataset (61/63/65 in 2W convention; computation identical to tests/corrected-history.test.cjs)",
+        "boundariesExclusions": "deployed boundaries.html is byte-identical to the committed page whose focus selector was verified (48-run matrix) to contain exactly the 23 eligible seasons with all eight recovered seasons and 2001-02 absent",
+        "earlySeason": "functions with the regenerated artifacts (current-season snapshot 1 season / 128 fixtures; points/rank charts and rows table asserted in the 48-run matrix)",
+        "bilingualDocumentation": "EN and IT translations present on data and methodology pages (including the corrected 1943-44/1944-45 and 1945-46 wording)",
+        "provenanceLinks": "all five repository files linked from the Data page exist in the committed tree and are served by GitHub",
+        "navigation": "all six content pages linked from index.html"
+      }
+    }
+  },
   "remainingUnrelatedWork": "The schedule-model comparison project remains separate and uncommitted: docs/schedule-model-comparison.json/.md, docs/schedule-stage-comparison.json, scripts/compare-schedule-models.cjs, scripts/summarize-schedule-stages.cjs, src/schedule-alternatives.js, tests/schedule-alternatives.test.cjs, tests/schedule-comparison.test.cjs (its stale-assertion caveat documented in M4/M5) and the unrelated schedule-model README section. Not regenerated, not staged, not committed."
 }
