@@ -1,0 +1,608 @@
+{
+  "schema": "history-corrections-proposals/1",
+  "status": "APPLIED 2026-12-06, extended 2026-12-07. The 16 approved 1947-48 fixture-level chronology corrections AND the approved 1934-35 score correction (Alessandria-Roma 1-1 -> 1-6, implemented as a new explicit correct-score type) are incorporated into data/history-corrections.json via scripts/build-corrections.cjs. The manifest represents differences from the ORIGINAL pinned raw dataset: corrections whose approved date equals the raw label (MD30 Juventus-Napoli and Roma-Lazio, both 21/04/1948) were deliberately NOT emitted.",
+  "investigation": "Milestone 3 supplementary investigation (2026-12-06): fixture-level chronological validation of 1947-48 against the complete BDFutbol calendar (420 fixtures, parsed from https://www.bdfutbol.com/t/tita1947-48.html), RSSSF round texts and footnotes (https://www.rsssf.org/tablesi/ital48.html), club archives (inter-calcio.it, bolognafc.it) and it.wikipedia season pages.",
+  "comparisonResult": {
+    "fixturesCompared": 420,
+    "scoreDifferences": 0,
+    "dateDiscrepancies": 17,
+    "note": "All 420 scores agree between the corrected archive, BDFutbol and RSSSF. 17 fixture dates differ; 16 proposed for correction (below), 1 (MD2 Salernitana-Lazio) is a disagreement with an already-approved correction and is kept."
+  },
+  "schedulingContext": {
+    "source": "https://it.wikipedia.org/wiki/Serie_A_1947-1948",
+    "facts": [
+      "National-team breaks (no league round): 9 November 1947, 14 December 1947, 4 April 1948, 16 May 1948.",
+      "Midweek rounds scheduled: 1 January 1948, 6 May 1948, 27 May 1948.",
+      "General election on Sunday 18 April 1948; fixtures scheduled that day were brought forward to Saturday 17 April.",
+      "RSSSF 30a round footnote: 'due to general election matches were spread over one week' with per-fixture markers *1 (15 apr), *2 (between 15 and 17 apr, precise data unclear), *3 (17 apr), *4 (21 apr), *5 (21 or 22 apr), *6 (22 apr)."
+    ]
+  },
+  "proposedCorrections": [
+    {
+      "id": "PROPOSED-REDATE-1947-MD12-ATALANTA-LUCCHESE",
+      "type": "redate",
+      "matchday": 12,
+      "fixture": "Atalanta 5-0 Lucchese",
+      "originalDate": "1947-12-07",
+      "proposedDate": "1947-12-14",
+      "sources": [
+        "rsssf-1947-48 (footnote '* played 14 dic 1947')",
+        "bdfutbol-1947-48 (1947-12-14)"
+      ],
+      "context": "14 December was a national-team break day; the fixture was postponed by one week.",
+      "statisticalImpact": "calendar-only - no intervening fixtures for either team (verified programmatically)"
+    },
+    {
+      "id": "PROPOSED-REDATE-1947-MD15-SALERNITANA-GENOA",
+      "type": "redate",
+      "matchday": 15,
+      "fixture": "Salernitana 4-1 Genoa",
+      "originalDate": "1948-01-01",
+      "proposedDate": "1947-11-09",
+      "sources": [
+        "it.wikipedia Salernitana 1947-48 ('Salerno 9 novembre 1947, 15a giornata - anticipo'; scheduled 1 gennaio 1948)",
+        "it.wikipedia Genoa 1947-48 (same)",
+        "salernitananews.it (match dated 9 November 1947 with the exact scorers: S. Rossi 17', Margiotta 20' 90', Onorato 56', Brighenti 75')",
+        "bdfutbol-1947-48 (1947-11-09, between Salernitana-Napoli 02/11 and Salernitana-Torino 16/11)",
+        "tm-1947-48 (MD15 matchday date cell 1947-11-09 - now explained as the advance fixture's date, NOT a typo; the M0 'typo' characterization is withdrawn)"
+      ],
+      "context": "Matchday 15 was scheduled for the 1 January midweek round; this fixture was played in advance on 9 November 1947 (during the national-team break). The M0 dismissal of the Transfermarkt date as a typo was incorrect.",
+      "statisticalImpact": "TRAJECTORY-RELEVANT - 6 intervening fixtures for each team (16/11..28/12); opponent sequence diverges at match #8; points-after-n differs for n=8..13 (Salernitana 7->9 pts at n=8; Genoa 10->8). Final tables unchanged."
+    },
+    {
+      "id": "PROPOSED-REDATE-1947-MD16-PROPATRIA-ALESSANDRIA",
+      "type": "redate",
+      "matchday": 16,
+      "fixture": "Pro Patria 3-2 Alessandria",
+      "originalDate": "1948-01-04",
+      "proposedDate": "1948-01-06",
+      "sources": [
+        "rsssf-1947-48 (footnote '* played 6 gen 1948')",
+        "bdfutbol-1947-48 (1948-01-06)"
+      ],
+      "statisticalImpact": "calendar-only - no intervening fixtures"
+    },
+    {
+      "id": "PROPOSED-REDATE-1947-MD16-LUCHESE-SAMPDORIA",
+      "type": "redate",
+      "matchday": 16,
+      "fixture": "Lucchese 2-1 Sampdoria",
+      "originalDate": "1948-01-04",
+      "proposedDate": "1948-01-06",
+      "sources": [
+        "bdfutbol-1947-48 (1948-01-06)"
+      ],
+      "caveat": "RSSSF's 16a footnote annotates only Pro Patria-Alessandria; single-source per-fixture evidence from BDFutbol. Epiphany Monday (6 January) is a plausible date adjacent to the 1 January midweek round.",
+      "statisticalImpact": "calendar-only - no intervening fixtures"
+    },
+    {
+      "id": "PROPOSED-REDATE-1947-MD20-ALESSANDRIA-SAMPDORIA",
+      "type": "redate",
+      "matchday": 20,
+      "fixture": "Alessandria 1-1 Sampdoria",
+      "originalDate": "1948-02-01",
+      "proposedDate": "1948-04-04",
+      "sources": [
+        "rsssf-1947-48 (footnote '* played 4 apr 1948')",
+        "bdfutbol-1947-48 (1948-04-04)"
+      ],
+      "context": "4 April was a national-team break day; long postponement (9 weeks).",
+      "statisticalImpact": "TRAJECTORY-RELEVANT - 8 intervening fixtures for Alessandria, 7 for Sampdoria (08/02..28/03); opponent sequence diverges at match #19; points-after-n differs (Sampdoria n=19..25, max 1 pt; Alessandria n=20..25, max 1 pt). Final tables unchanged."
+    },
+    {
+      "id": "PROPOSED-REDATE-1947-MD23-BOLOGNA-LUCHESE",
+      "type": "redate",
+      "matchday": 23,
+      "fixture": "Bologna 2-2 Lucchese",
+      "originalDate": "1948-02-22",
+      "proposedDate": "1948-03-04",
+      "sources": [
+        "rsssf-1947-48 (footnote '* played 4 mar 1948')",
+        "bdfutbol-1947-48 (1948-03-04)"
+      ],
+      "statisticalImpact": "TRAJECTORY-RELEVANT (mild) - 1 intervening fixture per team (29/02); opponent sequence diverges at match #22; points-after-n differs only at n=22 for Bologna (25->24); Lucchese's points-after-n unchanged (swapped results carry equal points). Final tables unchanged."
+    },
+    {
+      "id": "PROPOSED-REDATE-1947-MD23-VICENZA-ALESSANDRIA",
+      "type": "redate",
+      "matchday": 23,
+      "fixture": "Vicenza 0-3 Alessandria",
+      "originalDate": "1948-02-22",
+      "proposedDate": "1948-03-11",
+      "sources": [
+        "rsssf-1947-48 (footnote '** played [11 mar 1948]')",
+        "bdfutbol-1947-48 (1948-03-11)"
+      ],
+      "statisticalImpact": "TRAJECTORY-RELEVANT (mild) - 2 intervening fixtures per team (29/02, 07/03); opponent sequence diverges at match #22; points-after-n differs only at n=23 for Alessandria (21->19); Vicenza's points-after-n unchanged. Final tables unchanged."
+    },
+    {
+      "id": "PROPOSED-REDATE-1947-MD30-ROUND-SPREAD",
+      "type": "redate",
+      "matchday": 30,
+      "note": "The current manifest re-dates all ten MD30 fixtures to 1948-04-15. Proposal: per-fixture dates.",
+      "fixtures": [
+        {
+          "fixture": "Inter 1-0 Livorno",
+          "proposedDate": "1948-04-15",
+          "sources": [
+            "rsssf-1947-48 ('*1 played 15 apr 1948')",
+            "bdfutbol-1947-48 (15/04)",
+            "La Nuova Stampa issue of 16/04/1948 reporting the result (contemporary primary; implies played on or before 15/04)"
+          ],
+          "disagreement": "Inter official match centre (https://www.inter.it/it/match_center/794) and the inter-calcio.it archive ('17-04-1948 Inter-Livorno 1-0') say 17/04. Evidence split 3-2 in favour of 15/04, including the contemporary newspaper. Recommendation: keep 15/04 and document the club-archive disagreement. No change to the current manifest value.",
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Atalanta 1-0 Milan",
+          "proposedDate": "1948-04-17",
+          "sources": [
+            "rsssf-1947-48 ('*3 played 17 apr 1948')",
+            "bdfutbol-1947-48 (17/04)"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Fiorentina 2-0 Bari",
+          "proposedDate": "1948-04-17",
+          "sources": [
+            "rsssf-1947-48 ('*2 between 15 and 17 apr, precise data unclear')",
+            "bdfutbol-1947-48 (17/04)"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Lucchese 2-1 Alessandria",
+          "proposedDate": "1948-04-17",
+          "sources": [
+            "rsssf-1947-48 ('*2')",
+            "bdfutbol-1947-48 (17/04)"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Salernitana 1-4 Torino",
+          "proposedDate": "1948-04-17",
+          "sources": [
+            "rsssf-1947-48 ('*3 played 17 apr 1948')",
+            "bdfutbol-1947-48 (17/04)",
+            "it.wikipedia Salernitana 1947-48 ('Partita in programma il 18 aprile 1948, ma anticipata al sabato per la concomitanza con le elezioni del 18 aprile 1948')"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Triestina 4-1 Pro Patria",
+          "proposedDate": "1948-04-17",
+          "sources": [
+            "rsssf-1947-48 ('*2')",
+            "bdfutbol-1947-48 (17/04)"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Juventus 1-3 Napoli",
+          "proposedDate": "1948-04-21",
+          "sources": [
+            "rsssf-1947-48 ('*4 played 21 apr 1948')",
+            "bdfutbol-1947-48 (21/04)"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Roma 0-2 Lazio",
+          "proposedDate": "1948-04-21",
+          "sources": [
+            "rsssf-1947-48 ('*5 played 21 or 22 apr 1948')",
+            "bdfutbol-1947-48 (21/04)"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Sampdoria 1-1 Genoa",
+          "proposedDate": "1948-04-22",
+          "sources": [
+            "rsssf-1947-48 ('*6 played 22 apr 1948')",
+            "bdfutbol-1947-48 (22/04)"
+          ],
+          "statisticalImpact": "calendar-only"
+        },
+        {
+          "fixture": "Bologna 2-1 Vicenza",
+          "proposedDate": "1948-04-17 (recommended; decision required)",
+          "sources": [
+            "bdfutbol-1947-48 (17/04)",
+            "it.wikipedia Vicenza 1947-48 ('Bologna 17 aprile 1948 30a giornata - anticipo')",
+            "it.wikipedia Bologna 1947-48 (17/04)",
+            "rsssf-1947-48 ('*2 between 15 and 17 apr, precise data unclear')"
+          ],
+          "disagreement": "Bologna's official club archive (https://www.bolognafc.it/storico-stagione/1947-48/) explicitly states 'Bologna, 15 aprile 1948 BOLOGNA-VICENZA 2-1'. The same archive entry numbers the match 'ventinovesima giornata' (29th) although it is matchday 30, which lowers confidence in that section. Recommendation: adopt 17/04 (two concordant transcriptions plus the election-Saturday explanation), explicitly documenting the official-club-record disagreement. DECISION REQUIRED (the project owner's provisional preference was 17/04).",
+          "statisticalImpact": "calendar-only either way"
+        }
+      ],
+      "statisticalImpact": "calendar-only - every MD30 date (15-22 April) lies between each team's MD29 (11/04) and MD31 (25/04) fixtures; zero intervening fixtures for all twenty teams (verified programmatically); no same-date club clashes under any combination."
+    }
+  ],
+  "keptCorrections": [
+    {
+      "fixture": "Salernitana 2-0 Lazio (matchday 2)",
+      "manifestDate": "1947-09-20",
+      "disagreement": "BDFutbol lists 21/09/1947 (the round date). The approved correction to Saturday 20/09 rests on solosalerno.it (played on a Saturday to avoid Salerno's patron-saint celebrations, citing Carella 1989), the Transfermarkt per-fixture date, salernitananews.it and it.wikipedia. Recommendation: keep 20/09; document the BDFutbol disagreement. Calendar-only either way (no intervening fixtures between 14/09 and 28/09)."
+    }
+  ],
+  "combinedSensitivity": {
+    "teamsWithTrajectoryChanges": 5,
+    "detail": {
+      "Salernitana": "n=8..13, max swing 2 pts",
+      "Genoa": "n=8..13, max swing 2 pts",
+      "Sampdoria": "n=19..25, max swing 1 pt",
+      "Alessandria": "n=20..25, max swing 1 pt",
+      "Bologna": "n=22, max swing 1 pt"
+    },
+    "finalTables": "unchanged for all 21 teams (verified programmatically)",
+    "sameDateClashes": 0,
+    "boundaries": "1947-48 is not boundaries-eligible; the Historical Boundaries methodology is unaffected"
+  },
+  "approvalDecision": {
+    "approvedOn": "2026-12-06",
+    "approvedDates": [
+      "Atalanta-Lucchese 14 December 1947 (postponed, national-team break)",
+      "Salernitana-Genoa 9 November 1947 (played in advance)",
+      "Pro Patria-Alessandria 6 January 1948",
+      "Lucchese-Sampdoria 6 January 1948",
+      "Alessandria-Sampdoria 4 April 1948",
+      "Bologna-Lucchese 4 March 1948",
+      "Vicenza-Alessandria 11 March 1948"
+    ],
+    "md30Calendar": {
+      "1948-04-15": [
+        "Inter-Livorno (retained; club archives disagree, documented)"
+      ],
+      "1948-04-17": [
+        "Atalanta-Milan",
+        "Bologna-Vicenza (provisional; Bologna official archive says 15/04 and mislabels the matchday)",
+        "Fiorentina-Bari",
+        "Lucchese-Alessandria",
+        "Salernitana-Torino",
+        "Triestina-Pro Patria"
+      ],
+      "1948-04-21": [
+        "Juventus-Napoli",
+        "Roma-Lazio (RSSSF marker *5 allows 21 or 22; BDFutbol 21/04; raw label retained, no correction needed)"
+      ],
+      "1948-04-22": [
+        "Sampdoria-Genoa"
+      ]
+    },
+    "retained": "Salernitana-Lazio stays 20 September 1947 (previously approved; RSSSF/BDFutbol disagreement kept - the one intentionally unchanged date discrepancy of the 17).",
+    "newSource": {
+      "calcio-seriea.net": "http://calcio-seriea.net/rigori/1947/269/ verified 2026-12-06: matchday 16, 06/01/48, Lucchese-Sampdoria 2-1, Ugo Conti penalty at 31 minutes (matching the RSSSF match record). Registered as a historical statistics archive; its upstream independence from other databases is NOT established and no such claim is made."
+    },
+    "evidenceDiscipline": "A citation to the contemporary La Nuova Stampa issue of 16/04/1948 is recorded as a citation only; the newspaper scan has NOT been directly inspected and is not described as independently verified."
+  },
+  "appliedManifest": {
+    "entries": 255,
+    "types": {
+      "redate": 200,
+      "reseason": 10,
+      "swap-home-away": 4,
+      "correct-score": 1,
+      "add-fixture": 40
+    },
+    "uniqueOriginalRecords": 215,
+    "fieldModifications": 237,
+    "addedFixtures": 40,
+    "perSeason": {
+      "1934": [
+        9,
+        9,
+        0
+      ],
+      "1947": [
+        225,
+        198,
+        40
+      ],
+      "1952": [
+        1,
+        4,
+        0
+      ],
+      "1965": [
+        2,
+        8,
+        0
+      ],
+      "1982": [
+        8,
+        8,
+        0
+      ],
+      "1991": [
+        9,
+        9,
+        0
+      ],
+      "2001": [
+        1,
+        1,
+        0
+      ]
+    },
+    "deltaVsPreviousApprovedManifest": {
+      "previous": {
+        "entries": 251,
+        "uniqueRecords": 211,
+        "fieldModifications": 233
+      },
+      "explanation": [
+        "+5 new affected records: fixture-level re-dates for records previously UNCORRECTED in the raw data (MD12 Atalanta-Lucchese, MD15 Salernitana-Genoa, MD16 Pro Patria-Alessandria, MD16 Lucchese-Sampdoria, MD20 Alessandria-Sampdoria).",
+        "+2 modified (not new) records: the MD23 postponements Bologna-Lucchese and Vicenza-Alessandria previously carried the round-level re-date to 22/02/1948; the approved dates (04/03 and 11/03) now replace them as single fixture-level entries against the raw label 29/02/1948 (the round re-date excludes them, so no record is double-targeted).",
+        "-2 entries removed: MD30 Juventus-Napoli and Roma-Lazio keep the raw 21/04/1948 label under the approved fixture-specific calendar (previously re-dated to 15/04 as part of the whole round), so no correction exists for them.",
+        "Net: 251 + 5 new - 2 removed = 254 entries (net +3, NOT +5); 211 -> 214 affected records; 233 -> 236 field modifications. The 17 date discrepancies of the BDFutbol comparison reconcile as 16 approved corrections + 1 intentionally kept (MD2 Salernitana-Lazio, 20/09/1947)."
+      ],
+      "reconciliation254to255": [
+        "+1 entry: the approved correct-score correction on the Alessandria-Roma record -> 255 entries, 215 affected records, 237 field modifications."
+      ]
+    },
+    "typesNote": "Derived programmatically by deriveCounts()/check-corrections.cjs from the manifest against the raw CSV; never hand-maintained.",
+    "scoreCorrection": {
+      "fixture": "US Alessandria 1912 v AS Roma, 1935-01-06 (matchday 11)",
+      "change": "away goals 1 -> 6; date, home, away and hg unchanged (the correct-score type forbids changing anything but vg; locateOriginal/deriveCounts safeguards unchanged)",
+      "sources": [
+        "rsssf-1934-35",
+        "tm-1934-35",
+        "almanaccogiallorosso-1934-35",
+        "adamoli-1934-35",
+        "bdfutbol-1934-35-match"
+      ],
+      "provenance": "RSSSF scorers internally consistent; Transfermarkt 1:6; Almanacco Giallorosso (1934-35 championship record) and the Adamoli archive retrieved and confirmed 2026-12-07 (Adamoli giornata 11: \"6 gennaio 1935 ... Alessandria-Roma 1-6\"; post-matchday-11 table Roma 16, Alessandria 10). BDFutbol match page (p.php?id=556540) confirms 1-6 with lineups, referee, stadium and seven goals - automated retrieval blocked (HTTP 403), content recorded as externally corroborated (project-owner supplied), not independently retrieved by the implementing agent. No upstream-independence claims are made for any source.",
+      "regressionTest": "tests/corrections.test.cjs asserts the manifest-level correction (only vg differs); tests/corrected-history.test.cjs asserts the corrected archive fixture is 1-6 on 1935-01-06 and reproduces the historical final reference tables and the Adamoli matchday-11 standings."
+    }
+  },
+  "sensitivity": {
+    "method": "Previous approved 1947-48 calendar (whole-round MD30 to 15/04, MD23 at 22/02, no fixture-level entries) reconstructed and compared fixture-by-fixture with the approved calendar, per team. Categories computed independently: (a) playing-DATE changes matched per fixture (opponent + home/away key, not by position); (b) SEQUENCE-POSITION changes (a fixture changes its index within the team date-ordered list); (c) ordered OPPONENT sequence; (d) ordered home/away sequence; (e) ordered W/D/L sequence; (f) cumulative points after n (both conventions). A date change alone does NOT count as an ordering change.",
+    "dateChanges": {
+      "fixtures": 16,
+      "teamFixtures": 32,
+      "teams": 18,
+      "detail": "MD12 Atalanta-Lucchese (1), MD15 Salernitana-Genoa (1), MD16 Pro Patria-Alessandria and Lucchese-Sampdoria (2), MD20 Alessandria-Sampdoria (1), MD23 Bologna-Lucchese and Vicenza-Alessandria (2), and the MD30 round: 9 of 10 fixtures change date under the fixture-specific calendar (6 to 17/04, Sampdoria-Genoa to 22/04, and Juventus-Napoli + Roma-Lazio revert from the previously-approved 15/04 to the raw 21/04); Inter-Livorno stays 15/04."
+    },
+    "sequencePositionChanges": {
+      "teams": 7,
+      "teamFixtureCount": {
+        "Genoa CFC": 7,
+        "Salernitana Calcio 1919": 7,
+        "Sampdoria": 8,
+        "US Alessandria 1912": 9,
+        "Vicenza Calcio": 3,
+        "Bologna FC": 2,
+        "Lucchese": 2
+      },
+      "detail": "Genuine fixture-order changes come from the MD15 advance (Genoa/Salernitana: one fixture moves from position 13/14 to 8, shifting the block), the MD20/MD23 postponements (Sampdoria/Alessandria/Vicenza/Bologna/Lucchese), and the MD30 date spread interacting with the 22/04 Sampdoria-Genoa date."
+    },
+    "opponentSequenceChanged": {
+      "teams": 7,
+      "list": [
+        "Genoa CFC",
+        "Salernitana Calcio 1919",
+        "Sampdoria",
+        "US Alessandria 1912",
+        "Vicenza Calcio",
+        "Bologna FC",
+        "Lucchese"
+      ]
+    },
+    "homeAwaySequenceChanged": {
+      "teams": 7,
+      "note": "identical team set - the home/away pattern follows the same moved fixtures"
+    },
+    "wdlSequenceChanged": {
+      "teams": 5,
+      "list": [
+        "Genoa CFC",
+        "Salernitana Calcio 1919",
+        "Sampdoria",
+        "US Alessandria 1912",
+        "Bologna FC"
+      ],
+      "note": "Vicenza and Lucchese swap fixtures with identical outcomes, so their W/D/L sequences are unchanged despite the reorder."
+    },
+    "pointsAfterNChanged": {
+      "teams": 5,
+      "bothConventions": true,
+      "detail": {
+        "Genoa": "n=8, 11-13 (max +2 under 2W+D, +3 under 3W+D)",
+        "Salernitana": "n=8, 9, 11, 13 (max 2/3)",
+        "Sampdoria": "n=19-25 (max 1/2)",
+        "Alessandria": "n=20, 21, 22, 23, 25 (max 1/2)",
+        "Bologna": "n=22 (max 1/1)"
+      }
+    },
+    "dateOnlyTeams": "The other 14 of the 18 date-affected teams have date-only changes: every fixture keeps its position, opponent, venue and result; all points-after-n values are identical under both conventions.",
+    "finalStandingsUnchanged1947": true,
+    "teamCategories": {
+      "note": "Reconciles the reported team counts. There are 21 teams in total. Every order change is caused by a fixture of that same team being re-dated, so the order-affected teams are a strict subset of the date-affected teams.",
+      "dateAffectedTeams": {
+        "count": 18,
+        "definition": "at least one of the team's own fixtures changed its playing date (direct effect of the amendments)"
+      },
+      "orderAffectedTeams": {
+        "count": 7,
+        "definition": "at least one of the team's own fixtures changed its position within the team's date-ordered sequence (also a direct effect: only fixtures of that team can change its sequence)",
+        "list": [
+          "Genoa CFC",
+          "Salernitana Calcio 1919",
+          "Sampdoria",
+          "US Alessandria 1912",
+          "Vicenza Calcio",
+          "Bologna FC",
+          "Lucchese"
+        ],
+        "subset": "of the 18 date-affected teams"
+      },
+      "dateOnlyTeams": {
+        "count": 11,
+        "definition": "own fixtures re-dated but every fixture keeps its sequence position, opponent, venue and result",
+        "reconciliation": "18 date-affected = 7 order-affected (subset) + 11 date-only; the 3 teams with no date change also have no order change (21 = 18 + 3). The earlier \"other 14\" figure conflated 21-7 with 18-7 and is corrected here."
+      },
+      "homeAwaySequence": {
+        "method": "Verified DIRECTLY: the H/A string is built from the home/away flag of each fixture in date order and compared between the previous and approved calendars; it is not inferred from opponent ordering.",
+        "result": "changed for exactly the same 7 order-affected teams; unchanged for the other 14 teams (11 date-only + 3 unaffected). A change in opponent ordering never occurs without the same fixtures moving, so the home/away sequence cannot change for a team whose opponent sequence is unchanged, and the direct check confirms this."
+      }
+    }
+  },
+  "independentValidation": {
+    "method": "All eight recovered seasons validated against RSSSF round-by-round records (independent of engsoccerdata) via scripts/validate-recovered-seasons.py; results in docs/historical-validation-m3.json. Additionally, Transfermarkt full fixture lists were parsed for 1934-35, 1947-48, 1952-53, 1965-66, 1982-83 and 1991-92 as a third source.",
+    "fixtureScores": {
+      "1934-35": "239/240 RSSSF + 239/240 TM; single discrepancy below",
+      "1946-47": "380/380 RSSSF",
+      "1947-48": "420/420 RSSSF + 420/420 TM (+ 420/420 BDFutbol from M2.5)",
+      "1952-53": "306/306 RSSSF; TM 304/306 (both TM differences resolved in the archive's favour: Torino-Palermo 3-0 per RSSSF scorers vs TM 3:1; Pro Patria-Novara orientation per RSSSF+BDFutbol vs TM, the approved M1 swap)",
+      "1965-66": "306/306 RSSSF; TM 305/306 (TM lists the 21/11/1965 Turin derby with reversed orientation; RSSSF and the archive agree Juventus was home)",
+      "1982-83": "240/240 RSSSF + 240/240 TM",
+      "1991-92": "306/306 RSSSF + 306/306 TM",
+      "2001-02": "306/306 RSSSF; printed final table identical to the archive in every field (P, W, D, L, GF, GA, Pts, 3W+D)"
+    },
+    "roundStandings": {
+      "1934-35": "29 tables match exactly; round 12 unparseable in one cell (\"Triestina l2\" typo on the RSSSF page) and otherwise consistent",
+      "1946-47": "38/38 tables match exactly",
+      "1947-48": "3/42 tables match as printed; the other 39 carry a constant -2 transcription offset on Lucchese (every affected table sums 2 points short; the archive fixture-derived standings - Lucchese 36 pts, 12W 12D 16L, 46-82 - match the it.wikipedia final classification exactly). The season has 42 giornate (21 teams, 2 byes each), not 38.",
+      "1952-53": "34/34; 1965-66: 34/34; 1982-83: 30/30 (all exact)",
+      "1991-92": "33/34; round 14 printed table has \"Genoa, Inter, Lazio, Parma 6\" where the fixture-derived value (and rounds 13/15) give 16 (printed table sums 40 short)",
+      "2001-02": "no per-round tables on the page; final table identical"
+    },
+    "rerun": "2026-12-07, after the approved score correction: fixture-level agreement with RSSSF is 2,504/2,504 across the eight recovered seasons (1934 now 240/240). The Alessandria-Roma allowlist entry was removed; ALLOWED_SCORE_DIFFS is empty.",
+    "allowlistReview": {
+      "entries": [
+        "1934-35 round 12 \"l2\"",
+        "1947-48 Lucchese constant -2 (39 tables)",
+        "1991-92 round 14 \"6\" for 16",
+        "1952-53 round 28 \"Spai\" header"
+      ],
+      "scoping": "Each entry is keyed to a single season, round/table and exact printed string, with a fixture-derived cross-check (archive vs adjacent rounds vs it.wikipedia); a mismatch outside the exact key or magnitude still fails the validator, so an unrelated archive error cannot hide behind them.",
+      "classification": {
+        "confirmedTranscriptionErrors": [
+          "1934-35 r12 \"l2\"",
+          "1947-48 Lucchese -2 offset (page-wide, contradicted by it.wikipedia and the fixture arithmetic)",
+          "1991-92 r14 6-for-16",
+          "1952-53 r28 \"Spai\""
+        ],
+        "historicalAdministrativeAdjustments": [
+          "1947-48 Napoli corruption case (standings altered without results changing; the Observatory derives standings from results and documents such cases - tracked in M0/M1 documentation, not part of this validator)"
+        ],
+        "unresolvedSourceConflicts": [
+          "1947-48 Inter-Livorno 15 vs 17/04 (retained 15/04)",
+          "1947-48 Bologna-Vicenza 15 vs 17/04 (adopted 17/04 provisionally)",
+          "1947-48 MD2 Salernitana-Lazio RSSSF 22/09 vs approved 20/09 (kept)",
+          "1952-53 Torino-Palermo 3-0 (RSSSF) vs 3:1 (TM) - resolved in the archive favour on scorers evidence",
+          "1952-53/1965-66 fixture orientation - resolved in the archive favour",
+          "2001-02 Empoli-Milan 6/7 April orientation - resolved in the archive favour"
+        ]
+      },
+      "dateCoverage": "Recorded in docs/historical-validation-m3.json (dateCoverage field): per-fixture independent date verification exists ONLY for 1947-48 (BDFutbol full calendar + RSSSF round footnotes, with the documented conflicts above); all other seasons are verified at round level (RSSSF round headers) plus the specific re-datings verified against club/TM/BDFutbol records. Matching scores do NOT verify every historical date.",
+      "teamLevel": "Final RSSSF tables reproduced field-for-field for 1934, 1946, 1952, 1965, 1982, 1991, 2001 (0 diffs); 1947-48 standings checked against it.wikipedia via the documented Lucchese offset; round-level standings exact for 1946 (38), 1952 (34), 1965 (34), 1982 (30) and 1934/1991/2001 modulo the allowlisted page typos."
+    }
+  },
+  "newFindings": [
+    {
+      "id": "FINDING-1934-ALESSANDRIA-ROMA-SCORE",
+      "severity": "substantive (score-level)",
+      "season": 1934,
+      "fixture": "US Alessandria 1912 1-1 AS Roma, played 6 January 1935 (matchday 11)",
+      "rawRecord": "engsoccerdata has 1-1",
+      "independentEvidence": "RSSSF prints 1-6 with internally consistent scorers (16' Costantino, 20' Gastaldi AL, 48' Scopelli, 49'/55'/59' Guaita, 68' Frisoni I rig.); Transfermarkt also lists 1:6 (parsed 2026-12-06 from the cached 1934-35 TM page).",
+      "impact": "Superseded: full re-computation shows results, points and standings changes (Alessandria -1 pt both conventions, 7th->8th under 2W+D; Roma +1 under 2W+D / +2 under 3W+D, 4th unchanged; Napoli and Bologna shift on tie-breaks). See scoreImpactCorrection.",
+      "status": "APPLIED 2026-12-07 with explicit project-owner approval; implemented as the manifest first correct-score entry (only vg changes). Three further corroborating sources registered (almanaccogiallorosso-1934-35, adamoli-1934-35, bdfutbol-1934-35-match). Full before/after impact in scoreImpactCorrection.",
+      "proposedCorrection": "score correction on the same record: 1-1 -> 1-6 (hg unchanged, vg 1 -> 6), if approved."
+    },
+    {
+      "id": "FINDING-RSSSF-PAGE-ARTIFACTS",
+      "severity": "informational (source-page typos, no archive impact)",
+      "items": [
+        "RSSSF ital48 (1947-48): Lucchese printed 2 points low in every round table from round 3 (each affected table sums 2 short); archive matches it.wikipedia.",
+        "RSSSF ital92 (1991-92) round 14: \"Genoa, Inter, Lazio, Parma 6\" should be 16 (table sums 40 short); archive matches rounds 13/15 and it.wikipedia.",
+        "RSSSF ital35 (1934-35) round 12: \"Milan e Triestina l2\" - digit 1 typo'd as letter l (should read 12).",
+        "RSSSF ital53 (1952-53) round 34 header and the Serie B appendices of ital48/ital53/ital66/ital83/ital92 were excluded from parsing."
+      ],
+      "status": "Documented; allowlisted in scripts/validate-recovered-seasons.py."
+    }
+  ],
+  "scoreImpactCorrection": {
+    "note": "Supersedes the erroneous \"goal-difference only, no points impact\" claim of the 2026-12-06 report. Changing a draw into an away victory changes results, points and standings under both conventions; recomputed programmatically by applying the manifest with and without the correct-score entry.",
+    "historical2WplusD": {
+      "Alessandria": {
+        "D": -1,
+        "L": 1,
+        "GA": 5,
+        "GD": -5,
+        "Pts": "30 -> 29 (-1)",
+        "position": "7 -> 8"
+      },
+      "Roma": {
+        "W": 1,
+        "D": -1,
+        "GF": 5,
+        "GD": 5,
+        "Pts": "34 -> 35 (+1)",
+        "position": "4 (unchanged)"
+      },
+      "SSC Napoli": {
+        "position": "8 -> 7",
+        "Pts": "29 (unchanged)",
+        "cause": "once Alessandria drops to 29 pts, Napoli (29 pts, GD -1) moves ahead of Alessandria (29 pts, GD -4) on the equal-points goal-difference tie-break"
+      },
+      "otherTeams": "13 teams unchanged in every field; US Palermo stays 9th (29 pts, GD -7, behind Alessandria on the goals-for tie-break)."
+    },
+    "standardized3WplusD": {
+      "Alessandria": {
+        "Pts": "42 -> 41 (-1)",
+        "position": "6 -> 7"
+      },
+      "Roma": {
+        "Pts": "47 -> 49 (+2)",
+        "position": "4 (unchanged)"
+      },
+      "Bologna": {
+        "position": "7 -> 6",
+        "Pts": "41 (unchanged)",
+        "cause": "Bologna (41 pts, GD +12) overtakes Alessandria (41 pts, GD -4)"
+      },
+      "otherTeams": "13 teams unchanged."
+    },
+    "historicalReferenceChecks": {
+      "adamoliAfterMatchday11": {
+        "Roma": 16,
+        "Alessandria": 10,
+        "result": "reproduced exactly by the corrected archive under the historical 2W+D convention; asserted in tests/corrected-history.test.cjs"
+      },
+      "finalReferenceTables": {
+        "Roma": {
+          "reference": "30P 14W 7D 9L 63-38, 35 pts",
+          "archive": "30P 14W 7D 9L 63-38, 35 pts",
+          "match": true
+        },
+        "Alessandria": {
+          "reference": "30P 12W 5D 13L 44-48, 29 pts",
+          "archive": "30P 12W 5D 13L 44-48, 29 pts",
+          "match": true
+        }
+      },
+      "tieBreakCaveat": "Positions among equal-points teams (Napoli/Alessandria/Palermo at 29 under 2W+D; Bologna/Alessandria at 41 under 3W+D) follow goal difference then goals for, consistent with the contemporary differenza-reti ordering shown in the Adamoli tables."
+    }
+  },
+  "dateDependentAnalysisReview": {
+    "claimReviewed": "The 2026-12-06 report stated \"no date-dependent Observatory analysis is affected\". That was true only vacuously: TODAY no published analysis consumes the corrected archive (the embedded site data still carries the 85 unmodified baseline seasons; build/history/corrected.json is git-ignored and not yet wired in - that is M4 scope).",
+    "inspectedImplementations": {
+      "src/common.js buildTable(season, matches)": "Counts each club's FIRST n fixtures in embedded-array order (matches sorted by date, then home index). Chronology-sensitive: once the corrected archive is integrated, the 7 order-affected 1947-48 teams get a different set of \"first n matches\", so their first-n points/standings inputs change even where cumulative points after n are identical. Used by overview.js, analysis.js and early-season-math.js.",
+      "src/boundaries-math.js": "Assumes season.matches is date-sorted (comment at line 300). Reference seasons are the specific approved pre-2002 seasons; the methodology and reference set remain unchanged - the recovered seasons do not enter them, and 2001-02 stays ineligible on team-count grounds (18 teams), not because of its historical scoring system.",
+      "src/overview.js / src/analysis.js": "Historical benchmarks and evidence distributions are computed from adjustedTable()/buildTable() over embedded historical seasons -> order-sensitive as above; \"points after N matches\" is match-count based, not calendar-date based.",
+      "src/early-season*.js / scripts/build-early-season.cjs": "Early-season comparisons slice the first n fixtures per team - order-sensitive for the 7 teams; a regenerated early-season artifact over corrected data would change.",
+      "schedule model scripts (calibrate-priors.cjs, compare-schedule-models.cjs, summarize-schedule-stages.cjs, src/schedule*.js)": "Schedule corrections and opponent-strength/schedule inputs derive from fixture ordering and inter-match gaps -> both date and order sensitive; the pre-existing uncommitted schedule-model work is untouched and unaffected today."
+    },
+    "m4Implications": [
+      "Regenerating Observatory artifacts over the corrected archive will change the first-n-based Overview/Analysis/Early-season inputs for the 7 order-affected 1947-48 teams; goal-difference-derived statistics and equal-points orderings for 1934-35 (Alessandria 8th, Napoli 7th under 2W+D); and any opponent-strength or schedule-gap measures reading the recovered seasons.",
+      "Final tables and per-season team aggregates are otherwise identical to the pre-correction build (verified programmatically for 1947-48; for 1934-35 only the three documented changes).",
+      "The uncommitted schedule-model work does not read the historical archive and is unaffected; integrating the corrected history with the schedule models should be evaluated as part of M4."
+    ],
+    "verdict": "The blanket claim is withdrawn. Correct statement: no existing analysis changes TODAY (the corrected archive is not consumed by any embedded dataset, generated page or derived artifact); IF the corrected archive is integrated in M4, the order- and date-sensitive computations listed above will be affected as documented."
+  }
+}

@@ -3,3 +3,9 @@ Thumbs.db
 .vscode/
 __pycache__/
 *.pyc
+
+# Milestone 0 (historical data audit): raw inputs kept local until the
+# redistribution terms for the engsoccerdata CSV are confirmed; builder output
+# is generated and must not be committed. See PLAN-historical-data-audit.md.
+data/raw/
+build/

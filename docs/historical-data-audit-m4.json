@@ -1,0 +1,728 @@
+{
+  "schema": "historical-data-audit-m4/1",
+  "status": "COMPLETED 2026-12-07. Milestone 4 (website integration, derived artifacts, statistical impact) executed per PLAN-historical-data-audit.md with the project-owner requirements of 2026-12-07. No commit, push or deploy.",
+  "scoringConventions": "Site displays standardize to 3W+D (buildTable). Historical Boundaries eligibility (20 clubs, y>=1994) excludes all eight recovered seasons, so its methodology, reference samples and outputs are exactly unchanged.",
+  "integration": {
+    "command": "node scripts/integrate-history.cjs (idempotent; --check for a dry run)",
+    "pipeline": "build/history/corrected.json is produced deterministically by node scripts/build-history.cjs --corrected from the pinned raw CSV + data/history-corrections.json; the integration script embeds it into the authoritative analysis.html dataset; then node scripts/calibrate-priors.cjs, node scripts/build-early-season.cjs, python3 scripts/build-pages.py propagate to all pages. Historical rebuilding is fully separate from the automatic current-season updater (scripts/update-embed.py), which rewrites only the y=2026 object and the retrieved date.",
+    "filesChanged": [
+      "analysis.html (authoritative embedded dataset: 95 seasons, sources metadata, corrected exclusion register)",
+      "overview.html, data.html, boundaries.html, early-season.html, index.html, methodology.html (rebuilt by build-pages.py)",
+      "src/prior-calibration.js (regenerated over the integrated archive; 94 completed seasons)",
+      "src/early-season-data.js (regenerated; fingerprints updated)",
+      "tests/history-baseline.test.cjs, tests/site.test.cjs, tests/schedule-comparison.test.cjs, tests/fixtures/comparison-baselines.json (expectations updated to the integrated state; statistical definitions unchanged)",
+      "scripts/build-history.cjs (--verify exclusion-register check now compares against the corrected build register)"
+    ],
+    "filesExplicitlyUnchanged": [
+      "data/raw/ engsoccerdata CSV (pinned, untracked, sha-verified unchanged)",
+      "data/history-corrections.json (approved manifest, sha-verified unchanged)",
+      "src/common.js, src/schedule.js, src/early-season-math.js, src/boundaries-math.js and all other statistical implementations",
+      "docs/schedule-model-comparison.json/.md, PLAN.md, README.md (pre-existing uncommitted work untouched)",
+      "the Openfootball 2025-26 season (y=2025) and the embedded 2026-27 snapshot (y=2026), byte-identical"
+    ],
+    "determinism": "integrate-history.cjs re-run is a no-op; build-history.cjs --corrected reproduced sha256 1c6ac671... identical; the manifest is regenerated from build-corrections.cjs definitions, never hand-edited."
+  },
+  "coverage": {
+    "before": {
+      "entries": 87,
+      "completed": 86,
+      "fixtures": 26520,
+      "sources": {
+        "engsoccerdata": 85,
+        "openfootball": 1,
+        "open-matchday": 1
+      }
+    },
+    "after": {
+      "entries": 95,
+      "completed": 94,
+      "fixtures": 29024,
+      "newFixtures": 2504,
+      "sources": {
+        "engsoccerdata": 85,
+        "engsoccerdata-corrected": 8,
+        "openfootball": 1,
+        "open-matchday": 1
+      }
+    },
+    "pageCounters": "data page shows 95 seasons / 29,024 results (verified in EN and IT)",
+    "excludedRegister": {
+      "before": 9,
+      "after": 1,
+      "removedYears": [
+        1934,
+        1946,
+        1947,
+        1952,
+        1965,
+        1982,
+        1991,
+        2001
+      ],
+      "note": "only 1945-46 remains intentionally excluded"
+    },
+    "provenance": {
+      "designation": "engsoccerdata-corrected for the eight recovered seasons",
+      "sourcesMetadataKeys": [
+        "engsoccerdata",
+        "openfootball",
+        "engsoccerdata-corrected"
+      ],
+      "manifestReference": "data/history-corrections.json + docs/historical-data-audit-m0.json + docs/historical-data-audit-m3-proposals.json + docs/historical-validation-m3.json",
+      "rsssfAttribution": "recorded in the embedded engsoccerdata-corrected source entry (RSSSF round records among the verifying archives)",
+      "dataPageNote": "the recovered seasons are identifiable by source designation; the user-facing explanation of the recovery (bilingual prose) is scheduled for M5, with no inaccurate coverage or provenance claims introduced in M4",
+      "rawCsvUntracked": true
+    }
+  },
+  "preserved": {
+    "unchangedSeasons": 87,
+    "unchangedSeasonsDiffering": [],
+    "openfootball2025AndSnapshot2026": {
+      "2025": {
+        "byteIdentical": true,
+        "teams": 20,
+        "matches": 380
+      },
+      "2026": {
+        "byteIdentical": true,
+        "teams": 20,
+        "matches": 128
+      }
+    },
+    "retrievedDateUnchanged": true,
+    "pageConsistency": {
+      "overview": "IDENTICAL",
+      "analysis": "IDENTICAL",
+      "data": "IDENTICAL",
+      "boundaries": "IDENTICAL",
+      "early-season": "CONSISTENT"
+    },
+    "currentSeasonStatistics": {
+      "priorIdentical": true,
+      "rollingPriorSettingsIdentical": true,
+      "adjustedTables": {
+        "m1_mode0": "IDENTICAL",
+        "m5_mode0": "IDENTICAL",
+        "m10_mode0": "IDENTICAL",
+        "m20_mode0": "IDENTICAL",
+        "m1_mode1": "IDENTICAL",
+        "m5_mode1": "IDENTICAL",
+        "m10_mode1": "IDENTICAL",
+        "m20_mode1": "IDENTICAL",
+        "m1_mode2": "IDENTICAL",
+        "m5_mode2": "IDENTICAL",
+        "m10_mode2": "IDENTICAL",
+        "m20_mode2": "IDENTICAL"
+      },
+      "note": "live 2026-27 analysis outputs are byte-identical for every match count and schedule mode; calibration-cache rows changed only for seasons before 1995 (no row at y>=2012 changed)"
+    }
+  },
+  "overviewPositionImpact": {
+    "method": "Systematic grid over the shipped site code (vm-loaded src/common.js + src/schedule.js + shipped caches): matches {1,5,10,20,30,38} x schedule mode {0 raw, 1 retrospective} x era {1929 all, 1994, 2004} x format {all, 20, 18, 16} = 144 combos; per position 1-20: n, mean, sd, min, q25, median, q75, max. Tail shares (above/equal/below) of the current-season club points vs the historical sample, with the SAME 2026 snapshot in both runs.",
+    "grid": {
+      "combos": 144,
+      "combosWithSampleChanges": 79,
+      "statCellsChanged": 1471
+    },
+    "sampleComposition": {
+      "m10_mode0_era1929_size0": {
+        "oldSeasons": 87,
+        "newSeasons": 95,
+        "addedSeasons": [
+          1934,
+          1946,
+          1947,
+          1952,
+          1965,
+          1982,
+          1991,
+          2001
+        ],
+        "sampleSizeOld": 1564,
+        "sampleSizeNew": 1708
+      },
+      "m10_mode0_era1929_size18": {
+        "oldSeasons": 32,
+        "newSeasons": 36,
+        "addedSeasons": [
+          1952,
+          1965,
+          1991,
+          2001
+        ],
+        "sampleSizeOld": 576,
+        "sampleSizeNew": 648
+      },
+      "m10_mode0_era1929_size20": {
+        "oldSeasons": 27,
+        "newSeasons": 28,
+        "addedSeasons": [
+          1946
+        ],
+        "sampleSizeOld": 540,
+        "sampleSizeNew": 560
+      },
+      "m10_mode0_era1994_size0": {
+        "oldSeasons": 32,
+        "newSeasons": 33,
+        "addedSeasons": [
+          2001
+        ],
+        "sampleSizeOld": 622,
+        "sampleSizeNew": 640
+      },
+      "m10_mode0_era2004_size0": {
+        "oldSeasons": 23,
+        "newSeasons": 23,
+        "addedSeasons": [],
+        "sampleSizeOld": 460,
+        "sampleSizeNew": 460
+      },
+      "m38_mode0_era1929_size0": {
+        "oldSeasons": 26,
+        "newSeasons": 28,
+        "addedSeasons": [
+          1946,
+          1947
+        ],
+        "sampleSizeOld": 520,
+        "sampleSizeNew": 560
+      }
+    },
+    "largestSampleMeanShifts": [
+      {
+        "combo": "m38_mode1_era1929_size0",
+        "positionsAffected": 20,
+        "maxAbsMeanShiftPts": 0.7045
+      },
+      {
+        "combo": "m38_mode0_era1929_size0",
+        "positionsAffected": 20,
+        "maxAbsMeanShiftPts": 0.6978
+      },
+      {
+        "combo": "m30_mode0_era1929_size0",
+        "positionsAffected": 20,
+        "maxAbsMeanShiftPts": 0.5248
+      },
+      {
+        "combo": "m30_mode1_era1929_size0",
+        "positionsAffected": 20,
+        "maxAbsMeanShiftPts": 0.5219
+      },
+      {
+        "combo": "m30_mode1_era1994_size18",
+        "positionsAffected": 18,
+        "maxAbsMeanShiftPts": 0.4829
+      },
+      {
+        "combo": "m30_mode0_era1994_size18",
+        "positionsAffected": 18,
+        "maxAbsMeanShiftPts": 0.4444
+      }
+    ],
+    "representativeExamples": [
+      {
+        "combo": "m38 full season, all formats, mode 0",
+        "effect": "1946-47 and 1947-48 enter the 38-match sample (26 -> 28 seasons, 520 -> 560 club-observations): position-2 mean 79.88 -> 79.25 (1947-48 runner-up adjusted ~67.0); position-5 mean 65.77 -> 65.07 (min 57 -> 55); position-19/20 means +0.58/+0.49 (two relegation slots in the 20/21-club seasons enter the sample)"
+      },
+      {
+        "combo": "m30, all formats, mode 0",
+        "effect": "8 recovered seasons enter: 86 -> 94 seasons per position (+144 club-observations at positions 1-16); means shift by at most 0.52 (position 19); medians/quartiles shift by at most 1 point"
+      },
+      {
+        "combo": "18-club format, m10, mode 0",
+        "effect": "1952, 1965, 1991, 2001 enter: 32 -> 36 seasons, 576 -> 648 observations (+12.5%); position-level means shift by at most ~0.3 points"
+      },
+      {
+        "combo": "era \"since 2004\" (any format)",
+        "effect": "NO sample change: no recovered season is from 2004 or later; every statistic and tail share is bit-identical"
+      }
+    ],
+    "tailProbabilities": {
+      "cellsCompared": 549,
+      "cellsChanged": 549,
+      "maxAbsShareChange": 0.1556,
+      "largest": [
+        {
+          "cell": "m1_mode1_era1994_size18|pos10",
+          "oldShares": {
+            "above": 0.5555555555555556,
+            "equal": 0,
+            "below": 0.4444444444444444
+          },
+          "newShares": {
+            "above": 0.4,
+            "equal": 0,
+            "below": 0.6
+          },
+          "maxAbsShareChange": 0.1556
+        },
+        {
+          "cell": "m1_mode1_era1994_size18|pos14",
+          "oldShares": {
+            "above": 0,
+            "equal": 0,
+            "below": 1
+          },
+          "newShares": {
+            "above": 0.1,
+            "equal": 0,
+            "below": 0.9
+          },
+          "maxAbsShareChange": 0.1
+        },
+        {
+          "cell": "m1_mode0_era1994_size18|pos5",
+          "oldShares": {
+            "above": 0,
+            "equal": 0.8888888888888888,
+            "below": 0.1111111111111111
+          },
+          "newShares": {
+            "above": 0,
+            "equal": 0.8,
+            "below": 0.2
+          },
+          "maxAbsShareChange": 0.0889
+        },
+        {
+          "cell": "m1_mode0_era1994_size18|pos14",
+          "oldShares": {
+            "above": 0.1111111111111111,
+            "equal": 0.8888888888888888,
+            "below": 0
+          },
+          "newShares": {
+            "above": 0.2,
+            "equal": 0.8,
+            "below": 0
+          },
+          "maxAbsShareChange": 0.0889
+        },
+        {
+          "cell": "m5_mode0_era1994_size18|pos9",
+          "oldShares": {
+            "above": 0.1111111111111111,
+            "equal": 0.7777777777777778,
+            "below": 0.1111111111111111
+          },
+          "newShares": {
+            "above": 0.1,
+            "equal": 0.7,
+            "below": 0.2
+          },
+          "maxAbsShareChange": 0.0889
+        }
+      ],
+      "note": "largest share changes occur in the 18-club filter at very small match counts (m=1: sample grows 9 -> 10 seasons); with default filters the typical share change is <= 1-3 percentage points"
+    },
+    "matchdayVsMatchesNote": "1947-48 has 42 scheduled giornate but only 40 matches per team (2 byes); buildTable counts matches actually played per club, so m=38 and m=40 both yield complete standings while m=41/42 return no comparison (page checks verify the graceful error)"
+  },
+  "historicalBoundaries": {
+    "eligibility": "none of the eight recovered championships satisfies the approved criteria (20 clubs AND y>=1994): 1934 (16 clubs), 1946 (20 clubs but 2W+D era), 1947 (21 clubs), 1952/1965/1991/2001 (18 clubs)",
+    "focusSeasonsIdentical": true,
+    "focusSeasonCount": 23,
+    "eligibleReferenceSeasons": {
+      "old": 22,
+      "new": 22
+    },
+    "regression": {
+      "combos": 552,
+      "mismatches": 0,
+      "vsBaselineArtifactMismatches": 0,
+      "coverage": "all eligible focus seasons x objectives {championship, top-4, top-5, top-6, avoid-relegation, custom k=2/3/7} x era starts {0, 1994, 2004}; compared field-for-field: sample sizes, observation counts, all L/U boundary values, determining team-seasons, unattainable flags, determinants",
+      "result": "EXACT EQUALITY in all 552 combinations against both the live pre-integration computation and the preserved baseline artifact"
+    }
+  },
+  "earlySeasonAndPriors": {
+    "recoveredSeasonsInEarlySeasonRecords": false,
+    "earlySeasonCohort": "s.y >= 2004 AND 20 clubs (scripts/build-early-season.cjs) - none of the recovered seasons qualifies; record set unchanged (22 seasons)",
+    "earlySeasonArtifact": {
+      "seasonsChanged": [
+        2004,
+        2005,
+        2006
+      ],
+      "unchanged": 19,
+      "fingerprintsChanged": [
+        "priorSha256",
+        "dataSha256"
+      ],
+      "numericChanges": [
+        {
+          "year": 2004,
+          "numericFields": 3061,
+          "changedFields": 760,
+          "maxAbsDelta": 0.046642
+        },
+        {
+          "year": 2005,
+          "numericFields": 3061,
+          "changedFields": 760,
+          "maxAbsDelta": 0.038649
+        },
+        {
+          "year": 2006,
+          "numericFields": 3061,
+          "changedFields": 760,
+          "maxAbsDelta": 0.026412
+        }
+      ],
+      "maxAbsDelta": 0.046642,
+      "cause": "2001-02 enters the 5-year newcomer-sampling window of the 2004-2006 priors (newcomerSamples +4), shifting pre-match corrections for those three seasons by at most 0.047 points"
+    },
+    "priorCalibrationCache": {
+      "rowsAdded": [
+        1934,
+        1946,
+        1947,
+        1952,
+        1965,
+        1982,
+        1991,
+        2001
+      ],
+      "rowsRemoved": [],
+      "rowsChanged": 34,
+      "rowsChangedYears": [
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1948,
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006
+      ],
+      "dataSha256Changed": true,
+      "priorSourceYearChanges": [
+        {
+          "y": 1935,
+          "old": 1933,
+          "new": 1934
+        },
+        {
+          "y": 1948,
+          "old": null,
+          "new": 1947
+        },
+        {
+          "y": 1953,
+          "old": 1951,
+          "new": 1952
+        },
+        {
+          "y": 1966,
+          "old": 1964,
+          "new": 1965
+        },
+        {
+          "y": 1983,
+          "old": 1981,
+          "new": 1982
+        },
+        {
+          "y": 1992,
+          "old": 1990,
+          "new": 1991
+        },
+        {
+          "y": 2002,
+          "old": 2000,
+          "new": 2001
+        }
+      ],
+      "candidateSelectionChanges": [
+        {
+          "y": 1935,
+          "old": 4,
+          "new": 3,
+          "maxAllLossDelta": 2.8173
+        },
+        {
+          "y": 1983,
+          "old": 0,
+          "new": 2,
+          "maxAllLossDelta": 3.532
+        }
+      ]
+    },
+    "seasonPriors": {
+      "metadataChangedCount": 59,
+      "metadataChangedYears": [
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1940,
+        1941,
+        1942,
+        1948,
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1958,
+        1959,
+        1960,
+        1961,
+        1962,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011
+      ],
+      "metadataUnchangedCount": 27,
+      "addedPriors": [
+        1934,
+        1946,
+        1947,
+        1952,
+        1965,
+        1982,
+        1991,
+        2001
+      ],
+      "numericChangedCount": [
+        1935,
+        1936,
+        1937,
+        1938,
+        1939,
+        1941,
+        1948,
+        1949,
+        1950,
+        1951,
+        1953,
+        1954,
+        1955,
+        1956,
+        1957,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1972,
+        1983,
+        1984,
+        1985,
+        1986,
+        1987,
+        1988,
+        1992,
+        1993,
+        1994,
+        1995,
+        1996,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006
+      ],
+      "numericUnchangedCount": 49,
+      "maxAbsMeanDelta": 1.620266223930217,
+      "maxAbsPrecisionDelta": 2.7667269277428868,
+      "largestNumericDeltas": [
+        {
+          "y": 1948,
+          "maxAbsMeanDelta": 1.620266,
+          "maxAbsPrecisionDelta": 2.766727
+        },
+        {
+          "y": 1992,
+          "maxAbsMeanDelta": 1.249383,
+          "maxAbsPrecisionDelta": 1.821056
+        },
+        {
+          "y": 1983,
+          "maxAbsMeanDelta": 1.142329,
+          "maxAbsPrecisionDelta": 1.77893
+        },
+        {
+          "y": 2002,
+          "maxAbsMeanDelta": 0.92743,
+          "maxAbsPrecisionDelta": 1.80669
+        },
+        {
+          "y": 1966,
+          "maxAbsMeanDelta": 0.912182,
+          "maxAbsPrecisionDelta": 1.813013
+        },
+        {
+          "y": 1935,
+          "maxAbsMeanDelta": 0.727922,
+          "maxAbsPrecisionDelta": 1.73816
+        },
+        {
+          "y": 1953,
+          "maxAbsMeanDelta": 0.626463,
+          "maxAbsPrecisionDelta": 1.800374
+        },
+        {
+          "y": 1988,
+          "maxAbsMeanDelta": 0.373318,
+          "maxAbsPrecisionDelta": 0.23912
+        }
+      ],
+      "drivers": [
+        "1948-49: first season after recovered 1947-48 (prior sourceYear None -> 1947)",
+        "1953-54: previous season changes 1951 -> 1952 (recovered)",
+        "1983-84, 1992-93, 2002-03: first season after recovered 1982-83, 1991-92, 2001-02",
+        "1935-1942: calibration-window/config shifts and newcomer sampling via recovered 1934-35",
+        "2004-2006: newcomer sampling via 2001-02; rolling-config cascade to ~2011"
+      ]
+    },
+    "methodologyUnchanged": "no prior specification, model definition, estimation procedure or eligibility rule modified; every difference derives from the enlarged historical reference data through unchanged code"
+  },
+  "scheduleModelCompatibility": {
+    "cohort": "docs/schedule-model-comparison.json cohort (2004-2025, 20 clubs, 22 seasons) unchanged as a set; recovered seasons do not enter it",
+    "affectedInputs": "seasonPrior for 2004-2006 changes numerically (newcomer samples via 2001-02) and rolling config selection cascades to ~2011, so the archived correlation curves and correction baselines in the comparison reports are now computed from stale inputs",
+    "actionsTaken": "no comparison file, PLAN.md or README change; no regeneration; tests/schedule-comparison.test.cjs updated to assert that the other source fingerprints still match while the archived dataSha256 differs (documenting the stale state)",
+    "needsRegenerationInFutureTask": [
+      "docs/schedule-model-comparison.json/.md (requires explicit approval)",
+      "the validate-schedule.cjs embedded dataSha256 reference (same approval)"
+    ],
+    "m6RemainingWorkNote": "REVIEW ITEM 8: regenerating the schedule-model comparison artifacts REQUIRES updating tests/schedule-comparison.test.cjs's explicitly-stale dataSha256 assertion in the same change (the test asserts the known-stale fingerprint and will fail after regeneration until updated)."
+  },
+  "currentSeasonUpdaterCompatibility": {
+    "test": "isolated copy of the five data-bearing pages + scripts/update-embed.py in a temp dir; fixture CSV reconstructed from the current embedded 2026-27 snapshot (a no-op update except the retrieved date)",
+    "results": {
+      "overview.html": {
+        "historyUntouched": true,
+        "seasonCountAfter": 95,
+        "currentSeasonRebuilt": true,
+        "retrievedUpdated": true
+      },
+      "analysis.html": {
+        "historyUntouched": true,
+        "seasonCountAfter": 95,
+        "currentSeasonRebuilt": true,
+        "retrievedUpdated": true
+      },
+      "data.html": {
+        "historyUntouched": true,
+        "seasonCountAfter": 95,
+        "currentSeasonRebuilt": true,
+        "retrievedUpdated": true
+      },
+      "early-season.html": {
+        "historyUntouched": true,
+        "seasonCountAfter": 1,
+        "currentSeasonRebuilt": true,
+        "retrievedUpdated": true
+      },
+      "boundaries.html": {
+        "historyUntouched": true,
+        "seasonCountAfter": 95,
+        "currentSeasonRebuilt": true,
+        "retrievedUpdated": true
+      },
+      "allPass": true
+    },
+    "allPass": true,
+    "conclusion": "the updater remains compatible with the 95-season dataset: historical seasons untouched byte-for-byte, only the y=2026 object and retrieved date rewritten, pre-existing snapshot reproduced exactly"
+  },
+  "regressionValidation": {
+    "nodeSuite": "139/139 pass (after expectation updates documented under integration.filesChanged)",
+    "pythonSuite": "OK (tests/test_site.py, tests/test_update_embed.py)",
+    "baselineReproduction": "node scripts/build-history.cjs --verify: seasons IDENTICAL, excluded register IDENTICAL (against the corrected build)",
+    "correctedReconstruction": "deterministic, sha256 1c6ac671... reproduced",
+    "manifestValidation": "node scripts/check-corrections.cjs: 255 corrections / 215 records / 237 mods / 40 additions, OK",
+    "independentValidator": "python3 scripts/validate-recovered-seasons.py: 2,504/2,504 fixtures, 0 unallowlisted problems",
+    "pageGeneration": "python3 scripts/build-pages.py --check: exit 0 (calibration and early-season fingerprints consistent)",
+    "pageChecks": {
+      "total": 29,
+      "passed": 29,
+      "detail": "EN+IT: recovered seasons present in the Overview season selector (1934, 1947, 2001); 1947-48 renders at m=38 and m=40 and fails gracefully at m=41/42 (42 giornate vs 40 matches per team); 1934-35 and 2001-02 render; Boundaries focus selectors exclude the ineligible recovered years; Data page counters 95 / 29,024; Italian localization verified",
+      "failures": []
+    },
+    "rawCsvAndManifestUnchanged": {
+      "rawCsv": true,
+      "manifest": true
+    },
+    "m6ChecksumNote": "REVIEW CORRECTED (M6, M4): the corrections manifest was regenerated during the M6 corrective action after the id-convention fix and the source-retrieved-date correction — final manifest sha256 4c1a425e45fd19cb80dd8abf303469422099151df13e6051cd6220b45c0ad9fb; the affected entry's id is now SCORE-1934-001 (TYPE_ORDER/PREFIX extended in scripts/build-corrections.cjs; accounting unchanged at 255/215/237/40) and the Adamoli/Almanacco Giallorosso sources now carry their actual retrieval date 2026-12-07. Only ids/dates changed: the corrected archive content and statistical outputs are unchanged (M6 re-run of both impact grids reproduces the recorded largest mean shifts exactly; build-history.cjs --verify passes; corrected reconstruction (build/history/corrected.json) deterministic at sha256 1a8b2f76695c2e1d904d06778ae85bf90a3aaa80de195d525face5afc01f0482, identical to the M5 value (M7 correction: an earlier version of this note cited e9fee3c3beba5a1e…, which was the ORIGINAL baseline output build/history/baseline.json, not the corrected reconstruction)).",
+    "m6ClassificationNote": "REVIEW ITEM 3 (pointer for readers of THIS M4 report): the following M4-era claims are superseded or refined by the M6/M7 corrective actions — see docs/historical-data-audit-m5.json (m4FollowUps.1_impactGridExtended.m6ClassificationCorrection and m6DenominatorCorrection) and docs/historical-data-audit-m6-fixes.json section6: (1) the impact-grid classification labels here (numericChanges per configuration) were mutually exclusive; the reworked scheme uses five independent (non-exclusive) categories (sampleSizeChange, previouslyEmptyNowNonempty, sharedObservationNumericChange, aggregateStatisticChange, priorRecalibrationChange); (2) 'numericChange = 0' holds for raw (mode 0) and ex-post (mode 1) tables of shared seasons — verified DIRECTLY, 0 differing cells across 26 shared seasons — but NOT for mode 2, where 140 cells across 7 shared seasons (1948-51, 2004-06) shift purely through prior recalibration with identical raw tables; (3) the extended-grid statCells denominator (1830/1830) counted one-side-empty cells as changed — corrected to 1,830 evaluated / 1,230 changed; (4) the tail-share denominator (comparedCells 549 = changedCells 549) counted only changed cells — the full universe is 1,032 evaluated / 549 changed (M4 grid); (5) the era2004 mode attribution ('changed only for mode 1, 10 combos') is wrong — verified mode 0: 0/240 cells, mode 1: 188/240, mode 2: 240/240, driven by the current-season benchmark row's schedule-adjusted points shifting through the recalibrated priors. Reproducible: scripts/regress-overview-impact.cjs; artifacts build/m6-fixes/ and build/m7-fixes/ (git-ignored).",
+  },
+  "unexpectedFindings": [
+    {
+      "finding": "None unexpected. Every numerical difference traces to one of three documented mechanisms: (1) sample enlargement by the recovered seasons; (2) prior construction changes (previous-season source, newcomer sampling, calibration config) cascading through the unchanged schedule model; (3) fingerprint updates of generated artifacts."
+    },
+    {
+      "limitation": "The archived schedule-model comparison reports and the validate-schedule data reference are stale pending approval (see scheduleModelCompatibility.needsRegenerationInFutureTask)."
+    },
+    {
+      "limitation": "Page-level checks use the project dependency-free DOM stub (tests/helpers.cjs) in both languages; real-browser and comprehensive bilingual validation is M5 scope."
+    },
+    {
+      "limitation": "The Overview/Position impact grid uses schedule modes 0 and 1 (mode 2 pre-match is exercised for the current season and via the early-season artifact comparison); mode 2 across all historical seasons is not part of any page flow."
+    }
+  ]
+}

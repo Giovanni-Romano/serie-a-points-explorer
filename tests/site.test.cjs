@@ -90,12 +90,14 @@ test("every static interface translation key has an Italian translation", () => 
 
 test("data page reports coverage without replacing the containing section", () => {
   const page = loadPage("data.html");
-  assert.match(page.element("archive-coverage").textContent, /87 seasons/);
+  assert.match(page.element("archive-coverage").textContent, /95 seasons/);
   assert.equal(page.element("coverage").textContent, "");
-  assert.equal(page.element("archive-seasons").textContent, "87");
+  assert.equal(page.element("archive-seasons").textContent, "95");
   page.run('setLanguage("it")');
-  assert.match(page.element("archive-coverage").textContent, /87 stagioni/);
-  assert.match(page.element("excluded").innerHTML, /una squadra compare/);
+  assert.match(page.element("archive-coverage").textContent, /95 stagioni/);
+  // After the M4 integration the deployed exclusion register contains only 1945.
+  assert.match(page.element("excluded").innerHTML, /1945/);
+  assert.match(page.element("excluded").innerHTML, /campionato ufficiale a più fasi/);
 });
 
 test("overview CSV contains corrected and raw points and matching historical shares", async () => {
@@ -267,6 +269,7 @@ test("methodology contents sidebar is well formed and its fragments exist", () =
     );
     assert.deepEqual(links, [
       "#tables",
+      "#archive",
       "#adjustment",
       "#model",
       "#model",

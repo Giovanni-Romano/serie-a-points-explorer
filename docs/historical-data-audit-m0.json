@@ -1,0 +1,697 @@
+{
+  "document": "Milestone 0 evidence pack — historical data audit (Serie A Observatory)",
+  "generated": "2026-12-06",
+  "plan": "PLAN-historical-data-audit.md",
+  "inputs": {
+    "engsoccerdata": {
+      "url": "https://github.com/jalapic/engsoccerdata/blob/master/data-raw/italy.csv",
+      "pinnedGitBlob": "37e5b702b25ef5aa9684cd97f181ada8841f67dd",
+      "sha256": "bd844da8e5e9196b4207d07afdb160e4c2d10a6d500af5dfb06d4688c476680b",
+      "localCopy": "data/raw/italy-37e5b702b25ef5aa9684cd97f181ada8841f67dd.csv (untracked; redistribution pending)",
+      "retrievalDate": "2026-12-06",
+      "rows": 28824,
+      "includedSeasons": 85,
+      "includedFixtures": 26012,
+      "excludedSeasons": 9,
+      "excludedSeasonFixtures": 2812
+    },
+    "rsssf": {
+      "urls": [
+        "https://www.rsssf.org/tablesi/ital47.html",
+        "https://www.rsssf.org/tablesi/ital48.html"
+      ],
+      "retrievalDate": "2026-12-06",
+      "license": "Copying permitted with proper acknowledgement (stated on each RSSSF page)."
+    },
+    "transfermarkt": {
+      "urls": [
+        "https://www.transfermarkt.com/serie-a/gesamtspielplan/wettbewerb/IT1/saison_id/1947"
+      ],
+      "retrievalDate": "2026-12-06",
+      "role": "verification only; no content redistributed"
+    },
+    "wikipedia": {
+      "urls": [
+        "https://en.wikipedia.org/wiki/1952%E2%80%9353_Serie_A",
+        "https://en.wikipedia.org/wiki/1965%E2%80%9366_Serie_A"
+      ],
+      "retrievalDate": "2026-12-06",
+      "license": "CC BY-SA 4.0 (attribution required); results grids used as an independent transcription of the official Almanacco records."
+    }
+  },
+  "baselineReproduction": {
+    "builder": "scripts/build-history.cjs",
+    "result": "IDENTICAL — all 85 seasons (y, teams incl. names and order, matches incl. dates, indices, scores and ordering) and the 9-entry exclusion register reproduce exactly from the pinned CSV.",
+    "transformations": {
+      "tierFilter": "rows with tier=='1' (all 28,824 rows are tier 1)",
+      "teamOrder": "unique raw club names sorted with default string sort",
+      "teamDisplay": "29-entry shortening map (TEAM_DISPLAY), consistent with the CANON map in scripts/update-embed.py",
+      "matchOrder": "sort by (date, home-team index)",
+      "seasonLabel": "starting year",
+      "validation": "per-season anomaly detection reproducing the deployed exclusion reasons; unexpected anomalies fail the build"
+    },
+    "tests": "tests/history-baseline.test.cjs — 7 passing"
+  },
+  "reconciliation194748": {
+    "seasonFormat": "21 clubs, balanced double round-robin, 42 matchdays x 10 fixtures, 40 matches per club",
+    "verification": {
+      "distinctOrderedPairsAfterCorrections": 420,
+      "expectedPairs": "21 x 20 = 420",
+      "sameDateClubClashes": 0,
+      "matchesPerTeam": "40 for every club",
+      "scoreDifferencesTransfermarktVsEngsoccerdataOnMatchedRounds": 0,
+      "unmatchedEngsoccerdataRounds": 0
+    },
+    "matchdays": [
+      {
+        "matchday": 1,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-09-14",
+        "transfermarktActualDate": "1947-09-14",
+        "rsssfRoundHeader": "14 set 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 2,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-09-21",
+        "transfermarktActualDate": "1947-09-20",
+        "rsssfRoundHeader": "21 set 1947",
+        "engsoccerdataAnomaly": "engsoccerdata dates all 10 fixtures 1947-09-21; Transfermarkt shows Salernitana 2-0 Lazio played Saturday 1947-09-20 and the other 9 on Sunday 1947-09-21",
+        "status": "partial-redate",
+        "proposedCorrection": "re-date 1 fixture (Salernitana 2-0 Lazio) to 1947-09-20; keep the other 9 at 1947-09-21 (single-source per-fixture evidence from Transfermarkt; caveat recorded)",
+        "notes": [
+          "Round spans Sat 20/09 (Salernitana-Lazio) and Sun 21/09; engsoccerdata labels the whole round 1947-09-21."
+        ]
+      },
+      {
+        "matchday": 3,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-09-28",
+        "transfermarktActualDate": "1947-09-28",
+        "rsssfRoundHeader": "28 set 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 4,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-10-05",
+        "transfermarktActualDate": "1947-10-05",
+        "rsssfRoundHeader": "05 ott 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 5,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-10-12",
+        "transfermarktActualDate": "1947-10-12",
+        "rsssfRoundHeader": "12 ott 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 6,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-10-19",
+        "transfermarktActualDate": "1947-10-19",
+        "rsssfRoundHeader": "19 ott 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 7,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-10-26",
+        "transfermarktActualDate": "1947-10-26",
+        "rsssfRoundHeader": "26 ott 1947",
+        "engsoccerdataAnomaly": "engsoccerdata records Napoli 1-2 Alessandria as \"Alessandria 2-1 Napoli\" (home/away reversed; correction verified by RSSSF + Wikipedia + structural proof).",
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 8,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-11-02",
+        "transfermarktActualDate": "1947-11-02",
+        "rsssfRoundHeader": "02 nov 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 9,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-11-16",
+        "transfermarktActualDate": "1947-11-16",
+        "rsssfRoundHeader": "16 nov 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 10,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-11-23",
+        "transfermarktActualDate": "1947-11-23",
+        "rsssfRoundHeader": "23 nov 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 11,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-11-30",
+        "transfermarktActualDate": "1947-11-30",
+        "rsssfRoundHeader": "30 nov 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 12,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-12-07",
+        "transfermarktActualDate": "1947-12-07",
+        "rsssfRoundHeader": "07 dic 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 13,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-12-21",
+        "transfermarktActualDate": "1947-12-21",
+        "rsssfRoundHeader": "21 dic 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 14,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1947-12-28",
+        "transfermarktActualDate": "1947-12-28",
+        "rsssfRoundHeader": "28 dic 1947",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 15,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-01-01",
+        "transfermarktActualDate": "1947-11-09",
+        "rsssfRoundHeader": "01 gen 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "transfermarkt-date-typo — WITHDRAWN 2026-12-06 (M3 supplementary investigation): the fixture was played in advance on 09/11/1947 and the approved manifest re-dates it",
+        "proposedCorrection": "none — engsoccerdata date 1948-01-01 is correct (RSSSF round header corroborates); the Transfermarkt date cell 1947-11-09 is a Transfermarkt typo [UPDATE 2026-12-06: withdrawn — the 09/11/1947 advance date is correct and approved; the matchday-15 Salernitana-Genoa fixture is re-dated in the M3-amended manifest; see docs/historical-data-audit-m3-proposals.json.]",
+        "notes": [
+          "Transfermarkt date cell \"1947-11-09\" is a Transfermarkt typo; the round is 1948-01-01 (RSSSF header \"01 gen 1948\"; engsoccerdata 1948-01-01)."
+        ]
+      },
+      {
+        "matchday": 16,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-01-04",
+        "transfermarktActualDate": "1948-01-04",
+        "rsssfRoundHeader": "04 gen 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 17,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-01-11",
+        "transfermarktActualDate": "1948-01-11",
+        "rsssfRoundHeader": "11 gen 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 18,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-01-18",
+        "transfermarktActualDate": "1948-01-18",
+        "rsssfRoundHeader": "18 gen 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 19,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-01-25",
+        "transfermarktActualDate": "1948-01-25",
+        "rsssfRoundHeader": "25 gen 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 20,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-02-01",
+        "transfermarktActualDate": "1948-02-01",
+        "rsssfRoundHeader": "01 feb 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 21,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-02-08",
+        "transfermarktActualDate": "1948-02-08",
+        "rsssfRoundHeader": "08 feb 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "date-correct",
+        "proposedCorrection": "none (date already correct)",
+        "notes": []
+      },
+      {
+        "matchday": 22,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-02-22",
+        "transfermarktActualDate": "1948-02-15",
+        "rsssfRoundHeader": "15 feb 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-02-22 to 1948-02-15",
+        "notes": []
+      },
+      {
+        "matchday": 23,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-02-29",
+        "transfermarktActualDate": "1948-02-22",
+        "rsssfRoundHeader": "22 feb 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-02-29 to 1948-02-22",
+        "notes": []
+      },
+      {
+        "matchday": 24,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-03-07",
+        "transfermarktActualDate": "1948-02-29",
+        "rsssfRoundHeader": "29 feb 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-03-07 to 1948-02-29",
+        "notes": []
+      },
+      {
+        "matchday": 25,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-03-14",
+        "transfermarktActualDate": "1948-03-07",
+        "rsssfRoundHeader": "07 mar 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-03-14 to 1948-03-07",
+        "notes": []
+      },
+      {
+        "matchday": 26,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-03-21",
+        "transfermarktActualDate": "1948-03-14",
+        "rsssfRoundHeader": "14 mar 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-03-21 to 1948-03-14",
+        "notes": []
+      },
+      {
+        "matchday": 27,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-03-28",
+        "transfermarktActualDate": "1948-03-21",
+        "rsssfRoundHeader": "21 mar 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-03-28 to 1948-03-21",
+        "notes": []
+      },
+      {
+        "matchday": 28,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-04-08",
+        "transfermarktActualDate": "1948-03-28",
+        "rsssfRoundHeader": "28 mar 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-04-08 to 1948-03-28",
+        "notes": []
+      },
+      {
+        "matchday": 29,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-04-15",
+        "transfermarktActualDate": "1948-04-11",
+        "rsssfRoundHeader": "11 apr 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-04-15 to 1948-04-11",
+        "notes": []
+      },
+      {
+        "matchday": 30,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-04-21",
+        "transfermarktActualDate": "1948-04-15",
+        "rsssfRoundHeader": "15-22 apr 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-04-21 to 1948-04-15",
+        "notes": [
+          "Played Thursday 15/04/1948 (midweek round); engsoccerdata label 1948-04-21 is 6 days late."
+        ]
+      },
+      {
+        "matchday": 31,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-05-02",
+        "transfermarktActualDate": "1948-04-25",
+        "rsssfRoundHeader": "25 apr 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-05-02 to 1948-04-25",
+        "notes": []
+      },
+      {
+        "matchday": 32,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-05-09",
+        "transfermarktActualDate": "1948-05-02",
+        "rsssfRoundHeader": "02 mag 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-05-09 to 1948-05-02",
+        "notes": []
+      },
+      {
+        "matchday": 33,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-05-23",
+        "transfermarktActualDate": "1948-05-06",
+        "rsssfRoundHeader": "06 mag 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-05-23 to 1948-05-06",
+        "notes": [
+          "Played Wednesday 06/05/1948; engsoccerdata has no separate round for this date."
+        ]
+      },
+      {
+        "matchday": 34,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-05-27",
+        "transfermarktActualDate": "1948-05-09",
+        "rsssfRoundHeader": "09 mag 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-05-27 to 1948-05-09",
+        "notes": []
+      },
+      {
+        "matchday": 35,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-05-30",
+        "transfermarktActualDate": "1948-05-23",
+        "rsssfRoundHeader": "23 mag 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-05-30 to 1948-05-23",
+        "notes": []
+      },
+      {
+        "matchday": 36,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-06-06",
+        "transfermarktActualDate": "1948-05-27",
+        "rsssfRoundHeader": "27 mag 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-06-06 to 1948-05-27",
+        "notes": []
+      },
+      {
+        "matchday": 37,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-05-13",
+        "transfermarktActualDate": "1948-05-30",
+        "rsssfRoundHeader": "30 mag 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-05-13 to 1948-05-30",
+        "notes": []
+      },
+      {
+        "matchday": 38,
+        "fixtures": 10,
+        "engsoccerdataLabel": "1948-06-20",
+        "transfermarktActualDate": "1948-06-06",
+        "rsssfRoundHeader": "06 giu 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "redate",
+        "proposedCorrection": "re-date all 10 fixtures from 1948-06-20 to 1948-06-06",
+        "notes": []
+      },
+      {
+        "matchday": 39,
+        "fixtures": 10,
+        "engsoccerdataLabel": null,
+        "transfermarktActualDate": "1948-06-13",
+        "rsssfRoundHeader": "13 giu 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "missing-round",
+        "proposedCorrection": "add 10 fixtures from RSSSF/Transfermarkt (date 1948-06-13)",
+        "notes": [
+          "Round entirely absent from engsoccerdata (one of the four missing matchdays, 40 fixtures)."
+        ]
+      },
+      {
+        "matchday": 40,
+        "fixtures": 10,
+        "engsoccerdataLabel": null,
+        "transfermarktActualDate": "1948-06-20",
+        "rsssfRoundHeader": "20 giu 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "missing-round",
+        "proposedCorrection": "add 10 fixtures from RSSSF/Transfermarkt (date 1948-06-20)",
+        "notes": [
+          "Round entirely absent from engsoccerdata (one of the four missing matchdays, 40 fixtures)."
+        ]
+      },
+      {
+        "matchday": 41,
+        "fixtures": 10,
+        "engsoccerdataLabel": null,
+        "transfermarktActualDate": "1948-06-27",
+        "rsssfRoundHeader": "27 giu 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "missing-round",
+        "proposedCorrection": "add 10 fixtures from RSSSF/Transfermarkt (date 1948-06-27)",
+        "notes": [
+          "Round entirely absent from engsoccerdata (one of the four missing matchdays, 40 fixtures)."
+        ]
+      },
+      {
+        "matchday": 42,
+        "fixtures": 10,
+        "engsoccerdataLabel": null,
+        "transfermarktActualDate": "1948-07-04",
+        "rsssfRoundHeader": "04 lug 1948",
+        "engsoccerdataAnomaly": null,
+        "status": "missing-round",
+        "proposedCorrection": "add 10 fixtures from RSSSF/Transfermarkt (date 1948-07-04)",
+        "notes": [
+          "Round entirely absent from engsoccerdata (one of the four missing matchdays, 40 fixtures)."
+        ]
+      }
+    ],
+    "summary": {
+      "dateCorrect": 19,
+      "partialRedate": 1,
+      "redate": 17,
+      "transfermarktDateTypo": 1,
+      "missingRounds": 4,
+      "redateFixtures": 171
+    },
+    "note": "Matchday-level table; per-fixture date exceptions are stated in engsoccerdataAnomaly/notes. The structural verification (420 ordered pairs, no same-date club clashes, 40 matches per club) was run on the matchday-level reconstruction and is insensitive to within-weekend splits."
+  },
+  "outstandingEvidence": [
+    {
+      "item": "1982-83 round ordering (20 vs 27 Mar 1983)",
+      "status": "RESOLVED (approved 2026-12-06): adopt the Transfermarkt ordering — set with Inter-Cesena 3-1 on 20/03/1983, set with Genoa-Inter 2-3 on 27/03/1983.",
+      "evidence": [
+        "Inter official website match centres: https://www.inter.it/it/match_center/1765/inter-cesena (Inter-Cesena, 20 March 1983) and https://www.inter.it/it/match_center/4713 (Genoa-Inter, 27 March 1983) — official club records, externally corroborated (project-owner supplied), not independently retrieved by the implementing agent (pages are JS-rendered; automated retrieval could not confirm the 1983 content in this environment)",
+        "BDFutbol: Genoa 2-3 Inter, 27/03/1983, explicitly matchday 25 — https://www.bdfutbol.com/p/p.php?id=653299 (confirmed by automated retrieval)",
+        "inter-calcio.it archive: \"27-03-1983 Genoa-Inter 2-3\" — https://www.inter-calcio.it/archivio_partite_inter_genoa.html (confirmed by automated retrieval)",
+        "Fondazione Genoa head-to-head PDF — https://www.fondazionegenoa.com/wp-content/uploads/2021/02/Tutti-i-precedenti-tra-il-Genoa-e-lInternazionale.pdf (automated retrieval blocked 403; externally corroborated (project-owner supplied), not independently retrieved by the implementing agent)",
+        "RSSSF disagreement recorded: RSSSF orders the two rounds the opposite way; the club-specific official evidence decides."
+      ]
+    },
+    {
+      "item": "1991-92 round ordering (15 vs 22 Sep 1991)",
+      "status": "RESOLVED (approved 2026-12-06): adopt the Transfermarkt/BetExplorer ordering.",
+      "evidence": [
+        "Transfermarkt + BetExplorer agree against RSSSF (shared upstream cannot be excluded, noted)",
+        "FBref (externally corroborated (project-owner supplied), not independently retrieved by the implementing agent; automated retrieval blocked 403): Fiorentina 1-2 Foggia and Juventus 1-1 Milan on 15/09/1991; Roma 0-0 Genoa and Sampdoria 4-0 Inter on 22/09/1991 — https://fbref.com/en/comps/11/1991-1992/schedule/1991-1992-Serie-A-M-Scores-and-Fixtures"
+      ]
+    },
+    {
+      "item": "Pro Patria-Novara 1952-53",
+      "status": "home/away reversal verified and leg identified: engsoccerdata has Novara at home for BOTH legs (21/12/1952 2-2 and 03/05/1953 3-2). RSSSF round of 21 dic 1952: Novara-Pro Patria 2-2 (first leg correct, unchanged). RSSSF round of 03 mag 1953: Pro Patria-Novara 2-3; Wikipedia grid match_PPA_NOV = 2-3 agrees. Only the 03/05/1953 record is corrected to Pro Patria 2-3 Novara."
+    },
+    {
+      "item": "Juventus-Torino 1965-66",
+      "status": "home/away reversal verified and leg identified: engsoccerdata has Torino at home for both legs (21/11/1965 0-2 and 03/04/1966 0-0). RSSSF and the Wikipedia grid (match_JUV_TOR = 2-0) show Juventus-Torino 2-0 on 21/11/1965; the 03/04/1966 return leg (Torino 0-0 Juventus) is correct and unchanged."
+    },
+    {
+      "item": "Cagliari-Bologna 1965-66 (home/away + score + date)",
+      "status": "RESOLVED (approved 2026-12-06): Cagliari 1-3 Bologna on Sunday 23 January 1966 (date retained). engsoccerdata has Bologna at home for both legs (06/09/1965 1-0 and 23/01/1966 3-1); the 23/01/1966 leg is the misassigned one; the 06/09/1965 return leg (Bologna 1-0 Cagliari) is correct and unchanged.",
+      "evidence": [
+        "RSSSF + Wikipedia results grid (match_CAG_BOL = 1-3)",
+        "storiadelcagliari.it detailed match report: Cagliari-Bologna 1-3 (0-1), stadio Amsicora, domenica 23 gennaio 1966, with lineups, scorers (Fogli 20', Micelli 60', Riva 64', Nielsen 84') and referee Sbardella — https://www.storiadelcagliari.it/1965-1966/campionato/serie-a/diciottesima-giornata/cagliari-bologna.php (confirmed by automated retrieval)",
+        "Transfermarkt contradiction (midweek hint) recorded as uncertainty in the corrections manifest."
+      ]
+    },
+    {
+      "item": "Salernitana-Lazio 1947-48 (Saturday fixture of matchday 2)",
+      "status": "RESOLVED (approved 2026-12-06): played Saturday 20/09/1947; the other nine fixtures of the round stay on 21/09/1947.",
+      "evidence": [
+        "solosalerno.it: Salernitana-Lazio 2-0, 20 settembre 1947 — played on a Saturday to avoid coinciding with Salerno's patron-saint celebrations (citing Carella, \"Salernitana 1919/1989\", Boccia Editore 1989) — https://www.solosalerno.it/2024/04/22/le-partite-della-nostra-storia-gli-anni-40/amp/ (confirmed by automated retrieval)",
+        "salernitananews.it head-to-head record — https://salernitananews.it/quattro-precedenti-ufficiali-a-salerno-lazio-vittoriosa-solo-in-coppa-italia-al-vestuti/",
+        "it.wikipedia season page — https://it.wikipedia.org/wiki/Unione_Sportiva_Salernitana_1947-1948",
+        "Transfermarkt per-fixture date agrees (its matchday-2 date cell 1947-11-09 remains a typo; no correction derives from it)."
+      ]
+    }
+  ],
+  "correctionCounts": {
+    "uniqueExistingRecords": 211,
+    "fieldModifications": 233,
+    "addedRecords": 40,
+    "perSeason": {
+      "1934-35": {
+        "redate": 8
+      },
+      "1946-47": {
+        "reseasonAndRedate": 10
+      },
+      "1947-48": {
+        "redate": 171,
+        "swapHomeAway": 1,
+        "addFixture": 40,
+        "reseasonAndRedate": "10 reseason + 171 redate (170 whole-round fixtures + the Saturday fixture Salernitana-Lazio of matchday 2)"
+      },
+      "1952-53": {
+        "swapHomeAway": 1
+      },
+      "1965-66": {
+        "swapHomeAway": 2
+      },
+      "1982-83": {
+        "redate": 8
+      },
+      "1991-92": {
+        "redate": 9
+      },
+      "2001-02": {
+        "redate": 1
+      }
+    },
+    "note": "From M1 the totals are derived programmatically from data/history-corrections.json.",
+    "fieldModificationBasis": "strict original-vs-corrected field comparison (season, date, home, away, hg, vg), derived by scripts/check-corrections.cjs: 197 date-only + 10 re-attributions x 2 + 4 swaps x 4 (all swaps involve differing scores). Supersedes the M0 estimate of 225 and the first M1 report figure of 231."
+  },
+  "licensing": {
+    "engsoccerdata": "Credit \"James P. Curley, engsoccerdata; non-commercial use\" already on the Data page. Redistribution of the raw CSV is not clearly covered; the copy stays untracked (data/raw/, git-ignored) until confirmed.",
+    "rsssf": "RSSSF states \"You are free to copy this document in whole or part provided that proper acknowledgement is given\". Recovered fixture facts will carry the credit line on the Data page.",
+    "wikipedia": "CC BY-SA 4.0; used only as an independent transcription check of grid cells; attribution note to be added if grid-derived facts enter the manifest.",
+    "transfermarkt": "Verification only. No page copies or text extracts are stored in the repository; only direct URLs, retrieval dates and factual findings."
+  },
+  "milestone1": {
+    "status": "complete",
+    "manifest": "data/history-corrections.json (schema history-corrections/1)",
+    "derivedCounts": {
+      "corrections": 251,
+      "uniqueOriginalRecords": 211,
+      "fieldModifications": 233,
+      "addedFixtures": 40
+    },
+    "fieldModNote": "Derived by strict comparison of original vs corrected records (season, date, home, away, hg, vg): 197 date-only corrections x 1 + 10 re-attributions x 2 + 4 home/away swaps x 4 (all four swaps involve differing scores, so home, away, hg and vg all change). Supersedes both earlier estimates (225 from M0; 231 from the first M1 report, which wrongly placed the 1952-53 swap on the symmetric 2-2 leg).",
+    "perSeason": {
+      "1934": [
+        8,
+        8,
+        0
+      ],
+      "1947": [
+        222,
+        195,
+        40
+      ],
+      "1952": [
+        1,
+        4,
+        0
+      ],
+      "1965": [
+        2,
+        8,
+        0
+      ],
+      "1982": [
+        8,
+        8,
+        0
+      ],
+      "1991": [
+        9,
+        9,
+        0
+      ],
+      "2001": [
+        1,
+        1,
+        0
+      ]
+    },
+    "validator": "scripts/check-corrections.cjs",
+    "generator": "scripts/build-corrections.cjs (deterministic; output byte-identical to the committed manifest)",
+    "acquisition": "scripts/fetch-raw-history.cjs (GitHub git-blob API, pinned blob + sha256 verified, rejects unexpected versions)",
+    "postReviewCorrections": "2026-12-06 review: (1) the 1952-53 home/away swap was moved from the 21/12/1952 record (Novara-Pro Patria 2-2, confirmed correct by the RSSSF round of 21 dic 1952 and left unchanged) to the 03/05/1953 record (Novara-Pro Patria 3-2 corrected to Pro Patria-Novara 2-3 per the RSSSF round of 03 mag 1953 and the Wikipedia grid match_PPA_NOV = 2-3); targeted regression test added. (2) The 1934-35 season is COMPLETE as recorded: 16 teams, 240 raw records, 240 distinct ordered pairings = the full 16x15 double round-robin; the earlier statement of 66 missing fixtures in the first M1 report was an 18-team (306-fixture) comparison error and appears in no project file. Targeted regression test added. (3) Source registry: explicit authority class per source; inter-calcio.it marked as an independent fan-maintained archive, distinct from the official inter.it club records."
+  }
+}

@@ -112,3 +112,58 @@ node scripts/validate-priors.cjs
 These are historical benchmarks examined during model development, not pristine untouched test sets.
 
 To reproduce the descriptive adjustment investigation, run `node scripts/diagnose-early-adjustment.cjs`. See [the investigation](docs/early-season-adjustment-investigation.md) and its fingerprinted JSON diagnostics. This does not retune the model.
+
+
+## Historical archive rebuilding
+
+The historical archive (94 completed seasons, 1929-30 through 2025-26, including
+eight recovered championships) is rebuilt with a separate, deterministic
+pipeline. It never touches the automatic current-season updater
+(`scripts/update-embed.py`); rebuilding history and refreshing the snapshot are
+independent operations. The pinned raw CSV
+(`data/raw/italy-<pinned sha256>.csv`) stays out of version control.
+
+Run in this exact order from the repository root:
+
+```bash
+# 1. Pin and checksum-verify the raw engsoccerdata input
+node scripts/fetch-raw-history.cjs
+
+# 2. Reconstruct the pre-correction baseline from the raw CSV
+#    (build-history.cjs IS the baseline builder; flags: --corrected rebuilds
+#    the corrected archive, --verify re-runs the verification battery)
+node scripts/build-history.cjs
+
+# 3. Generate the corrections manifest (data/history-corrections.json)
+node scripts/build-corrections.cjs
+
+# 4. Validate the corrections manifest against the raw and baseline archives
+node scripts/check-corrections.cjs
+
+# 5. Rebuild the corrected historical archive (deterministic; sha256-logged)
+node scripts/build-history.cjs --corrected
+
+# 6. Independent validation of every recovered season against RSSSF round records
+python3 scripts/validate-recovered-seasons.py
+
+# 7. Integrate the corrected archive into the five embedded page datasets
+node scripts/integrate-history.cjs            # add --check for a dry run
+
+# 8. Recalibrate the schedule priors over the integrated archive
+node scripts/calibrate-priors.cjs
+
+# 9. Regenerate the early-season artifacts
+node scripts/build-early-season.cjs
+
+# 10. Rebuild all pages from their sources (no hand edits)
+python3 scripts/build-pages.py
+
+# 11. Full automated validation
+python3 scripts/build-pages.py --check
+node --test tests/*.test.cjs
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+The corrections manifest and the historical audit reports are in
+`data/history-corrections.json` and `docs/historical-data-audit-*.json`.
+See also [the historical audit plan](PLAN-historical-data-audit.md).

@@ -1,0 +1,277 @@
+{
+ "validatedOn": "2026-12-06 (re-run 2026-12-07 after the approved Alessandria-Roma 1934-35 score correction)",
+ "source": "RSSSF round records (rsssf.org/tablesi), independent of engsoccerdata",
+ "scoring": "historical per-era conventions: 2W+D for every recovered season through 1991-92; 3W+D for 2001-02 (not part of the two-point era). The Observatory standardized cross-era reconstruction (3W+D) is separate and unaffected.",
+ "dateCoverage": {
+  "1934-35": "round-level nominal dates (RSSSF round headers); no per-fixture independent date verification",
+  "1946-47": "round-level nominal dates (RSSSF round headers); no per-fixture independent date verification",
+  "1947-48": "PER-FIXTURE date verification: complete BDFutbol calendar (420 fixtures) cross-checked against RSSSF round footnotes; remaining documented date conflicts: Inter-Livorno (15 vs 17/04, retained 15/04), Bologna-Vicenza (15 vs 17/04, adopted 17/04 provisionally), MD2 Salernitana-Lazio (RSSSF 22/09 vs approved 20/09), Juventus-Napoli and Roma-Lazio 21 vs 22/04 (kept 21/04)",
+  "1952-53": "round-level nominal dates; MD14/22/31 postponements and the approved 14/02/1935 re-dating verified against RSSSF+TM",
+  "1965-66": "round-level nominal dates; the approved 14/02/1935-style re-datings and postponement footnotes verified against RSSSF+TM",
+  "1982-83": "round-level nominal dates; the approved 20/27 March 1983 ordering verified against official club records + BDFutbol + TM",
+  "1991-92": "round-level nominal dates; the approved 15/22 September 1991 ordering verified against TM/BetExplorer + FBref",
+  "2001-02": "round-level nominal dates (Round headers)",
+  "note": "fixture-score agreement with RSSSF does NOT verify every historical playing date; see the per-season entries above"
+ },
+ "seasons": {
+  "1934": {
+   "page": "ital35.html",
+   "roundsParsed": 30,
+   "fixtures": {
+    "rsssfParsed": 240,
+    "archive": 240,
+    "matched": 240,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 31,
+    "matched": 30,
+    "classifiedPageArtifacts": 1,
+    "mismatched": 0,
+    "artifactDetails": [
+     {
+      "round": 12,
+      "unparsedNames": [
+       "Milan",
+       "Triestina l2"
+      ],
+      "classified": "RSSSF page typo in team-name cell (digit as letter)"
+     }
+    ],
+    "problemDetails": []
+   }
+  },
+  "1946": {
+   "page": "ital47.html",
+   "roundsParsed": 38,
+   "fixtures": {
+    "rsssfParsed": 380,
+    "archive": 380,
+    "matched": 380,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 38,
+    "matched": 38,
+    "classifiedPageArtifacts": 0,
+    "mismatched": 0,
+    "artifactDetails": [],
+    "problemDetails": []
+   }
+  },
+  "1947": {
+   "page": "ital48.html",
+   "roundsParsed": 42,
+   "fixtures": {
+    "rsssfParsed": 420,
+    "archive": 420,
+    "matched": 420,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 42,
+    "matched": 3,
+    "classifiedPageArtifacts": 39,
+    "mismatched": 0,
+    "artifactDetails": [
+     {
+      "round": 3,
+      "delta": {
+       "lucchese": [
+        0,
+        2
+       ]
+      },
+      "classified": "documented RSSSF transcription offset (Lucchese -2)"
+     },
+     {
+      "round": 4,
+      "delta": {
+       "lucchese": [
+        0,
+        2
+       ]
+      },
+      "classified": "documented RSSSF transcription offset (Lucchese -2)"
+     },
+     {
+      "round": 5,
+      "delta": {
+       "lucchese": [
+        0,
+        2
+       ]
+      },
+      "classified": "documented RSSSF transcription offset (Lucchese -2)"
+     },
+     {
+      "round": 6,
+      "delta": {
+       "lucchese": [
+        2,
+        4
+       ]
+      },
+      "classified": "documented RSSSF transcription offset (Lucchese -2)"
+     },
+     {
+      "round": 7,
+      "delta": {
+       "lucchese": [
+        2,
+        4
+       ]
+      },
+      "classified": "documented RSSSF transcription offset (Lucchese -2)"
+     },
+     {
+      "round": 8,
+      "delta": {
+       "lucchese": [
+        3,
+        5
+       ]
+      },
+      "classified": "documented RSSSF transcription offset (Lucchese -2)"
+     }
+    ],
+    "problemDetails": []
+   }
+  },
+  "1952": {
+   "page": "ital53.html",
+   "roundsParsed": 34,
+   "fixtures": {
+    "rsssfParsed": 306,
+    "archive": 306,
+    "matched": 306,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 34,
+    "matched": 34,
+    "classifiedPageArtifacts": 0,
+    "mismatched": 0,
+    "artifactDetails": [],
+    "problemDetails": []
+   }
+  },
+  "1965": {
+   "page": "ital66.html",
+   "roundsParsed": 34,
+   "fixtures": {
+    "rsssfParsed": 306,
+    "archive": 306,
+    "matched": 306,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 34,
+    "matched": 34,
+    "classifiedPageArtifacts": 0,
+    "mismatched": 0,
+    "artifactDetails": [],
+    "problemDetails": []
+   }
+  },
+  "1982": {
+   "page": "ital83.html",
+   "roundsParsed": 30,
+   "fixtures": {
+    "rsssfParsed": 240,
+    "archive": 240,
+    "matched": 240,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 30,
+    "matched": 30,
+    "classifiedPageArtifacts": 0,
+    "mismatched": 0,
+    "artifactDetails": [],
+    "problemDetails": []
+   }
+  },
+  "1991": {
+   "page": "ital92.html",
+   "roundsParsed": 34,
+   "fixtures": {
+    "rsssfParsed": 306,
+    "archive": 306,
+    "matched": 306,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 34,
+    "matched": 33,
+    "classifiedPageArtifacts": 1,
+    "mismatched": 0,
+    "artifactDetails": [
+     {
+      "round": 14,
+      "delta": {
+       "genoa": [
+        6,
+        16
+       ],
+       "inter": [
+        6,
+        16
+       ],
+       "lazio": [
+        6,
+        16
+       ],
+       "parma": [
+        6,
+        16
+       ]
+      },
+      "classified": "documented RSSSF round-14 typo (6 printed for 16)"
+     }
+    ],
+    "problemDetails": []
+   }
+  },
+  "2001": {
+   "page": "ital02.html",
+   "roundsParsed": 34,
+   "fixtures": {
+    "rsssfParsed": 306,
+    "archive": 306,
+    "matched": 306,
+    "nameResolutionMisses": 0,
+    "onlyInRsssf": [],
+    "onlyInArchive": []
+   },
+   "standings": {
+    "roundsWithTable": 0,
+    "matched": 0,
+    "classifiedPageArtifacts": 0,
+    "mismatched": 0,
+    "artifactDetails": [],
+    "problemDetails": []
+   },
+   "finalTable": {
+    "rows": 36,
+    "differences": []
+   }
+  }
+ },
+ "discrepancies": [],
+ "unallowlistedProblems": []
+}

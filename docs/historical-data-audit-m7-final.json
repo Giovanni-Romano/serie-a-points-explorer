@@ -1,0 +1,77 @@
+{
+  "milestone": "M7 — final minor corrections, historical-audit commit, push and deployment",
+  "date": "2026-12-10",
+  "basis": "The independent final M6 verification was completed and its conclusions APPROVED by the project owner; no deployment blockers remain. This report records the M7 corrective resolutions (findings A–F), the final validation results, the commit, the push and the deployment verification.",
+  "independentFinalM6SignOff": {
+    "status": "approved",
+    "statement": "The independent reviewer confirmed that the historical archive, statistical methodology, integration, numerical results and automated tests are sound. No deployment blockers remain.",
+    "historicalRecords": "The original M6 review and the M6 corrective-action report (docs/historical-data-audit-m6-fixes.json, including its internal m7 correction annotations) remain identifiable as historical records."
+  },
+  "findings": {
+    "A_historicalBoundariesBrowserAssertions": {
+      "resolution": "scripts/browser-validate.cjs rewritten against the REAL page implementation (src/boundaries.js): controls #season (focus), #team, #objective, #k (custom top-k), #window (historical period); rendered outputs #chart, #status, #boundaries-empty, #summary-rows, #export. Every expected element is REQUIRED — a missing element is recorded as a failure (missingElements), never a silent bypass.",
+      "assertions": ["focus-season selector contains exactly the 23 eligible focus seasons (focusCount23, focusAllEligible)", "all eight recovered seasons absent (recoveredAbsent)", "2001-02 absent (year2001Absent)", "all five historical-period options available (fiveHistoricalPeriods: 0/5/10/15/20)", "custom top-k 1..19 supported (customK1to19)", "objective options: placeholder + 5 predefined + custom (objectiveOptions)", "actual rendering checks on eligible focus seasons: full chart + summary + enabled export for focus 2014/2026 across all five objectives and custom k 1/10/19, plus windows 5 and 20 (rendersComplete, 20 render checks per run)", "focus 2004 with window=all shows the designed graceful empty-sample state (emptySampleGraceful)"],
+      "evidence": "build/m7-fixes/browser-validate.json records boundariesAssertionCoverage per matrix (8 boundaries runs, assertionExecuted true, 9 assertion names, 20 render checks per run); per-run check files under build/m7-fixes/browser/.",
+      "m6ReportCorrection": "The M6 report's previous browser-assertion claims were UNSUPPORTED: its driver keyed on non-existent ids (#focusSeason, #customK, #boundariesTable) so the Boundaries block silently bypassed. Corrected in docs/historical-data-audit-m6-fixes.json (m7BrowserAssertionCorrection in section2, and annotations in section5.results.browserMatrix and section9)."
+    },
+    "B_correctedArchiveChecksum": {
+      "resolution": "The erroneous e9fee3c3… references were the ORIGINAL baseline output (build/history/baseline.json), not the corrected reconstruction. The actual corrected archive checksum, derived from `node scripts/build-history.cjs --corrected` (build/history/corrected.json), is sha256 1a8b2f76695c2e1d904d06778ae85bf90a3aaa80de195d525face5afc01f0482 — identical to the M5-recorded value.",
+      "correctedIn": ["docs/historical-data-audit-m6-fixes.json (section5.inputs, section7.onlyTheIdChanged, section9.correctedRebuild)", "docs/historical-data-audit-m4.json (m6ChecksumNote)", "docs/historical-data-audit-m5.json (m6ChecksumUpdate)", "PLAN-historical-data-audit.md (M6 summary)"],
+      "archiveUnchanged": "The archive was NOT changed to match any reported checksum; all references were corrected to the archive's true, reproducible checksum (deterministic across consecutive rebuilds)."
+    },
+    "C_liveFeedHandling": {
+      "resolution": "The M6 report's claim that the browser driver stubbed the live feed was inaccurate (the old harness stubbed nothing). The M7 driver launches Chrome with --host-resolver-rules=MAP * ~NOTFOUND: every network request fails DNS resolution deterministically and immediately; file:// resources are unaffected.",
+      "verification": "Effectiveness is verified, not assumed: each run samples the computed DATA state 8 times and asserts it equals the embedded snapshot throughout (dataEqualsEmbedded + dataStableAcrossSamples), and each run records the feed status element's text — observed as e.g. '128 results through 29 Nov 2026 · … · Updates unavailable. Showing the saved snapshot.' — proving the refresh path executed and was denied.",
+      "scope": "Fixed-input validation only. A separate live-refresh validation is NOT part of this driver; the production site's normal live-update behaviour is untouched.",
+      "recorded": "config.liveFetching and aggregate.liveFeedHandling in build/m7-fixes/browser-validate.json record the actual configuration and the observed snapshot state."
+    },
+    "D_hardCodedPaths": {
+      "resolution": "scripts/regress-1947-benchmarks.cjs and scripts/test-updater-changed-snapshot.cjs now resolve the repository root via path.resolve(__dirname, '..'), consistent with scripts/regression-common.cjs.",
+      "verification": "Both drivers were executed successfully from an isolated copy of the repository at a temporary location (tar copy excluding build/, .git and data/raw) with --out pointed inside the copy: both pass (failures: [], allPass: true). All other newly introduced drivers (regress-boundaries.cjs, regress-overview-impact.cjs, regress-priors-early-season.cjs, browser-validate.cjs, regression-common.cjs) were audited — they already resolve everything from __dirname; no absolute user paths remain (browser-validate.cjs documents the Chrome binary path, which is environment configuration, not repository data)."
+    },
+    "E_m4DocumentationPointer": {
+      "resolution": "docs/historical-data-audit-m4.json regressionValidation.m6ClassificationNote now explicitly enumerates the five M4-era claims superseded or refined during M6/M7 (classification scheme, numericChange=0 scope, extended-grid statCells denominator, tail-share denominator, era2004 mode attribution) and points to the M5 corrections and the M6 fixes report. The original M4 text is preserved unchanged (audit trail)."
+    },
+    "F_completeRealBrowserMatrix": {
+      "resolution": "scripts/browser-validate.cjs now runs the full original matrix: 6 pages (overview, analysis, boundaries, early-season, data, methodology) x 2 languages x 2 themes x 2 viewports = 48 configurations.",
+      "pageScopes": "Overview/Analysis/Boundaries/Data assert the full-archive scope (95 seasons / 29,024 fixtures / 94 completed / current 128); early-season asserts its current-season snapshot scope (1 season / 128 fixtures) and its derived artifacts (early-rows table, points and rank charts, summary); methodology intentionally embeds no match dataset and asserts content anchors/prose instead. Pages are never classified as failed for their intended dataset scope, and no page-specific functionality assertion is skipped.",
+      "result": "48/48 runs, 0 failures (see finalValidation.browserMatrix). The improved untranslated-element sampling procedure is retained (8 samples per run, max count plus actual element identities recorded on any anomaly — none occurred)."
+    }
+  },
+  "finalValidation": {
+    "nodeSuite": "154/154 pass (full working tree)",
+    "pythonSuite": "OK (tests/test_site.py, tests/test_update_embed.py)",
+    "baselineVerification": "build-history.cjs --verify: checks A/B/C all OK (original baseline vs pinned 0db670d reference; corrected reconstruction; integrated page)",
+    "correctedReconstruction": "deterministic; build/history/corrected.json sha256 1a8b2f76695c2e1d904d06778ae85bf90a3aaa80de195d525face5afc01f0482 across consecutive rebuilds",
+    "manifestValidation": "check-corrections.cjs passes; sha256 4c1a425e45fd19cb80dd8abf303469422099151df13e6051cd6220b45c0ad9fb; accounting 255 corrections / 215 affected original records / 237 field modifications / 40 added fixtures",
+    "independentRsssfValidation": "2,504/2,504 fixtures match RSSSF round records (documented transcription artifacts only)",
+    "integrationChecks": "integrate-history.cjs --check: 95 entries / 94 completed / 29,024 fixtures / 8 recovered; integration idempotent; embedded current-season snapshot preserved (128 matches, retrieved 2026-12-01) — NOT refreshed",
+    "integrationRobustness": "included in the Node suite (6 tests)",
+    "boundariesRegression": "2,760/2,760 engine-level combinations exact; before/after datasets verified distinct; eligibility census confirmed",
+    "boundariesCsvRegression": "115/115 representative CSV constructions byte-identical (one per eligible focus season, all 17 columns)",
+    "impactGrids": "M4 144 combos + M5 120 combos re-run; largest mean shifts reproduce the recorded values exactly (0.726 / 0.7045 / 0.6978 / 0.5248); shared observations verified directly (modes 0/1: 0 differing cells; mode 2: 140 cells across 7 seasons, all prior-recalibration)",
+    "priorsEarlySeason": "37 prior-cache rows changed (list matches M4); early-season records 19/22 identical, 2004-06 changed, maxAbsDelta 0.0466",
+    "benchmarks1947": "all pinned RSSSF reference values reproduced (failures: [])",
+    "updaterChangedSnapshot": "allPass true; pages synchronized",
+    "browserMatrix": "48/48 configurations, 0 failures; live feed blocked at DNS level and verified effective (data stable across 8 samples per run; feed status shows the saved-snapshot fallback); Boundaries assertion coverage recorded for all 8 boundaries runs",
+    "pageGeneration": "build-pages.py --check exit 0",
+    "invariants": {
+      "engsoccerdataDerivedCompletedSeasons": 93,
+      "historicalFixtures": 28516,
+      "recoveredSeasons": 8,
+      "newlyUsableFixtures": 2504,
+      "manifestEntries": 255,
+      "affectedOriginalRecords": 215,
+      "fieldModifications": 237,
+      "addedFixtures": 40,
+      "rsssfFixtureResultAgreement": "2,504/2,504",
+      "currentSeasonSnapshot": "preserved as embedded (128 matches, retrieved 2026-12-01); not manually refreshed"
+    },
+    "noChanges": "No fixture values, approved historical decisions or statistical methodologies were changed during M7; only the M7 corrective items above (browser driver, driver portability, documentation) were touched."
+  },
+  "historicalUncertainties": {
+    "playingDates": "NOT every historical playing date has been independently established. Fixture-RESULT agreement with RSSSF is 2,504/2,504; DATE-verification coverage is narrower: re-dated fixtures were verified against RSSSF round records and corroborating archives, and a documented set of fixtures carries recorded date uncertainty where sources disagree (recorded on the affected entries in the corrections manifest; see docs/historical-data-audit-m3-proposals.json and the manifest seasonNotes).",
+    "distinction": "Fixture-result agreement (scores/outcomes) and date-verification coverage are distinct claims and are reported separately here and in the M0–M5 reports."
+  },
+  "remainingUnrelatedWork": "The schedule-model comparison project remains separate and uncommitted: docs/schedule-model-comparison.json/.md, docs/schedule-stage-comparison.json, scripts/compare-schedule-models.cjs, scripts/summarize-schedule-stages.cjs, src/schedule-alternatives.js, tests/schedule-alternatives.test.cjs, tests/schedule-comparison.test.cjs (its stale-assertion caveat documented in M4/M5) and the unrelated schedule-model README section. Not regenerated, not staged, not committed."
+}

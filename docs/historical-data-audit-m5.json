@@ -1,0 +1,159 @@
+{
+  "milestone": "M5 — bilingual documentation, comprehensive regression and browser validation",
+  "date": "2026-12-07",
+  "approvedScope": "M4 approval + user-specified M4 follow-ups (items 1-6) executed at the start of M5, then M5 tasks 7-11 per PLAN-historical-data-audit.md",
+  "m4FollowUps": {
+    "1_impactGridExtended": {
+      "artifact": "build/m5-checks/impact-grid-extended.json",
+      "grid": "8 match counts (1,5,10,20,30,38,39,40) x 5 league-size filters (all,20,18,16,21) x 3 schedule modes (0 raw, 1 ex-post, 2 in-season) = 120 combinations; fixed 2026-27 snapshot",
+      "classification": { "unchanged": 24, "sampleGrew": 66, "numericChange": 0, "previouslyEmptyNowNonempty": 30 },
+      "classificationReading": "No configuration changed the VALUES of previously included seasons (numericChange = 0): every change is sample enlargement or a previously empty sample becoming non-empty. Unchanged = league-size filters no recovered season supports (16-club m>30, 18-club m>34, 20-club m>38) plus all-formats m>38 before integration. previouslyEmptyNowNonempty = the 21-club filter (only 1947-48) at all 8 match counts x 3 modes, and all-formats m=39/40 x 3 modes (1947-48 is the only season with more than 38 matches per team).",
+      "m6ClassificationCorrection": "REVIEW CORRECTED (M6, item 3): the five mutually exclusive labels above were too coarse. The impact grid is now re-classified into independent (non-exclusive) categories — sampleSizeChanged, previouslyEmptyNowNonempty, sharedObservationNumericChange, aggregateStatsChanged, priorRecalibrationChange — and shared observations are verified DIRECTLY (same season present in both datasets, same m/mode/position): raw (mode 0) and ex-post (mode 1) tables of every shared season are numerically identical (0 differing cells out of 26 shared seasons); the in-season (mode 2) tables of 7 shared seasons (1948-51, 2004-06) shift purely through prior recalibration (140 cells, all attributed priorRecalibration; raw tables identical). So 'numericChange = 0' holds for modes 0/1 and for raw data, but NOT for mode 2, where recalibrated priors move pre-match adjusted points. Reproducible driver: scripts/regress-overview-impact.cjs; artifact: build/m6-fixes/overview-impact-grid.json.",
+      "m6DenominatorCorrection": "The original statCells denominator (total 1830 / changed 1830) counted cells where one side's sample was empty as 'changed'. Corrected counting (M6 driver): 1,830 non-empty-on-both-sides cells evaluated, 1,230 changed (mode-dependent), with one-side-empty cells classified previouslyEmptyNowNonempty instead. The tailShareCells denominator was likewise incomplete: 666 evaluated / 575 changed / maxAbsShareChange 0.0857 stands, but the evaluated universe is every (combo x position) cell with defined benchmarks on both sides.",
+      "denominators": { "statisticalCells": { "total": 1830, "changed": 1830 }, "tailShareCells": { "evaluated": 666, "changed": 575, "maxAbsShareChange": 0.0857 } },
+      "largestMeanShifts": [
+        { "config": "m38_mode2_size0", "maxAbsMeanShift": 0.726 },
+        { "config": "m38_mode1_size0", "maxAbsMeanShift": 0.7045 },
+        { "config": "m38_mode0_size0", "maxAbsMeanShift": 0.6978 },
+        { "config": "m30_mode0_size0", "maxAbsMeanShift": 0.5248 }
+      ],
+      "largestTailShareShifts": [
+        { "cell": "m1_mode2_size16|pos5", "oldSample": 28, "newSample": 30, "maxAbsShareChange": 0.0857 },
+        { "cell": "m1_mode1_size18|pos11", "oldSample": 32, "newSample": 36, "maxAbsShareChange": 0.066 }
+      ],
+      "notes": "Position 21 of the 21-club season is tracked in the artifact; the site's typed-position chart caps at 20 as before. Differences at m=1 are small-sample (28-36 observations). No means/probability differences were computed where the pre-integration reference sample was empty (those cells are classified, not quantified)."
+    },
+    "2_boundariesFullRegression": {
+      "artifact": "build/m5-checks/boundaries-full-regression.json",
+      "clarificationOf552": "The M4 grid used three internal era-start parameters (0, 1994, 2004) passed to historicalBoundaries(); the user interface instead offers five rolling historical-period options (All available seasons, previous 5/10/15/20 seasons), which map to eraStart = focusYear - window. M4's 552 = 23 focus seasons x 8 objective/era-start pairs x 3 era starts.",
+      "coverage": "All 23 eligible focus seasons (20-club three-point seasons) x (5 predefined objectives + custom top-k for every k=1..19, i.e. 1..N-1 as offered by the interface) x 5 UI rolling-window options = 2,760 engine-level comparisons, old (pre-integration data + preserved cache) vs new.",
+      "result": { "combos": 2760, "exactMatches": 2760, "mismatches": 0,
+        "categories": { "sameSampleSize": 2640, "emptyBothSides": 120 },
+        "verifiedFields": ["eligible historical reference seasons", "success/failure observation counts", "lower/upper boundary values", "boundary determinants", "undefined and unattainable states", "region classifications"] },
+      "csvVerification": "3 representative configurations (focus 2004/2005/2006, championship, window=all): engine-level CSV row construction (all 17 columns incl. determinants and focus region) byte-identical.",
+      "m6Correction": "REVIEW CORRECTED (M6, H1/H2): (a) CSV verification extended from 3 to 115 configurations — one per eligible focus season (championship, window=all), all byte-identical; committed driver scripts/regress-boundaries.cjs re-runs all 2,760 comparisons from the pinned baseline (0db670d) with input checksums recorded. (b) The original harness encoded a WRONG expectation for 2001-02: it asserted a focusHas2001 flag (true because the harness's own page-injection made it so) and set the focus selector with value='2001' — a no-op, since 2001-02 is NOT a valid focus season (18 clubs; not eligible). The reported 'championship render for focus 2001-02' and '2001-02 recovered included' in the focus selector were artifacts of that harness bug. The corrected expectation, encoded in scripts/browser-validate.cjs: the focus selector offers exactly the 23 eligible 20-club three-point seasons 2004-05..2026-27; ALL EIGHT recovered seasons and 2001-02 are asserted ABSENT; render checks run on eligible focus seasons only.",
+      "unexpectedDifferences": "none"
+    },
+    "3_currentSeasonBenchmarks": {
+      "artifact": "build/m4-baseline/compare-overview.json (tailSummary, tails), extended grid",
+      "clarification": "The 2026-27 observed data (138 matches, points, standings) are byte-identical before and after integration. What changed is only the historical reference side: reference samples grow (87->95 seasons where filters admit the recovered seasons), benchmark VALUES for the current season are unchanged (same observed points; mode-1/2 corrections shift only through the recalibrated priors), and empirical tail probabilities change accordingly.",
+      "m6SnapshotDistinctionCorrection": "REVIEW CORRECTED (M6, M2): the sentence above conflated two different states of the current season. The EMBEDDED snapshot on every page is the 128-match, 29,024-fixture dataset retrieved 2026-12-01 (94 completed seasons + current 2026-27 with 128 matches); the 138-match / 29,034-fixture figures observed in M5 browser runs were the LIVE-REFRESHED state (the pages fetched newer current-season results during the headless runs, retrieved 2026-12-06). They are different datasets at different retrieval dates; the 10 additional fixtures are legitimate current-season results, not an integration effect. All M6 drivers record the embedded-snapshot state separately from any live-refreshed state (scripts/browser-validate.cjs records embedded fixtures/sha256/retrieved date vs post-render DATA; the other drivers use the embedded snapshot only, with liveFetching disabled).",
+      "m6DenominatorOf549Correction": "REVIEW CORRECTED (M6): 'tailSummary.comparedCells = 549 and changedCells = 549' was a mis-denominator: 549 counted only the cells that changed. The corrected driver evaluates the FULL universe — every (combination x position) cell with a defined current-season benchmark and non-empty historical samples on both sides — and finds 1,032 evaluated cells of which 549 changed (M4 grid; max absolute share change 15.6pp in the most restrictive historically-filtered cell). The M5-extended grid: 666 evaluated, 575 changed, max 8.6pp. Reproducible via scripts/regress-overview-impact.cjs.",
+      "m6Era2004Correction": "REVIEW CORRECTED (M6): the note 'era2004 combos changed only for mode 1 (10 combos)' is wrong. Verified cell-level (era=2004, all sizes/match-counts, positions 1..20): mode 0 — 0 of 240 cells changed (no recovered season lies in the 2004+ window and raw observations are identical); mode 1 — 188 of 240 changed; mode 2 — 240 of 240 changed. The mode-1/2 changes arise because the CURRENT-SEASON benchmark row's schedule-adjusted points shift through the recalibrated priors (historical shared observations are verified identical for modes 0/1); the mode-2 changes additionally include the 7 shared historical seasons (1948-51, 2004-06) whose pre-match adjusted points shift through prior recalibration.",
+      "denominatorOf549": "549 was the ENTIRE comparison set, not a selection: tailSummary.comparedCells = 549 and changedCells = 549. Universe = every (combination x position) cell with a defined current-season benchmark and non-empty historical samples on both sides, in the M4 grid (3 match counts x 2 modes x 3 eras x 4 sizes x 20 positions). Every evaluated cell changed because every admitted sample grew; no cell was dropped.",
+      "representativeExamples": [
+        { "cell": "m10_mode0_era1929_size0|pos2 (2026 runner-up, 25 points, unrestricted archive)", "old": { "n": 87, "above": 0.023, "equal": 0.069, "below": 0.908 }, "new": { "n": 95, "above": 0.021, "equal": 0.074, "below": 0.905 }, "maxAbsShareChange": 0.0047 },
+        { "cell": "m10_mode0_era1929_size0|pos19", "maxAbsShareChange": 0.0255 },
+        { "cell": "m1_mode1_era1994_size18|pos10", "old": { "above": 0.556, "below": 0.444 }, "new": { "above": 0.4, "below": 0.6 }, "maxAbsShareChange": 0.1556, "note": "largest cell overall: 18-club x since-1994 x m=1 x ex-post mode" },
+        { "note": "post-2004 cohort with raw points (mode 0): ALL cells identical — no recovered season is in the 2004+ reference window; era2004 combos changed only for mode 1 (10 combos), because ex-post corrections shift through the recalibrated priors." }
+      ],
+      "classifications": { "observedCurrentSeason": "unchanged (byte-identical)", "historicalReferenceSamples": "larger where filters admit recovered seasons, identical otherwise", "historicalBenchmarks": "current-season benchmark points unchanged; mode-1/2 corrections shift only through priors", "tailProbabilities": "small changes, max 15.6pp in the most restrictive historically-filtered cell", "recordClassifications": "unchanged methodology; only the empirical quantiles feeding them moved" },
+      "m6ClassificationsCorrection": "REVIEW CORRECTED (M6, item 3): the classifications above are superseded by the non-exclusive category scheme with direct shared-observation verification — sampleSizeChange (64 of 144 M4 combos; 66 of 120 extended), previouslyEmptyNowNonempty (30 extended combos: 21-club filter and m=39/40), sharedObservationNumericChange (NONE for raw/ex-post modes — 0 differing cells across 26 shared seasons; 140 mode-2 cells across 7 seasons, all attributed to prior recalibration with identical raw tables), aggregateStatisticChange (79 M4 / 66 extended combos), priorRecalibrationChange (the mode-2 mechanism above; also 37 prior-cache seasons with changed rows, maxAbsMeanDelta 1.6203, reproduced exactly by scripts/regress-priors-early-season.cjs). Categories are non-exclusive: one combination may carry several."
+    },
+    "4_earlySeasonImpact": {
+      "artifact": "build/m5-checks/early-season-detail.json",
+      "quantityIdentified": "The 0.047-point differences are in the early-season artifacts' pre-match schedule-adjusted points: record.snapshots[m].adjusted = raw points + mode-2 pre-match correction, and the derived rank/remainingRank orderings. They arise because the mode-2 corrections for 2004-05..2006-07 are computed with recalibrated priors (newcomer sampling windows now include recovered 2001-02).",
+      "priorParameters": {
+        "2004": { "newcomerSampleSize": [8, 16], "maxAbsMeanDelta": 0.048288, "example": "promoted clubs' prior mean -0.428955 -> -0.477243 (precisions unchanged)" },
+        "2005": { "newcomerSampleSize": [10, 18], "maxAbsMeanDelta": 0.051311, "example": "newcomers -0.354596 -> -0.405907; returning club Milan 1.335169 -> 1.344224 (precision 1.398402 unchanged)" },
+        "2006": { "newcomerSampleSize": [13, 17], "maxAbsMeanDelta": 0.0346, "example": "newcomers -0.365107 -> -0.399728; Fiorentina 1.080759 -> 1.086869" }
+      },
+      "representativePredictions": [
+        { "season": "2004-05", "matchday": 9, "team": "Roma", "rawPoints": 12, "adjustedOld": 11.7381, "adjustedNew": 11.6915, "delta": -0.0466 },
+        { "season": "2005-06", "matchday": 9, "team": "Milan", "rawPoints": 22, "adjustedOld": 20.9782, "adjustedNew": 20.9396, "delta": -0.0386 },
+        { "season": "2006-07", "matchday": 25, "team": "Torino", "rawPoints": 25, "adjustedOld": 24.0062, "adjustedNew": 24.0326, "delta": 0.0264 }
+      ],
+      "largestDifferences": { "adjustedPoints": 0.0466, "priorMeans": 0.051311, "precisions": "unchanged (identical)", "correlationEstimates": "shift in the 4th decimal at most (760 of 3,061 record cells per season changed; model specifications and estimation procedures untouched)" },
+      "recoveredSeasonsInReferenceSamples": "2001-02 (recovered) enters the newcomer-sampling windows of the 2004-05, 2005-06 and 2006-07 priors; the direct previous-season reference (2003-04, 2004-05, 2005-06) is unchanged. Calibration-cache rows that changed draw on reference windows including the recovered seasons from 1934-35 through 2001-02."
+    },
+    "5_updaterChangedSnapshot": {
+      "artifact": "build/m5-checks/updater-changed-snapshot.json",
+      "method": "Isolated copy in a temp directory; synthetic valid fixture: one additional completed result (2-1, today's date) for a not-yet-played pairing among the current 20 clubs, appended to a copy of the current snapshot CSV; scripts/update-embed.py run in isolation. The working repository's snapshot was NOT modified.",
+      "result": { "allPass": true,
+        "checks": ["current-season object changed as intended (+1 match, correct date/home/away/score)", "all 94 completed seasons byte-identical on all five pages", "sources metadata (incl. recovered-season provenance) intact", "exclusion register intact", "retrieved date updated to today", "four full-dataset pages synchronized byte-for-byte", "early-season page holds the same 2026-27 snapshot"] }
+    },
+    "6_testChangeReview": {
+      "legitimateExpectationUpdates": [
+        "tests/site.test.cjs: methodology sidebar link list now includes #archive (new section); Italian 1945-46 register wording assertion updated from 'formato di guerra' to 'campionato ufficiale a più fasi' (wording correction, see below)",
+        "tests/schedule-comparison.test.cjs: fingerprints updated for the expanded archive; documents that the deployed schedule-model comparison artifacts predate M4 (stale dataSha256 asserted EXPLICITLY as expected-stale, not weakened)",
+        "tests/history-baseline.test.cjs: baseline-fixture equivalence now checks the corrected exclusion register",
+        "tests/fixtures/comparison-baselines.json: regenerated for the integrated archive (fixture data only)"
+      ],
+      "newOrStrengthenedAssertions": "M4 added corrected-history tests (exclusions, wartime absences [1943,1944], RSSSF cross-validation, integration idempotence); the schedule-comparison test now guards fingerprints AND explicitly asserts the known-stale state instead of silently passing.",
+      "staleArtifacts": "docs/schedule-model-comparison.json/.md and the validate-schedule.cjs dataSha256 reference remain intentionally stale (pre-integration inputs); regeneration requires separate approval. The test failure message names them explicitly.",
+      "weakenedChecks": "none — no assertion was removed or loosened; the only test-value changes track the enlarged archive or the 1945-46 wording correction.",
+      "wordingCorrection": "1945-46 was an OFFICIAL championship played in grouped multi-stage rounds (not a wartime absence). KNOWN_EXCLUSIONS and the validator reason string were reworded ('official multi-stage championship (grouped rounds), incompatible with the single-table methodology'); 1943-44/1944-45 remain documented as never played. This changes the archive's exclusion-register strings only — no fixtures, seasons or statistics."
+    }
+  },
+  "m5Tasks": {
+    "7_dataPage": "New 'Historical archive recovery' section (EN+IT) on data.html: 94 completed seasons + current; eight recovered championships; +2,504 fixtures; corrected existing records vs 40 genuinely additional fixtures; 1934-35 Alessandria-Roma 1-6 score correction; 'engsoccerdata-corrected' vs unchanged 'engsoccerdata' designations; reproducible manifest+integration pipeline; RSSSF/Transfermarkt/BDFutbol/club-archive/almanac attribution; remaining date uncertainty; standardized 3-point display and 2001-02 three-point reality; repository links (corrections manifest + audit reports). Wartime 1943-44/1944-45 absences distinguished from the official multi-stage 1945-46 championship (excluded for format incompatibility, never described as missing).",
+    "8_methodologyAndReadme": "New Methodology 'Historical archive' section (EN+IT): archive coverage, recovery, reconstructed-vs-official standings caveat (administrative adjustments, era tie-breaking rules not modeled). README: 'Historical archive rebuilding' section with the exact 11-step command sequence (pinned raw input + checksums, baseline, manifest generation/validation, corrected rebuild, independent validation, integration, prior calibration, early-season artifacts, page build, automated validation), kept strictly separate from scripts/update-embed.py; raw CSV stays untracked; unrelated schedule-model README content untouched.",
+    "9_browserValidation": {
+      "environment": "Headless Chrome (Google Chrome.app, --headless=new) with --allow-file-access-from-files; each page loaded in a same-origin iframe with real language/theme preferences set through localStorage; 48 runs = 6 pages x {EN,IT} x {light,dark} x {desktop 1280px, mobile 390px}; page-level interactions driven inside the iframe.",
+      "results": { "runs": 48, "withPageChecks": 48, "fatalErrors": 0, "horizontalOverflow": 0, "untranslatedDataI18nElements": 0, "docLangAndThemeAsRequested": true },
+      "m6UntranslatedCorrection": "REVIEW CORRECTED (M6, M3): the reviewer found that the 8 analysis.html runs recorded untranslated: 1, contradicting the summary above. Re-investigation with an instrumented probe (60 samples over 3 s of virtual time, plus an exact replica of the original harness) shows the element was TRANSIENTLY empty at the single-instant sampling point of the original harness — with the current pages, the count is stably 0 at every sample. The committed driver (scripts/browser-validate.cjs) replaces the single-instant count with a sampling counter (8 samples per run, recording the maximum and the element identities whenever non-zero): all 24 runs of the expanded matrix (3 pages x EN/IT x light/dark x desktop/mobile) record max 0 with evidence. No genuinely untranslated data-i18n element exists on any page; the original report line 'untranslatedDataI18nElements: 0' is correct in substance, but the original harness could have reported transient false positives — that is what the reviewer observed.",
+      "seasonSelectors": "Overview and Analysis season selectors contain all 8 recovered seasons; Boundaries focus selector correctly offers the 20-club three-point seasons (2001-02 recovered included; 1947-48 correctly not offered as focus — it is not a 20-club three-point season) with custom top-k options 1..19.",
+      "m6SeasonSelectorCorrection": "REVIEW CORRECTED (M6, H1): 2001-02 is NOT offered in the Boundaries focus selector and must not be — it has 18 clubs and is ineligible. The original claim (and the 'championship render for focus 2001-02' below) came from the harness bug described under 2_boundariesFullRegression.m6Correction (focusHas2001 assertion + no-op value='2001'). Verified expectation now encoded in scripts/browser-validate.cjs: focus selector = exactly the 23 eligible seasons 2004-05..2026-27; all 8 recovered seasons and 2001-02 absent (asserted); render checks on eligible focus seasons only (2004/2014/2026 probes across all five objectives, 39 rows each, plus custom top-k 1..19).",
+      "leagueSizeFilters": "Analysis 'League format' filter extended with a new 21-clubs option (EN '21 clubs' / IT '21 squadre') so the 21-team 1947-48 championship is filterable.",
+      "recoveredSeasonAnalysis": "Overview: season 1947-48 with m=40 renders 3 position rows (pos 1 Torino 94 points) with shares '—' because 1947-48 is the only season supporting m=40 (empty historical comparison, as designed); m=41/42 show the graceful message 'No comparison is available for these filters. Try fewer matches or a broader historical period.' Analysis: 1947-48 m=38 shows 'Torino · 88 unadjusted points after 38 matches'; m>=39 with 1947-48 in focus shows the graceful empty-sample message because no other season supports those match counts — verified control values at failure are exactly as selected.",
+      "boundaries": "All five historical-period options present; championship render for focus 2001-02; window=5 re-render OK; custom top-k=19 renders.",
+      "currentSeason": "2026-27 snapshot intact (138 matches through 6 Dec 2026) on all pages.",
+      "m6CurrentSeasonCorrection": "REVIEW CORRECTED (M6, M2): the 138-match state was the LIVE-REFRESHED browser state (retrieved 2026-12-06). The EMBEDDED snapshot is 128 matches (29,024 fixtures, retrieved 2026-12-01) and is the reference state for all regression drivers. Both are legitimate: the pages refresh the current season from the live source; the embedded snapshot is what the audit validates.",
+      "dataAndMethodology": "Data counters 95 seasons / 29,034 fixtures (Italian locale '29.034'); recovery section with 5 repository links; 1945-46 register text correct in EN and IT; Methodology 'Archivio storico' section present with sidebar link.",
+      "m6DataCountersCorrection": "REVIEW CORRECTED (M6, M2): 95 seasons / 29,034 fixtures is the live-refreshed counter state; the embedded-snapshot counters are 95 seasons / 29,024 fixtures. The distinction (embedded vs live-refreshed) is now recorded explicitly per run in build/m6-fixes/browser-validate.json.",
+      "earlySeason": "Renders with regenerated artifacts; no error states.",
+      "screenshots": "6 representative screenshots (desktop/mobile, light/dark, EN/IT) in build/m5-checks/browser/",
+      "notTestableInHeadlessEnvironment": "Real pointer/keyboard focus traversal, CSS animation smoothness and subpixel rendering cannot be fully verified headlessly; no OS-level screen-reader testing was performed. All other requested checks were executed."
+    },
+    "10_finalRegression": {
+      "nodeSuite": "143/143 pass (139 pre-existing + 4 supplementary 1947-48 RSSSF benchmark tests)",
+      "m6NodeSuiteUpdate": "After the M6 corrective actions the suite is 154/154 (adds 6 integration-robustness tests, 4 history-baseline tests, 1 corrections id-convention test).",
+      "pythonSuite": "OK (unittest discover)",
+      "baselineReproduction": "build-history.cjs --verify: IDENTICAL",
+      "correctedRebuild": "deterministic: sha256 identical across consecutive rebuilds (1a8b2f76695c2e1d…; changed from M4's 1c6ac671… solely through the 1945-46 register wording correction)",
+      "correctionsManifest": "check-corrections.cjs passes; manifest sha256 ae98d18a52afe8fb7eba… unchanged",
+      "m6ChecksumUpdate": "REVIEW CORRECTED (M6, M4): the manifest was regenerated after the correct-score id fix and the source-retrieved-date correction — final sha256 4c1a425e45fd19cb80dd8abf303469422099151df13e6051cd6220b45c0ad9fb (old references to ae98d18a… in this report and PLAN describe the pre-M6 manifest). Only ids/dates changed (SCORE-1934-001; Adamoli/Almanacco retrieved 2026-12-07; TYPE_ORDER/PREFIX extended in scripts/build-corrections.cjs); the corrected archive content and statistical outputs are unchanged — verified by the M6 re-run of both impact grids reproducing M5's recorded largest mean shifts exactly (0.726 / 0.7045 / 0.6978 / 0.5248) and by build-history.cjs --verify. The corrected reconstruction (build/history/corrected.json) remains deterministic at sha256 1a8b2f76695c2e1d904d06778ae85bf90a3aaa80de195d525face5afc01f0482 — identical to the M5 value (M7 correction: an intermediate M6 note cited e9fee3c3beba5a1e…, which was the ORIGINAL baseline output build/history/baseline.json, not the corrected reconstruction; the M5-recorded 1a8b2f76… value was and is correct).",
+      "independentValidation": "validate-recovered-seasons.py: OK — 2,504/2,504 fixtures match RSSSF round records (documented transcription artifacts only)",
+      "integration": "integrate-history.cjs --check: 95 entries / 94 completed / 29,024 fixtures / 8 recovered, idempotent",
+      "boundariesEquality": "2,760/2,760 exact; CSV identical",
+      "fingerprints": "prior-calibration.js and early-season-data.js hashes stable across regeneration (bcc3363af8f3…, 687f3ddf8abe…)",
+      "pagesCheck": "build-pages.py --check exit 0",
+      "pinnedRawInput": "data/raw/italy-…csv sha256 bd844da8e5e9196b4207d07a… matches the pinned value; untracked",
+      "noAdditionalCorrectionsOrMethodologyChanges": "verified — corrections manifest unchanged, all statistical code untouched this milestone (only wording, docs, and the new 21-clubs filter option)"
+    },
+    "11_deliverables": "This report (docs/historical-data-audit-m5.json), the updated bilingual Data/Methodology pages, the README historical-rebuilding workflow, the updated PLAN M5 section, and all comparison artifacts under build/m5-checks/ (git-ignored)."
+  },
+  "artifacts": [
+    "build/m5-checks/impact-grid-extended.json",
+    "build/m5-checks/boundaries-full-regression.json",
+    "build/m5-checks/early-season-detail.json",
+    "build/m5-checks/updater-changed-snapshot.json",
+    "build/m5-checks/browser-results.json",
+    "build/m5-checks/browser/ (48 harnesses + 6 screenshots)"
+  ],
+  "supplementaryBenchmarks1947_48": {
+    "source": "Independent RSSSF reconstruction (https://www.rsssf.org/tablesi/ital48.html) supplied by the user (Dot); verified against the corrected archive and the statistical engine, schedule adjustment disabled, points match-earned",
+    "artifact": "build/m5-checks/dot-benchmarks-1947.json",
+    "torinoCumulative": {
+      "38": { "historical2W": 61, "standardized3W": 88, "expected": [61, 88], "match": true },
+      "39": { "historical2W": 63, "standardized3W": 91, "expected": [63, 91], "match": true },
+      "40": { "historical2W": 65, "standardized3W": 94, "expected": [65, 94], "match": true }
+    },
+    "aggregateAll21Clubs": {
+      "38": { "historical2W": 796, "standardized3W": 1097, "expected": [796, 1097], "match": true },
+      "39": { "historical2W": 818, "standardized3W": 1129, "expected": [818, 1129], "match": true },
+      "40": { "historical2W": 840, "standardized3W": 1160, "expected": [840, 1160], "match": true }
+    },
+    "fullChampionshipAccounting": { "fixtures": 420, "decisive": 320, "draws": 100,
+      "matchEarned2WTotal": 840, "standardized3WTotal": 1160, "allMatch": true },
+    "scheduledRoundsVsMatchesPlayed": "The archive stores playing dates, not scheduled round numbers; the 1947-48 season spans 52 distinct playing dates. Torino completed its 40 matches on 1948-06-27, before every other club (all other clubs' 40th match fell on the final date 1948-07-04) — consistent with Dot's note that Torino's 40th match came in scheduled round 41. The engine counts matches actually played per club, so the reconstruction reproduces the reference exactly; the interface labels n as 'after N matches per club' / 'dopo N partite per squadra' and never as 'final'.",
+    "discrepancies": "none — every reference value (Torino 61/88, 63/91, 65/94; aggregates 796/1097, 818/1129, 840/1160; 420/320/100/840/1160) reproduced exactly. No administrative sanctions, tie-breaking or definitional differences needed to be invoked.",
+    "browserValidation": "Overview page, season 1947-48, position 1, schedule adjustment disabled ('Unadjusted points'/'Punti non corretti' pressed, sch=0): Torino 88 after 38, 91 after 39, 94 after 40 — identical in EN and IT; all 21 clubs render at n=40 (positions 1..21, Torino first); status line uses matches-per-club wording and never 'final'/'finale'; n=41 and n=42 show the graceful 'No comparison is available for these filters.' / 'Nessun confronto disponibile con questi filtri.' message; the m control is a matches-played input (1..42), not a scheduled-round selector.",
+    "permanentTests": "4 new tests in tests/corrected-history.test.cjs (Torino cumulative, 21-club aggregates, full-championship accounting, Torino-completed-before-final-date). Full Node suite now 143/143."
+  },
+  "remainingWork": [
+    "Schedule-model comparison regeneration (docs/schedule-model-comparison.json/.md, validate-schedule.cjs reference) — awaits separate approval",
+    "Commit/push/deploy — not performed, as instructed"
+  ],
+  "m6RemainingWorkNote": "REVIEW ITEM 8: when the schedule-model comparison artifacts are regenerated, tests/schedule-comparison.test.cjs's explicitly-stale dataSha256 assertion must be updated in the SAME change (it currently asserts the known-stale fingerprints and will fail after regeneration until updated)."
+}

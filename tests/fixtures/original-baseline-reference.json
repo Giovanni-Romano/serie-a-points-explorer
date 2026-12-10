@@ -1,0 +1,134 @@
+{
+ "description": "Immutable original-baseline reference derived from the pre-audit repository state (commit 0db670d, overview.html embedded data). Used by scripts/build-history.cjs --verify (check A) and tests/history-baseline.test.cjs. Regenerate ONLY from the pinned commit, never from current output.",
+ "sourceCommit": "0db670d",
+ "sourcePage": "overview.html (embedded-data)",
+ "retrieved": "2026-12-01",
+ "counts": {
+  "pageEntries": 87,
+  "engsoccerdataSeasons": 85,
+  "fixtures": 26012,
+  "excludedSeasons": 9
+ },
+ "seasonsSha256": "1ab4deca55f94af07c00c681764622fe36d148fd0d0f5b0684b11458668898d3",
+ "originalExcludedRegister": [
+  {
+   "year": 1934,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 1945,
+   "reasons": [
+    "multi-stage wartime format",
+    "348 fixtures; expected 600 for 25 teams",
+    "duplicate directed home/away pairings",
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 1946,
+   "reasons": [
+    "370 fixtures; expected 380 for 20 teams"
+   ]
+  },
+  {
+   "year": 1947,
+   "reasons": [
+    "390 fixtures; expected 506 for 23 teams",
+    "duplicate directed home/away pairings"
+   ]
+  },
+  {
+   "year": 1952,
+   "reasons": [
+    "duplicate directed home/away pairings"
+   ]
+  },
+  {
+   "year": 1965,
+   "reasons": [
+    "duplicate directed home/away pairings"
+   ]
+  },
+  {
+   "year": 1982,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 1991,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 2001,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  }
+ ],
+ "originalExcludedRegisterSha256": "3976d0a236e047d0f3f470d6c40b743fad6e896eae65befd4cff3b3be8b58f6d",
+ "currentExpectedRegister": [
+  {
+   "year": 1934,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 1945,
+   "reasons": [
+    "official multi-stage championship (grouped rounds), incompatible with the single-table methodology",
+    "348 fixtures; expected 600 for 25 teams",
+    "duplicate directed home/away pairings",
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 1946,
+   "reasons": [
+    "370 fixtures; expected 380 for 20 teams"
+   ]
+  },
+  {
+   "year": 1947,
+   "reasons": [
+    "390 fixtures; expected 506 for 23 teams",
+    "duplicate directed home/away pairings"
+   ]
+  },
+  {
+   "year": 1952,
+   "reasons": [
+    "duplicate directed home/away pairings"
+   ]
+  },
+  {
+   "year": 1965,
+   "reasons": [
+    "duplicate directed home/away pairings"
+   ]
+  },
+  {
+   "year": 1982,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 1991,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  },
+  {
+   "year": 2001,
+   "reasons": [
+    "a club appears more than once on a date"
+   ]
+  }
+ ]
+}
